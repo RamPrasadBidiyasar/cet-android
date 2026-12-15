@@ -1,0 +1,473 @@
+package com.cetabhyas.ui.screen;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import com.cetabhyas.R;
+import com.cetabhyas.data.Bank;
+import com.cetabhyas.data.BankStore;
+import com.cetabhyas.data.Question;
+import com.cetabhyas.data.Subjects;
+import com.cetabhyas.exam.Plan;
+import com.cetabhyas.exam.PracticeSet;
+import com.cetabhyas.store.Progress;
+import com.cetabhyas.store.Store;
+import com.cetabhyas.ui.Anim;
+import com.cetabhyas.ui.BaseActivity;
+import com.cetabhyas.ui.Nav;
+import com.cetabhyas.ui.QuestionView;
+import com.cetabhyas.ui.UI;
+import com.cetabhyas.ui.widget.BarView;
+import com.cetabhyas.ui.widget.OptionRow;
+import com.cetabhyas.ui.widget.RingView;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Practice (board 4): one question at a time with instant feedback, then a set summary. */
+public class PracticeActivity extends BaseActivity {
+    private static final String LETTERS = "ABCD";
+
+    private String subject, topic, title;
+    private PracticeSet.Mode mode;
+    private List<Question> pool, set;
+    private int i, combo, right, xpEarned, masteryBefore;
+    private char[] results;
+    private boolean answered;
+    private long shownAt, startedAt;
+
+    private LinearLayout segs, content, bottom;
+    private ScrollView scrollView;
+    private TextView xpPill, xpFloat;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        Intent in = getIntent();
+        subject = in.getStringExtra("subject");
+        topic = in.getStringExtra("topic");
+        title = in.getStringExtra("title");
+        String m = in.getStringExtra("mode");
+        mode = m == null ? PracticeSet.Mode.NEW_FIRST : PracticeSet.Mode.valueOf(m);
+        Bank bank = BankStore.get(this);
+        String[] ids = in.getStringArrayExtra("ids");
+        if (ids != null) {
+            pool = new ArrayList<>();
+            for (String id : ids) {
+                Question q = bank.byId(id);
+                if (q != null) pool.add(q);
+            }
+        } else if (subject != null && topic != null) {
+            pool = bank.byTopic(subject, topic);
+        } else if (subject != null) {
+            pool = bank.bySubject(subject);
+        } else {
+            pool = bank.all();
+        }
+        if (title == null) title = topic != null ? topic : subject != null ? Subjects.label(subject) : "मिला-जुला अभ्यास";
+        Progress p = progress();
+        if (subject != null && ids == null) {
+            p.lastSubject = subject;
+            p.lastTopic = topic == null ? "" : topic;
+        }
+        startSet();
+    }
+
+    private void startSet() {
+        Progress p = progress();
+        int size = getIntent().getStringArrayExtra("ids") != null ? Integer.MAX_VALUE : PracticeSet.SIZE;
+        set = PracticeSet.build(pool, p, size, mode, System.nanoTime(), System.currentTimeMillis());
+        if (set.isEmpty()) {
+            showEmpty();
+            return;
+        }
+        results = new char[set.size()];
+        i = 0;
+        combo = 0;
+        right = 0;
+        xpEarned = 0;
+        masteryBefore = PracticeSet.level(PracticeSet.mastery(pool, p));
+        startedAt = SystemClock.elapsedRealtime();
+        buildPlayer();
+        showQuestion();
+    }
+
+    // ---- Player -------------------------------------------------------------------------------------------------
+
+    private void buildPlayer() {
+        LinearLayout root = UI.col(this);
+        root.setBackgroundColor(UI.PAPER);
+
+        LinearLayout top = UI.row(this);
+        UI.pad(top, 18, 16, 18, 10);
+        FrameLayout close = new FrameLayout(this);
+        close.addView(UI.icon(this, R.drawable.ic_close, UI.INK2, 22), new FrameLayout.LayoutParams(UI.dp(this, 22), UI.dp(this, 22), Gravity.CENTER));
+        close.setContentDescription("अभ्यास बंद करें");
+        UI.pressable(close, 10);
+        close.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+        top.addView(close, new LinearLayout.LayoutParams(UI.dp(this, 36), UI.dp(this, 36)));
+        segs = UI.row(this);
+        for (int k = 0; k < set.size(); k++) {
+            View s = new View(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, UI.dp(this, 8), 1);
+            if (k > 0) lp.leftMargin = UI.dp(this, set.size() > 20 ? 2 : 4);
+            segs.addView(s, lp);
+        }
+        LinearLayout.LayoutParams segLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+        segLp.leftMargin = segLp.rightMargin = UI.dp(this, 12);
+        top.addView(segs, segLp);
+        FrameLayout xpBox = new FrameLayout(this);
+        xpBox.setClipChildren(false);
+        xpPill = UI.pill(this, "", 15, UI.INDIGO_SOFT, UI.INDIGO);
+        UI.pad(xpPill, 10, 3, 10, 3);
+        xpBox.addView(xpPill, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        xpFloat = UI.text(this, "", 15, UI.CORRECT, UI.BOLD);
+        xpFloat.setVisibility(View.GONE);
+        FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.TOP);
+        fl.rightMargin = UI.dp(this, 6);
+        xpBox.addView(xpFloat, fl);
+        top.addView(xpBox);
+        top.setClipChildren(false);
+        root.setClipChildren(false);
+        root.addView(top);
+
+        scrollView = new ScrollView(this);
+        content = UI.col(this);
+        UI.pad(content, 18, 4, 18, 12);
+        scrollView.addView(content);
+        root.addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        bottom = UI.row(this);
+        UI.pad(bottom, 18, 10, 18, 20);
+        LinearLayout bottomWrap = UI.col(this);
+        bottomWrap.addView(UI.divider(this, UI.DIVIDER));
+        bottomWrap.addView(bottom, UI.matchWrap());
+        root.addView(bottomWrap);
+        setContentView(root);
+        updateXp();
+    }
+
+    private void updateXp() {
+        xpPill.setText(progress().today(System.currentTimeMillis()).xp + " XP");
+    }
+
+    private void paintSegments() {
+        for (int k = 0; k < segs.getChildCount(); k++) {
+            char r = results[k];
+            int c = r == 'r' ? UI.CORRECT : r == 'w' ? UI.WRONG_SEG : r == 's' ? UI.SKIPPED : k == i ? UI.INDIGO : UI.DISABLED_BG;
+            segs.getChildAt(k).setBackground(UI.rr(this, c, 4));
+        }
+    }
+
+    private final List<OptionRow> optionRows = new ArrayList<>();
+
+    private void showQuestion() {
+        final Question q = set.get(i);
+        answered = false;
+        shownAt = SystemClock.elapsedRealtime();
+        paintSegments();
+        content.removeAllViews();
+        optionRows.clear();
+
+        LinearLayout tags = UI.row(this);
+        UI.add(tags, UI.tag(this, QuestionView.formatLabel(q.format), UI.INDIGO_SOFT, UI.INDIGO), 0);
+        TextView src = UI.ellipsize(UI.tag(this, QuestionView.sourceLabel(q), UI.CHIP_BG, UI.INK2), 1);
+        src.setTypeface(UI.SEMI);
+        LinearLayout.LayoutParams srcLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0);
+        src.setLayoutParams(srcLp);
+        src.setMaxWidth(UI.dp(this, 170));
+        UI.add(tags, src, 6);
+        if (combo >= 2) {
+            TextView cb = UI.tag(this, combo + " लगातार सही", UI.SAFFRON_BG, UI.SAFFRON_INK);
+            android.graphics.drawable.Drawable f = getDrawable(R.drawable.ic_flame).mutate();
+            f.setTint(UI.SAFFRON);
+            f.setBounds(0, 0, UI.dp(this, 12), UI.dp(this, 12));
+            cb.setCompoundDrawables(f, null, null, null);
+            cb.setCompoundDrawablePadding(UI.dp(this, 3));
+            UI.add(tags, cb, 6);
+            Anim.rise(cb, 0);
+        }
+        View gap = new View(this);
+        tags.addView(gap, new LinearLayout.LayoutParams(0, 1, 1));
+        tags.addView(UI.text(this, (i + 1) + " / " + set.size(), 13, UI.MUTED, UI.SEMI));
+        UI.add(content, tags, 0);
+
+        QuestionView.bind(this, content, q, 18);
+
+        LinearLayout opts = UI.col(this);
+        for (int k = 0; k < q.options.size(); k++) {
+            final int pick = k;
+            OptionRow row = new OptionRow(this, String.valueOf(LETTERS.charAt(k)), q.options.get(k));
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    answer(pick);
+                }
+            });
+            optionRows.add(row);
+            UI.add(opts, row, 8);
+        }
+        UI.add(content, opts, 12);
+
+        bottom.removeAllViews();
+        TextView skip = UI.outlineButton(this, "छोड़ें", UI.INK2);
+        skip.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                results[i] = 's';
+                combo = 0;
+                next();
+            }
+        });
+        bottom.addView(skip, new LinearLayout.LayoutParams(0, UI.dp(this, 52), 1));
+        TextView wait = UI.button(this, "उत्तर चुनें", UI.DISABLED_BG, UI.DISABLED_INK);
+        wait.setClickable(false);
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(0, UI.dp(this, 52), 2);
+        wl.leftMargin = UI.dp(this, 10);
+        bottom.addView(wait, wl);
+        scrollView.scrollTo(0, 0);
+    }
+
+    private void answer(int pick) {
+        if (answered) return;
+        answered = true;
+        final Question q = set.get(i);
+        boolean ok = pick == q.answerIndex;
+        long now = System.currentTimeMillis();
+        Progress p = progress();
+        p.record(q, pick, now, SystemClock.elapsedRealtime() - shownAt);
+        Store.save(this);
+        results[i] = ok ? 'r' : 'w';
+        combo = ok ? combo + 1 : 0;
+        if (ok) right++;
+        int gained = ok ? Progress.XP_RIGHT : Progress.XP_WRONG;
+        xpEarned += gained;
+        content.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+
+        for (int k = 0; k < optionRows.size(); k++) {
+            OptionRow row = optionRows.get(k);
+            row.setClickable(false);
+            if (k == q.answerIndex) {
+                if (ok) row.setState(OptionRow.RIGHT, true);
+            } else if (k == pick) row.setState(OptionRow.WRONG, true);
+            else row.setState(OptionRow.DIM, false);
+        }
+        if (!ok) {
+            final OptionRow correct = optionRows.get(q.answerIndex);
+            correct.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    correct.setState(OptionRow.RIGHT, true);
+                }
+            }, 150);
+        }
+        paintSegments();
+        updateXp();
+        if (ok) {
+            xpFloat.setText("+" + gained);
+            Anim.floatUp(xpFloat);
+            Anim.bump(xpPill);
+        }
+
+        LinearLayout fb = UI.col(this);
+        fb.setBackground(UI.rr(this, ok ? UI.CORRECT_BG : UI.WRONG_BG, 14));
+        UI.pad(fb, 14, 12, 14, 12);
+        String head = ok ? "सही उत्तर!  +" + gained + " XP" : "ग़लत — सही उत्तर (" + LETTERS.charAt(q.answerIndex) + ")";
+        UI.add(fb, UI.text(this, head, 16, ok ? UI.CORRECT_INK : UI.WRONG_INK, UI.BOLD), 0);
+        String exp = q.explanation.isEmpty() ? "सही उत्तर: " + q.answerText : q.explanation;
+        UI.add(fb, UI.lines(UI.text(this, exp, 14, UI.BODY, UI.REG), 1.3f), 6);
+        LinearLayout links = UI.row(this);
+        TextView notes = UI.text(this, "नोट्स: " + q.topic + " →", 13, UI.INDIGO, UI.BOLD);
+        notes.setBackground(UI.press(this, UI.rr(this, UI.CARD, 8), 8));
+        UI.pad(notes, 10, 4, 10, 4);
+        UI.ellipsize(notes, 1);
+        notes.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Nav.notesFor(PracticeActivity.this, q.subjectCode, q.topic);
+            }
+        });
+        links.addView(notes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0));
+        if (!ok) {
+            TextView added = UI.text(this, "रिवीजन में जुड़ा · कल फिर आएगा", 13, 0xFF4A4640, UI.SEMI);
+            added.setBackground(UI.rr(this, UI.CARD, 8));
+            UI.pad(added, 10, 4, 10, 4);
+            UI.add(links, added, 8);
+            UI.ellipsize(added, 1);
+        }
+        UI.add(fb, links, 8);
+        UI.add(content, fb, 12);
+        Anim.rise(fb, 0);
+
+        bottom.removeAllViews();
+        boolean last = i + 1 >= set.size();
+        TextView nextBtn = UI.button(this, last ? "परिणाम देखें" : "अगला", ok ? UI.CORRECT : UI.INK, UI.CARD);
+        UI.withArrow(nextBtn);
+        nextBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                next();
+            }
+        });
+        bottom.addView(nextBtn, new LinearLayout.LayoutParams(0, UI.dp(this, 52), 1));
+        Anim.rise(nextBtn, 0);
+        scrollView.post(new Runnable() {
+            @Override
+            public void run() {
+                scrollView.smoothScrollTo(0, content.getHeight());
+            }
+        });
+    }
+
+    private void next() {
+        if (i + 1 < set.size()) {
+            i++;
+            showQuestion();
+        } else {
+            showDone();
+        }
+    }
+
+    // ---- Summary ------------------------------------------------------------------------------------------------
+
+    private void showDone() {
+        Progress p = progress();
+        long now = System.currentTimeMillis();
+        int n = set.size();
+        LinearLayout body = UI.col(this);
+        UI.pad(body, 22, 34, 22, 22);
+        body.setBackgroundColor(UI.PAPER);
+
+        LinearLayout head = UI.col(this);
+        head.setGravity(Gravity.CENTER_HORIZONTAL);
+        FrameLayout ringBox = new FrameLayout(this);
+        RingView ring = new RingView(this, UI.CORRECT_BG, UI.CORRECT, 10);
+        ringBox.addView(ring, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout mid = UI.col(this);
+        mid.setGravity(Gravity.CENTER);
+        mid.addView(UI.text(this, right + "/" + n, 28, UI.INK, UI.BOLD));
+        mid.addView(UI.text(this, "सही", 12, UI.MUTED, UI.REG));
+        ringBox.addView(mid, new FrameLayout.LayoutParams(-1, -1));
+        head.addView(ringBox, new LinearLayout.LayoutParams(UI.dp(this, 104), UI.dp(this, 104)));
+        float ratio = right / (float) n;
+        String doneTitle = ratio >= .8f ? "शानदार सत्र!" : ratio >= .6f ? "अच्छा सत्र" : "अच्छी शुरुआत — रिवीजन करें";
+        UI.add(head, UI.text(this, doneTitle, 24, UI.INK, UI.BOLD), 8);
+        int minutes = Math.max(1, Math.round((SystemClock.elapsedRealtime() - startedAt) / 60000f));
+        TextView sub = UI.text(this, title + " · " + n + " प्रश्न · " + minutes + " मिनट", 15, UI.INK2, UI.REG);
+        sub.setGravity(Gravity.CENTER);
+        UI.add(head, sub, 4);
+        UI.add(body, head, 0);
+        ring.setProgress(ratio, true);
+
+        LinearLayout tiles = UI.row(this);
+        TextView xp = tile(tiles, "+0", "XP", UI.CARD, UI.INDIGO, UI.MUTED, true);
+        tile(tiles, String.valueOf(p.streak(p.epochDay(now))), "दिन की स्ट्रीक", UI.SAFFRON_BG, UI.SAFFRON_INK, 0xFF7A4A12, false);
+        tile(tiles, p.today(now).done + "/" + Plan.todayGoal(p.goal), "आज का लक्ष्य", UI.CARD, UI.INK, UI.MUTED, true);
+        UI.add(body, tiles, 18);
+        Anim.countUp(xp, "+", xpEarned, "");
+
+        int after = PracticeSet.level(PracticeSet.mastery(pool, p));
+        LinearLayout mastery = UI.card(this, 14);
+        UI.pad(mastery, 14, 12, 14, 12);
+        LinearLayout mh = UI.row(this);
+        TextView mt = UI.ellipsize(UI.text(this, title + " — महारत", 15, UI.INK, UI.BOLD), 1);
+        mh.addView(mt, UI.lpW(1));
+        mh.addView(UI.text(this, after > masteryBefore ? "स्तर " + masteryBefore + " → " + after : "स्तर " + after, 15, UI.INDIGO, UI.BOLD));
+        mastery.addView(mh);
+        BarView bar = new BarView(this, UI.INDIGO_SOFT, UI.INDIGO);
+        bar.set(PracticeSet.mastery(pool, p), UI.INDIGO);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, UI.dp(this, 8));
+        bl.topMargin = UI.dp(this, 8);
+        mastery.addView(bar, bl);
+        UI.add(body, mastery, 18);
+        bar.grow(.4f, 400, 1200);
+
+        int wrong = 0;
+        for (char r : results) if (r == 'w') wrong++;
+        String note = wrong == 0
+                ? "सभी सही! अगला सेट नए प्रश्नों से शुरू होगा।"
+                : wrong + " प्रश्न रिवीजन में जोड़े गए। ये कल, फिर 3, 7 और 21 दिन बाद दोबारा आएँगे — हर बार सही होने पर अगली सीढ़ी।";
+        LinearLayout noteCard = UI.card(this, 14);
+        UI.pad(noteCard, 14, 12, 14, 12);
+        noteCard.addView(UI.lines(UI.text(this, note, 14, 0xFF3E3A34, UI.REG), 1.3f));
+        UI.add(body, noteCard, 18);
+
+        View fill = new View(this);
+        body.addView(fill, new LinearLayout.LayoutParams(1, 0, 1));
+        TextView more = UI.button(this, PracticeSet.SIZE + " प्रश्न और", UI.INDIGO, UI.CARD);
+        more.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startSet();
+            }
+        });
+        UI.add(body, more, 18);
+        TextView home = UI.outlineButton(this, "होम पर जाएँ", UI.INK);
+        home.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent h = Nav.intent(PracticeActivity.this, "HomeActivity");
+                h.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                Nav.open(PracticeActivity.this, h);
+                finish();
+            }
+        });
+        UI.add(body, home, 10);
+        if (getIntent().getStringArrayExtra("ids") != null) more.setVisibility(View.GONE);
+
+        setScreen(body, -1, true);
+        Anim.rise(head, 0);
+        Anim.rise(tiles, 150);
+        Anim.rise(mastery, 300);
+        Anim.rise(noteCard, 450);
+    }
+
+    private TextView tile(LinearLayout parent, String value, String label, int bg, int valueColor, int labelColor, boolean border) {
+        LinearLayout t = UI.col(this);
+        t.setGravity(Gravity.CENTER_HORIZONTAL);
+        t.setBackground(border ? UI.outline(this, bg, 14, UI.LINE, 1) : UI.rr(this, bg, 14));
+        UI.pad(t, 10, 10, 10, 10);
+        TextView v = UI.text(this, value, 22, valueColor, UI.BOLD);
+        t.addView(v);
+        TextView l = UI.text(this, label, 12, labelColor, UI.REG);
+        l.setGravity(Gravity.CENTER);
+        t.addView(l);
+        LinearLayout.LayoutParams lp = UI.lpW(1);
+        if (parent.getChildCount() > 0) lp.leftMargin = UI.dp(this, 10);
+        parent.addView(t, lp);
+        return v;
+    }
+
+    private void showEmpty() {
+        LinearLayout body = UI.col(this);
+        UI.pad(body, 22, 60, 22, 22);
+        body.setGravity(Gravity.CENTER_HORIZONTAL);
+        UI.add(body, UI.text(this, mode == PracticeSet.Mode.WRONG_ONLY ? "आज कोई ग़लती दोहरानी नहीं" : "अभी कोई प्रश्न नहीं", 22, UI.INK, UI.BOLD), 0);
+        TextView msg = UI.lines(UI.text(this, mode == PracticeSet.Mode.WRONG_ONLY
+                ? "जो ग़लतियाँ आज लौटनी थीं, वे हो गईं। नया अभ्यास करें।"
+                : "इस टॉपिक के सभी प्रश्न अभी उपलब्ध नहीं हैं — मॉक के प्रश्न मॉक देने के बाद खुलते हैं।", 15, UI.INK2, UI.REG), 1.3f);
+        msg.setGravity(Gravity.CENTER);
+        UI.add(body, msg, 10);
+        TextView back = UI.outlineButton(this, "वापस", UI.INK);
+        back.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+        UI.add(body, back, 24);
+        setScreen(body, -1, false);
+    }
+}

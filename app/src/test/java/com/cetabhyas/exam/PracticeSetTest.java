@@ -1,0 +1,123 @@
+package com.cetabhyas.exam;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import com.cetabhyas.data.Format;
+import com.cetabhyas.data.Question;
+import com.cetabhyas.store.Progress;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import org.junit.Test;
+
+public class PracticeSetTest {
+    static final ZoneId IST = ZoneId.of("Asia/Kolkata");
+    static final long NOW = LocalDate.of(2026, 12, 15).atTime(10, 0).atZone(IST).toInstant().toEpochMilli();
+    static final long DAY = 86_400_000L;
+
+    static Question q(String id, Format f, boolean pyq, String set, int paper) {
+        boolean shortAns = f == Format.SHORT_ANSWER;
+        return new Question(id, set, paper, 1, "sci", "विज्ञान", "भौतिकी", f, "?", Collections.<String>emptyList(),
+                Collections.<List<String>>emptyList(),
+                shortAns ? Collections.<String>emptyList() : Arrays.asList("A", "B", "C", "D"),
+                shortAns ? -1 : 0, "A", "", "", pyq);
+    }
+
+    static Question q(String id) {
+        return q(id, Format.SINGLE, false, "notes_practice", 0);
+    }
+
+    static Progress fresh() {
+        Progress p = new Progress();
+        p.zone = IST;
+        return p;
+    }
+
+    static List<String> ids(List<Question> qs) {
+        List<String> out = new ArrayList<>();
+        for (Question x : qs) out.add(x.id);
+        return out;
+    }
+
+    @Test
+    public void newFirst() {
+        List<Question> pool = new ArrayList<>();
+        for (int i = 0; i < 20; i++) pool.add(q("n" + i));
+        Progress p = fresh();
+        for (int i = 0; i < 10; i++) p.record(pool.get(i), 0, NOW, 1000);
+        p.record(pool.get(3), 1, NOW, 1000);
+        List<Question> set = PracticeSet.build(pool, p, 15, PracticeSet.Mode.NEW_FIRST, 7, NOW);
+        assertEquals(15, set.size());
+        Set<String> firstTen = new HashSet<>(ids(set.subList(0, 10)));
+        for (int i = 10; i < 20; i++) assertTrue(firstTen.contains("n" + i));
+        assertEquals("n3", set.get(10).id);
+    }
+
+    @Test
+    public void excludesShortAnswer() {
+        List<Question> pool = Arrays.asList(q("a"), q("s", Format.SHORT_ANSWER, true, "notes_pyq", 0), q("b"));
+        List<Question> set = PracticeSet.build(pool, fresh(), 15, PracticeSet.Mode.MIXED, 1, NOW);
+        assertEquals(new HashSet<>(Arrays.asList("a", "b")), new HashSet<>(ids(set)));
+    }
+
+    @Test
+    public void wrongOnly() {
+        List<Question> pool = Arrays.asList(q("a"), q("b"), q("c"));
+        Progress p = fresh();
+        p.record(pool.get(1), 2, NOW, 1000);
+        p.record(pool.get(2), 0, NOW, 1000);
+        assertTrue(PracticeSet.build(pool, p, 15, PracticeSet.Mode.WRONG_ONLY, 1, NOW).isEmpty());
+        assertEquals(Collections.singletonList("b"), ids(PracticeSet.build(pool, p, 15, PracticeSet.Mode.WRONG_ONLY, 1, NOW + DAY)));
+    }
+
+    @Test
+    public void pyqOnly() {
+        List<Question> pool = Arrays.asList(q("a"), q("p", Format.SINGLE, true, "notes_pyq", 0), q("b"));
+        assertEquals(Collections.singletonList("p"), ids(PracticeSet.build(pool, fresh(), 15, PracticeSet.Mode.PYQ_ONLY, 1, NOW)));
+    }
+
+    @Test
+    public void smallPoolReturnsAll() {
+        List<Question> pool = Arrays.asList(q("a"), q("b"), q("c"));
+        assertEquals(3, PracticeSet.build(pool, fresh(), 15, PracticeSet.Mode.NEW_FIRST, 1, NOW).size());
+    }
+
+    @Test
+    public void hidesMocksNotYetTaken() {
+        List<Question> pool = Arrays.asList(q("a"), q("m1", Format.SINGLE, false, "mock_paper", 1), q("m2", Format.SINGLE, false, "mock_paper", 2));
+        Progress p = fresh();
+        com.cetabhyas.exam.MockSession s = new com.cetabhyas.exam.MockSession(2, 150, MockSession.MODE_APP);
+        s.submitted = true;
+        p.mocks.put(2, s);
+        Set<String> got = new HashSet<>(ids(PracticeSet.build(pool, p, 15, PracticeSet.Mode.MIXED, 1, NOW)));
+        assertEquals(new HashSet<>(Arrays.asList("a", "m2")), got);
+        assertFalse(PracticeSet.available(pool, p).contains(pool.get(1)));
+    }
+
+    @Test
+    public void sameSeedSameOrder() {
+        List<Question> pool = new ArrayList<>();
+        for (int i = 0; i < 30; i++) pool.add(q("n" + i));
+        assertEquals(ids(PracticeSet.build(pool, fresh(), 15, PracticeSet.Mode.MIXED, 42, NOW)),
+                ids(PracticeSet.build(pool, fresh(), 15, PracticeSet.Mode.MIXED, 42, NOW)));
+    }
+
+    @Test
+    public void masteryIsShareAnsweredRightAtLeastOnce() {
+        List<Question> pool = Arrays.asList(q("a"), q("b"), q("c"), q("d"), q("s", Format.SHORT_ANSWER, true, "notes_pyq", 0));
+        Progress p = fresh();
+        p.record(pool.get(0), 0, NOW, 1000);
+        p.record(pool.get(1), 1, NOW, 1000);
+        assertEquals(.25f, PracticeSet.mastery(pool, p), 1e-6);
+        assertEquals(2, PracticeSet.level(.25f));
+        assertEquals(1, PracticeSet.level(0f));
+        assertEquals(5, PracticeSet.level(1f));
+    }
+}
