@@ -1,0 +1,91 @@
+package com.cetabhyas.data;
+
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+/** Indexed, read-only view of all questions. Lookup keys are NFC-normalised. */
+public final class Bank {
+    private final List<Question> all;
+    private final Map<String, Question> byId = new HashMap<>();
+    private final Map<String, List<Question>> bySubject = new HashMap<>();
+    private final Map<String, LinkedHashMap<String, List<Question>>> byTopic = new HashMap<>();
+    private final TreeMap<Integer, List<Question>> mocks = new TreeMap<>();
+
+    public Bank(List<Question> questions) {
+        all = Collections.unmodifiableList(new ArrayList<>(questions));
+        for (Question q : all) {
+            byId.put(q.id, q);
+            list(bySubject, q.subjectCode).add(q);
+            LinkedHashMap<String, List<Question>> topics = byTopic.get(q.subjectCode);
+            if (topics == null) byTopic.put(q.subjectCode, topics = new LinkedHashMap<>());
+            List<Question> t = topics.get(nfc(q.topic));
+            if (t == null) topics.put(nfc(q.topic), t = new ArrayList<>());
+            t.add(q);
+            if (q.isMock()) {
+                List<Question> m = mocks.get(q.paper);
+                if (m == null) mocks.put(q.paper, m = new ArrayList<>());
+                m.add(q);
+            }
+        }
+        for (List<Question> m : mocks.values()) {
+            Collections.sort(m, new Comparator<Question>() {
+                @Override
+                public int compare(Question a, Question b) {
+                    return Integer.compare(a.qNo, b.qNo);
+                }
+            });
+        }
+    }
+
+    private static List<Question> list(Map<String, List<Question>> m, String key) {
+        List<Question> l = m.get(key);
+        if (l == null) m.put(key, l = new ArrayList<>());
+        return l;
+    }
+
+    static String nfc(String s) {
+        return s == null ? "" : Normalizer.normalize(s, Normalizer.Form.NFC);
+    }
+
+    public List<Question> all() {
+        return all;
+    }
+
+    public Question byId(String id) {
+        return byId.get(id);
+    }
+
+    public List<Question> bySubject(String code) {
+        List<Question> l = bySubject.get(code);
+        return l == null ? Collections.<Question>emptyList() : Collections.unmodifiableList(l);
+    }
+
+    /** Topics of a subject in syllabus order (first-seen order in the bank). */
+    public List<String> topics(String code) {
+        LinkedHashMap<String, List<Question>> t = byTopic.get(code);
+        return t == null ? Collections.<String>emptyList() : new ArrayList<>(t.keySet());
+    }
+
+    public List<Question> byTopic(String code, String topic) {
+        LinkedHashMap<String, List<Question>> t = byTopic.get(code);
+        List<Question> l = t == null ? null : t.get(nfc(topic));
+        return l == null ? Collections.<Question>emptyList() : Collections.unmodifiableList(l);
+    }
+
+    /** The questions of one mock paper in question-number order. */
+    public List<Question> mock(int paper) {
+        List<Question> l = mocks.get(paper);
+        return l == null ? Collections.<Question>emptyList() : Collections.unmodifiableList(l);
+    }
+
+    public List<Integer> mockPapers() {
+        return new ArrayList<>(mocks.keySet());
+    }
+}

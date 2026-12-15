@@ -1,0 +1,62 @@
+package com.cetabhyas.data;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** The 16 subjects in the order and groups of the Subjects board, with short Hindi labels. */
+public final class Subjects {
+    private Subjects() {}
+
+    public static final List<String> ORDER = Collections.unmodifiableList(Arrays.asList(
+            "raj_his", "raj_geo", "raj_pol", "raj_eco",
+            "ind_his", "ind_geo", "ind_pol", "ind_eco",
+            "sci", "ph", "comp", "ca",
+            "math", "reason",
+            "hindi", "eng"));
+
+    /** Group key, group title, member codes, as on the Subjects board. */
+    public static final String[][] GROUPS = {
+            {"raj", "राजस्थान", "raj_his,raj_geo,raj_pol,raj_eco"},
+            {"ind", "भारत", "ind_his,ind_geo,ind_pol,ind_eco"},
+            {"sci", "विज्ञान, स्वास्थ्य, कंप्यूटर, समसामयिकी", "sci,ph,comp,ca"},
+            {"apt", "गणित और रीज़निंग", "math,reason"},
+            {"lang", "भाषा", "hindi,eng"},
+    };
+
+    private static final Map<String, String[]> NAMES = new HashMap<>();
+
+    static {
+        // code -> {short chip label, row name inside its group}
+        NAMES.put("raj_his", new String[]{"राज. इतिहास", "इतिहास, कला, संस्कृति एवं विरासत"});
+        NAMES.put("raj_geo", new String[]{"राज. भूगोल", "भूगोल"});
+        NAMES.put("raj_pol", new String[]{"राज. राजव्यवस्था", "राजव्यवस्था"});
+        NAMES.put("raj_eco", new String[]{"राज. अर्थव्यवस्था", "अर्थव्यवस्था"});
+        NAMES.put("ind_his", new String[]{"इतिहास", "इतिहास (राष्ट्रीय आंदोलन)"});
+        NAMES.put("ind_geo", new String[]{"भूगोल", "भूगोल"});
+        NAMES.put("ind_pol", new String[]{"राजव्यवस्था", "राजव्यवस्था"});
+        NAMES.put("ind_eco", new String[]{"अर्थव्यवस्था", "अर्थव्यवस्था"});
+        NAMES.put("sci", new String[]{"विज्ञान", "विज्ञान एवं प्रौद्योगिकी"});
+        NAMES.put("ph", new String[]{"लोक स्वास्थ्य", "लोक स्वास्थ्य"});
+        NAMES.put("comp", new String[]{"कंप्यूटर", "कंप्यूटर"});
+        NAMES.put("ca", new String[]{"समसामयिकी", "समसामयिकी एवं नागरिक कर्तव्य"});
+        NAMES.put("math", new String[]{"गणित", "गणित"});
+        NAMES.put("reason", new String[]{"रीज़निंग", "तार्किक विवेचन"});
+        NAMES.put("hindi", new String[]{"हिंदी", "सामान्य हिंदी"});
+        NAMES.put("eng", new String[]{"English", "General English"});
+    }
+
+    /** Short label for chips, e.g. "राजव्यवस्था". */
+    public static String label(String code) {
+        String[] n = NAMES.get(code);
+        return n == null ? "" : n[0];
+    }
+
+    /** Name as listed inside its group on the Subjects board. */
+    public static String rowName(String code) {
+        String[] n = NAMES.get(code);
+        return n == null ? "" : n[1];
+    }
+}
