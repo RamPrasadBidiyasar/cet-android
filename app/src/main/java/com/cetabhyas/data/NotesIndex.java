@@ -36,6 +36,32 @@ public final class NotesIndex {
     private final Map<String, List<Chapter>> bySubject = new LinkedHashMap<>();
     private final Map<String, List<Chapter>> byFile = new LinkedHashMap<>();
 
+    private static NotesIndex shared;
+
+    /** The shipped index (assets/notes_index.tsv), read once; an empty index if the asset cannot be read. */
+    public static synchronized NotesIndex get(android.content.Context c) {
+        if (shared == null) {
+            try (Reader r = new java.io.InputStreamReader(c.getAssets().open("notes_index.tsv"), java.nio.charset.StandardCharsets.UTF_8)) {
+                shared = parse(r);
+            } catch (IOException e) {
+                shared = new NotesIndex();
+            }
+        }
+        return shared;
+    }
+
+    /** "भारतीय राजव्यवस्था नोट्स" / "… PYQ प्रश्न बैंक" for a file of {@code code}. */
+    public static String fileLabel(String code, String file) {
+        boolean bank = file.contains("PYQ") || file.contains("Question_Bank");
+        return Subjects.label(code) + (bank ? " PYQ प्रश्न बैंक" : " नोट्स");
+    }
+
+    /** The subject a file belongs to, or null. */
+    public String subjectOf(String file) {
+        List<Chapter> l = byFile.get(file);
+        return l == null ? null : l.get(0).subject;
+    }
+
     public static NotesIndex parse(Reader in) throws IOException {
         NotesIndex n = new NotesIndex();
         BufferedReader r = new BufferedReader(in);

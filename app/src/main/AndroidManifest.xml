@@ -36,5 +36,7 @@
         <activity android:name=".ui.screen.MocksActivity" android:screenOrientation="portrait" />
         <activity android:name=".ui.screen.MockLiveActivity" android:screenOrientation="portrait" />
         <activity android:name=".ui.screen.MockAnalysisActivity" android:screenOrientation="portrait" />
+        <activity android:name=".ui.screen.NotesActivity" android:screenOrientation="portrait" />
+        <activity android:name=".ui.screen.PdfActivity" android:screenOrientation="portrait" />
     </application>
 </manifest>

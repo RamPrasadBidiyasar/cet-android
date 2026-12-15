@@ -79,6 +79,13 @@ public final class Bank {
         return l == null ? Collections.<Question>emptyList() : Collections.unmodifiableList(l);
     }
 
+    /** Questions of several topics of one subject, topic by topic, each question once. */
+    public List<Question> byTopics(String code, List<String> topics) {
+        java.util.LinkedHashSet<Question> out = new java.util.LinkedHashSet<>();
+        for (String t : topics) out.addAll(byTopic(code, t));
+        return Collections.unmodifiableList(new ArrayList<>(out));
+    }
+
     /** The questions of one mock paper in question-number order. */
     public List<Question> mock(int paper) {
         List<Question> l = mocks.get(paper);

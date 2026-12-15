@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * Topic (board 3): one subject's practice modes and topics with 0–5 level dots. With extra "notes" it shows the
- * subject's "त्वरित नोट्स" instead (Rajasthan subjects and current affairs have no notes PDF).
+ * subject's "त्वरित नोट्स" instead (Rajasthan subjects have no notes PDF).
  */
 public class TopicActivity extends BaseActivity {
     private static final String[][] MODES = {

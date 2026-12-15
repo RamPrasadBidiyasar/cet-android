@@ -66,7 +66,7 @@ public final class Subjects {
 
     /** Subjects with no notes PDF; their notes are the in-app "त्वरित नोट्स". */
     public static boolean quickNotesOnly(String code) {
-        return code != null && (code.startsWith("raj_") || code.equals("ca"));
+        return code != null && code.startsWith("raj_");
     }
 
     /** Short label for chips, e.g. "राजव्यवस्था". */

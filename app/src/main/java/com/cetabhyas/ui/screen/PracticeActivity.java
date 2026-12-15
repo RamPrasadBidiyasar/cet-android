@@ -81,6 +81,8 @@ public class PracticeActivity extends BaseActivity {
                 Question q = bank.byId(id);
                 if (q != null) pool.add(q);
             }
+        } else if (subject != null && in.getStringArrayExtra("topics") != null) {
+            pool = bank.byTopics(subject, java.util.Arrays.asList(in.getStringArrayExtra("topics")));
         } else if (subject != null && topic != null) {
             pool = bank.byTopic(subject, topic);
         } else if (subject != null) {
