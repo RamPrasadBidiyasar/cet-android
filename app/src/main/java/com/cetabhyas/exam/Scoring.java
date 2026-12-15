@@ -1,0 +1,55 @@
+package com.cetabhyas.exam;
+
+import com.cetabhyas.data.Question;
+import java.util.LinkedHashMap;
+import java.util.List;
+
+/**
+ * CET marking: +2 right, -2/3 wrong, 0 for option E (left on purpose), -2/3 for a question with no bubble at all.
+ * More than 10% of questions with no bubble disqualifies the paper.
+ */
+public final class Scoring {
+    private Scoring() {}
+
+    /** Answer value for "no bubble filled". */
+    public static final int NONE = -1;
+    /** Answer value for option E, "अनुत्तरित". */
+    public static final int LEFT_E = 4;
+
+    public static final double RIGHT_MARKS = 2.0;
+    public static final double WRONG_MARKS = -2.0 / 3;
+
+    public static final class Result {
+        public int right, wrong, leftE, unbubbled;
+        public double marks;
+        public boolean disqualified;
+        /** subject code -> {right, wrong, left (E or no bubble)}, in paper order. */
+        public final LinkedHashMap<String, int[]> perSubject = new LinkedHashMap<>();
+    }
+
+    public static Result score(List<Question> qs, int[] answers) {
+        Result r = new Result();
+        for (int i = 0; i < qs.size(); i++) {
+            Question q = qs.get(i);
+            int a = i < answers.length ? answers[i] : NONE;
+            int[] s = r.perSubject.get(q.subjectCode);
+            if (s == null) r.perSubject.put(q.subjectCode, s = new int[3]);
+            if (a == NONE) {
+                r.unbubbled++;
+                s[2]++;
+            } else if (a == LEFT_E) {
+                r.leftE++;
+                s[2]++;
+            } else if (a == q.answerIndex) {
+                r.right++;
+                s[0]++;
+            } else {
+                r.wrong++;
+                s[1]++;
+            }
+        }
+        r.marks = r.right * RIGHT_MARKS + (r.wrong + r.unbubbled) * WRONG_MARKS;
+        r.disqualified = r.unbubbled * 10 > qs.size();
+        return r;
+    }
+}
