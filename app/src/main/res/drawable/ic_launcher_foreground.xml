@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CET Abhyas mark: an indigo rounded square with an answer bubble ticked in white. Safe zone is the centre 66dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF3B3FB6"
+        android:pathData="M40,30 h28 a10,10 0 0,1 10,10 v28 a10,10 0 0,1 -10,10 h-28 a10,10 0 0,1 -10,-10 v-28 a10,10 0 0,1 10,-10 z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M42,55 l8,8 l16,-17" />
+</vector>

@@ -1,0 +1,5 @@
+app/target/
+.superpowers/
+*.idsig
+.DS_Store
+app/dist/
