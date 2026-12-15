@@ -51,13 +51,18 @@ public final class Progress {
     public final Map<String, Ladder.Card> revision = new HashMap<>();
     public final TreeMap<Long, Day> days = new TreeMap<>();
     public final TreeMap<Integer, MockSession> mocks = new TreeMap<>();
-    public final Map<String, Integer> pdfPage = new HashMap<>();
+    /** Notes chapter key ("ind_pol/06") → percent of it read. */
+    public final Map<String, Integer> noteRead = new HashMap<>();
     public int goal = Plan.GOAL_DEFAULT;
     public boolean remind = true;
     public int remindHour = 19, remindMin = 0;
     public String lastSubject = "", lastTopic = "";
-    /** The notes PDF last opened, for "पढ़ना जारी रखें". */
-    public String lastPdf = "";
+    /** The notes chapter last opened ("ind_pol/06"), for "पढ़ना जारी रखें". */
+    public String lastNote = "";
+    /** Scroll position in {@link #lastNote}, 0–1. */
+    public float lastNoteAt;
+    /** Notes reader text size step: 0 small, 1 normal, 2 large. */
+    public int noteSize = 1;
     /** How the learner takes mocks: "omr" (bubble sheet) or "app" (one question at a time). */
     public String mockMode = "omr";
 

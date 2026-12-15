@@ -44,7 +44,10 @@ public class ProgressCodecTest {
         m.answers[3] = 1;
         m.submitted = true;
         p.mocks.put(4, m);
-        p.pdfPage.put("05-Science.pdf", 42);
+        p.noteRead.put("ind_pol/06", 42);
+        p.lastNote = "ind_pol/06";
+        p.lastNoteAt = 0.37f;
+        p.noteSize = 2;
         p.goal = 80;
         p.remind = false;
         p.remindHour = 20;
@@ -66,7 +69,10 @@ public class ProgressCodecTest {
         assertEquals(60, d.days.get(TODAY).secs);
         assertTrue(d.mocks.get(4).submitted);
         assertArrayEquals(m.answers, d.mocks.get(4).answers);
-        assertEquals(Integer.valueOf(42), d.pdfPage.get("05-Science.pdf"));
+        assertEquals(Integer.valueOf(42), d.noteRead.get("ind_pol/06"));
+        assertEquals("ind_pol/06", d.lastNote);
+        assertEquals(0.37f, d.lastNoteAt, 0.0001f);
+        assertEquals(2, d.noteSize);
         assertEquals(80, d.goal);
         assertFalse(d.remind);
         assertEquals(20, d.remindHour);

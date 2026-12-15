@@ -55,12 +55,21 @@ public final class Nav {
         open(a, i);
     }
 
-    /** Where "नोट्स: … →" goes: quick notes on the Topic screen for subjects without PDFs, else the Notes reader. */
-    public static void notesFor(Activity a, String subject, String topic) {
-        boolean noPdf = com.cetabhyas.data.Subjects.quickNotesOnly(subject);
-        Intent i = intent(a, noPdf ? "TopicActivity" : "NotesActivity");
+    /** Practice one source set of a subject, e.g. a notes chapter's 40 new-format questions ("notes_new_format"). */
+    public static void practiceSet(Activity a, String subject, String set, String title) {
+        Intent i = intent(a, "PracticeActivity");
         i.putExtra("subject", subject);
-        if (noPdf) i.putExtra("notes", true);
+        i.putExtra("set", set);
+        i.putExtra("title", title);
+        open(a, i);
+    }
+
+    /** Where "नोट्स: … →" goes: quick notes on the Topic screen for subjects without notes, else the Notes list. */
+    public static void notesFor(Activity a, String subject, String topic) {
+        boolean quick = com.cetabhyas.data.Subjects.quickNotesOnly(subject);
+        Intent i = intent(a, quick ? "TopicActivity" : "NotesActivity");
+        i.putExtra("subject", subject);
+        if (quick) i.putExtra("notes", true);
         if (topic != null) i.putExtra("topic", topic);
         open(a, i);
     }

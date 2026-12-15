@@ -37,7 +37,7 @@
         <activity android:name=".ui.screen.MockLiveActivity" android:screenOrientation="portrait" />
         <activity android:name=".ui.screen.MockAnalysisActivity" android:screenOrientation="portrait" />
         <activity android:name=".ui.screen.NotesActivity" android:screenOrientation="portrait" />
-        <activity android:name=".ui.screen.PdfActivity" android:screenOrientation="portrait" />
+        <activity android:name=".ui.screen.NoteReaderActivity" android:screenOrientation="portrait" />
         <activity android:name=".ui.screen.ProgressActivity" android:screenOrientation="portrait" />
         <activity android:name=".ui.screen.SettingsActivity" android:screenOrientation="portrait" />
         <receiver android:name=".alarm.ReminderReceiver" android:exported="false">

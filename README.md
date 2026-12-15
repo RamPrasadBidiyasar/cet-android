@@ -16,7 +16,7 @@ cd app
 Needs JDK 11+, Maven, and Android SDK platform 30 with build-tools 30.0.3.
 The signing key is created on first build in `~/.config/cet-abhyas`; keep it, or updates will not install over the old app.
 
-The APK is about 11 MB: the 14 notes PDFs (48 MB) compress well inside it.
+The APK is about 10 MB, most of it the 76 notes diagrams.
 
 ## Install on a phone
 
@@ -28,17 +28,20 @@ The APK is about 11 MB: the 14 notes PDFs (48 MB) compress well inside it.
 
 ```
 python3 tools/pack_bank.py   # question_bank_v2.json → app/src/main/assets/bank.tsv
-tools/copy_notes.sh          # Notes/*.pdf → assets/notes/, and rebuilds assets/notes_index.tsv
+python3 tools/pack_notes.py  # Notes-Source.zip → app/src/main/assets/notes/ (Markdown, diagrams, index.tsv)
 ```
 
-`copy_notes.sh` finds each chapter's start page in the PDFs and takes the titles from `tools/notes_titles.tsv`
-(typed from each PDF's contents page, because the PDFs' text layer garbles Hindi). It stops with an error when a PDF's
-chapter count no longer matches that file; update the file and run it again. `NotesBankLinkTest` checks that every
-topic a chapter links to exists in the bank.
+The notes are shown as native text, not PDFs. `pack_notes.py` reads the notes source (`manifest.json`, one Markdown
+file per chapter, SVG diagrams, the quick-reference cheat sheets), writes each reading chapter's Markdown and renders
+each diagram to PNG with macOS Quick Look. Chapter order, titles and types come from the manifest; the bank topics each
+chapter practises come from `tools/notes_topics.tsv`, which the script warns about when a chapter has no row. The
+PYQ, new-format and practice chapters are not shipped as text: their questions are already in the bank, and the Notes
+screen opens them as practice sets. `NotesBankLinkTest` checks that every linked topic and question set exists and that
+every chapter and diagram file is shipped; `NoteParserTest` covers the Markdown the reader understands.
 
 ## Screens
 
-Home (आज) · Subjects (विषय) → Topic → Practice · Notes → PDF reader · Mocks (मॉक) → live mock → analysis ·
+Home (आज) · Subjects (विषय) → Topic → Practice · Notes → chapter reader · Mocks (मॉक) → live mock → analysis ·
 Revision (रिवीजन) · Progress (प्रगति) → Settings. Progress is stored in the app's private files only; nothing leaves the phone.
 
 Font: Mukta (SIL Open Font License, `app/licenses/Mukta-OFL.txt`).

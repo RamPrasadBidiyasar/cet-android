@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * Line format, one record per line: {@code kind<TAB>key<TAB>value}. Kinds: a attempt, r revision card, d day,
- * m mock, p pdf page, s setting. Unknown or broken lines are skipped, so a damaged file loses only those records.
+ * m mock, p notes chapter read (percent), s setting. Unknown or broken lines are skipped, so a damaged file loses only those records.
  */
 public final class ProgressCodec {
     private ProgressCodec() {}
@@ -24,14 +24,16 @@ public final class ProgressCodec {
             line(b, "d", String.valueOf(e.getKey()), d.done + "," + d.right + "," + d.xp + "," + d.secs + "," + d.newCards);
         }
         for (Map.Entry<Integer, MockSession> e : p.mocks.entrySet()) line(b, "m", String.valueOf(e.getKey()), e.getValue().encode());
-        for (Map.Entry<String, Integer> e : p.pdfPage.entrySet()) line(b, "p", e.getKey(), String.valueOf(e.getValue()));
+        for (Map.Entry<String, Integer> e : p.noteRead.entrySet()) line(b, "p", e.getKey(), String.valueOf(e.getValue()));
         line(b, "s", "goal", String.valueOf(p.goal));
         line(b, "s", "remind", p.remind ? "1" : "0");
         line(b, "s", "remindHour", String.valueOf(p.remindHour));
         line(b, "s", "remindMin", String.valueOf(p.remindMin));
         line(b, "s", "lastSubject", p.lastSubject);
         line(b, "s", "lastTopic", p.lastTopic);
-        line(b, "s", "lastPdf", p.lastPdf);
+        line(b, "s", "lastNote", p.lastNote);
+        line(b, "s", "lastNoteAt", String.valueOf(p.lastNoteAt));
+        line(b, "s", "noteSize", String.valueOf(p.noteSize));
         line(b, "s", "mockMode", p.mockMode);
         return b.toString();
     }
@@ -94,7 +96,7 @@ public final class ProgressCodec {
                 break;
             }
             case "p":
-                p.pdfPage.put(key, Integer.parseInt(v));
+                p.noteRead.put(key, Integer.parseInt(v));
                 break;
             case "s":
                 setting(p, key, v);
@@ -112,7 +114,9 @@ public final class ProgressCodec {
             case "remindMin": p.remindMin = Integer.parseInt(v); break;
             case "lastSubject": p.lastSubject = v; break;
             case "lastTopic": p.lastTopic = v; break;
-            case "lastPdf": p.lastPdf = v; break;
+            case "lastNote": p.lastNote = v; break;
+            case "lastNoteAt": p.lastNoteAt = Math.max(0f, Math.min(1f, Float.parseFloat(v))); break;
+            case "noteSize": p.noteSize = Math.max(0, Math.min(2, Integer.parseInt(v))); break;
             case "mockMode": p.mockMode = v; break;
             default: break;
         }

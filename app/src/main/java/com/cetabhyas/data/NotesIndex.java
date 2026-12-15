@@ -3,6 +3,7 @@ package com.cetabhyas.data;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.Reader;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -10,56 +11,68 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Chapters of the offline notes PDFs, from assets/notes_index.tsv (built by tools/notes_index.swift). */
+/** Notes chapters from assets/notes/index.tsv (built by tools/pack_notes.py). */
 public final class NotesIndex {
     public static final int TODO = 0, MID = 1, DONE = 2;
 
     public static final class Chapter {
-        public final String subject, file, title;
-        public final int no, page;
+        public final String subject, key, title, type, description;
+        public final int no;
         /** Bank topics this chapter practises; empty when none. */
         public final List<String> topics;
-        /** True for a chapter of past-year questions: it practises the subject's PYQ set. */
+        /** Practises the subject's past-year questions. */
         public final boolean pyq;
 
-        Chapter(String subject, String file, int no, String title, int page, List<String> topics, boolean pyq) {
+        Chapter(String subject, String key, int no, String title, String type, List<String> topics, boolean pyq, String description) {
             this.subject = subject;
-            this.file = file;
+            this.key = key;
             this.no = no;
             this.title = title;
-            this.page = page;
+            this.type = type;
             this.topics = topics;
             this.pyq = pyq;
+            this.description = description;
+        }
+
+        /** Read in the notes reader (notes and the quick reference); the rest are question chapters. */
+        public boolean isReading() {
+            return type.equals("notes") || type.equals("quick");
+        }
+
+        public boolean isQuick() {
+            return type.equals("quick");
+        }
+
+        /** The bank set a question chapter practises; null for reading chapters. */
+        public String bankSet() {
+            switch (type) {
+                case "pyq": return "notes_pyq";
+                case "practice": return "notes_practice";
+                case "new_format": return "notes_new_format";
+                default: return null;
+            }
+        }
+
+        /** Asset path of the chapter's Markdown. */
+        public String asset() {
+            return "notes/" + subject + "/" + (isQuick() ? "quick" : String.format("%02d", no)) + ".md";
         }
     }
 
     private final Map<String, List<Chapter>> bySubject = new LinkedHashMap<>();
-    private final Map<String, List<Chapter>> byFile = new LinkedHashMap<>();
-
+    private final Map<String, Chapter> byKey = new LinkedHashMap<>();
     private static NotesIndex shared;
 
-    /** The shipped index (assets/notes_index.tsv), read once; an empty index if the asset cannot be read. */
+    /** The shipped index, read once; an empty index if the asset cannot be read. */
     public static synchronized NotesIndex get(android.content.Context c) {
         if (shared == null) {
-            try (Reader r = new java.io.InputStreamReader(c.getAssets().open("notes_index.tsv"), java.nio.charset.StandardCharsets.UTF_8)) {
+            try (Reader r = new java.io.InputStreamReader(c.getAssets().open("notes/index.tsv"), java.nio.charset.StandardCharsets.UTF_8)) {
                 shared = parse(r);
             } catch (IOException e) {
                 shared = new NotesIndex();
             }
         }
         return shared;
-    }
-
-    /** "भारतीय राजव्यवस्था नोट्स" / "… PYQ प्रश्न बैंक" for a file of {@code code}. */
-    public static String fileLabel(String code, String file) {
-        boolean bank = file.contains("PYQ") || file.contains("Question_Bank");
-        return Subjects.label(code) + (bank ? " PYQ प्रश्न बैंक" : " नोट्स");
-    }
-
-    /** The subject a file belongs to, or null. */
-    public String subjectOf(String file) {
-        List<Chapter> l = byFile.get(file);
-        return l == null ? null : l.get(0).subject;
     }
 
     public static NotesIndex parse(Reader in) throws IOException {
@@ -70,16 +83,15 @@ public final class NotesIndex {
             String[] f = line.split("\t", -1);
             if (f.length < 5) continue;
             try {
-                List<String> topics = new ArrayList<>();
-                boolean pyq = false;
-                if (f.length > 5 && !f[5].isEmpty()) {
-                    if (f[5].equals("*PYQ")) pyq = true;
-                    else topics.addAll(Arrays.asList(f[5].split(";")));
-                }
-                Chapter c = new Chapter(f[0], f[1], Integer.parseInt(f[2]), f[3], Integer.parseInt(f[4]),
-                        Collections.unmodifiableList(topics), pyq);
-                put(n.bySubject, c.subject, c);
-                put(n.byFile, c.file, c);
+                String t = f.length > 5 ? nfc(f[5]) : "";
+                boolean pyq = t.equals("*PYQ") || f[4].equals("pyq");
+                List<String> topics = t.isEmpty() || t.equals("*PYQ") ? Collections.<String>emptyList()
+                        : Collections.unmodifiableList(Arrays.asList(t.split(";")));
+                Chapter c = new Chapter(f[0], f[1], Integer.parseInt(f[2]), f[3], f[4], topics, pyq, f.length > 6 ? f[6] : "");
+                List<Chapter> l = n.bySubject.get(c.subject);
+                if (l == null) n.bySubject.put(c.subject, l = new ArrayList<>());
+                l.add(c);
+                n.byKey.put(c.key, c);
             } catch (NumberFormatException e) {
                 // skip a bad line
             }
@@ -87,10 +99,8 @@ public final class NotesIndex {
         return n;
     }
 
-    private static void put(Map<String, List<Chapter>> m, String k, Chapter c) {
-        List<Chapter> l = m.get(k);
-        if (l == null) m.put(k, l = new ArrayList<>());
-        l.add(c);
+    static String nfc(String s) {
+        return Normalizer.normalize(s, Normalizer.Form.NFC);
     }
 
     public List<String> subjects() {
@@ -102,39 +112,28 @@ public final class NotesIndex {
         return l == null ? Collections.<Chapter>emptyList() : Collections.unmodifiableList(l);
     }
 
-    /** The subject's PDF files, in index order. */
-    public List<String> files(String code) {
-        List<String> out = new ArrayList<>();
-        for (Chapter c : chapters(code)) if (!out.contains(c.file)) out.add(c.file);
-        return out;
+    public Chapter byKey(String key) {
+        return byKey.get(key);
     }
 
-    /** The chapter whose pages hold {@code page} (1-based), or null before the first chapter. */
-    public Chapter chapterAt(String file, int page) {
-        List<Chapter> l = byFile.get(file);
-        if (l == null) return null;
-        Chapter found = null;
-        for (Chapter c : l) if (c.page <= page) found = c;
-        return found;
+    /** The next reading chapter of the same subject (the quick reference comes last); null after the last. */
+    public Chapter next(Chapter c) {
+        List<Chapter> l = chapters(c.subject);
+        for (int k = l.indexOf(c) + 1; k < l.size(); k++) if (l.get(k).isReading()) return l.get(k);
+        return null;
     }
 
-    private Chapter next(Chapter c) {
-        List<Chapter> l = byFile.get(c.file);
-        int i = l.indexOf(c);
-        return i + 1 < l.size() ? l.get(i + 1) : null;
+    /** The reading chapter that teaches {@code topic}, compared in NFC; null when none does. */
+    public Chapter chapterFor(String code, String topic) {
+        if (topic == null) return null;
+        String t = nfc(topic);
+        for (Chapter c : chapters(code)) if (c.isReading() && c.topics.contains(t)) return c;
+        return null;
     }
 
-    /** TODO before the chapter, MID inside it, DONE once the saved page reaches the next chapter. */
-    public int state(Chapter c, Integer savedPage) {
-        if (savedPage == null || savedPage < c.page) return TODO;
-        Chapter n = next(c);
-        return n != null && savedPage >= n.page ? DONE : MID;
-    }
-
-    /** Share of the chapter's pages before {@code savedPage}; 0 for the last chapter (its end is unknown). */
-    public float fraction(Chapter c, int savedPage) {
-        Chapter n = next(c);
-        if (n == null) return 0;
-        return Math.max(0, Math.min(1, (savedPage - c.page) / (float) (n.page - c.page)));
+    /** TODO before reading, MID while under 90% read, DONE from 90%. */
+    public static int state(Integer percentRead) {
+        if (percentRead == null || percentRead <= 0) return TODO;
+        return percentRead >= 90 ? DONE : MID;
     }
 }

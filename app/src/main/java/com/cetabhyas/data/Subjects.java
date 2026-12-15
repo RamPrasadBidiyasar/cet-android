@@ -64,7 +64,7 @@ public final class Subjects {
         return n == null ? 0 : n;
     }
 
-    /** Subjects with no notes PDF; their notes are the in-app "त्वरित नोट्स". */
+    /** Subjects with no notes chapters; their notes are the in-app "त्वरित नोट्स". */
     public static boolean quickNotesOnly(String code) {
         return code != null && code.startsWith("raj_");
     }

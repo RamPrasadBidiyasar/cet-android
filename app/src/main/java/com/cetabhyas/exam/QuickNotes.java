@@ -7,7 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/** "त्वरित नोट्स" for subjects without a notes PDF: the explanations of a topic's MCQs as one-line facts. */
+/** "त्वरित नोट्स" for subjects without notes chapters: the explanations of a topic's MCQs as one-line facts. */
 public final class QuickNotes {
     private QuickNotes() {}
 

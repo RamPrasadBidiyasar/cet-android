@@ -22,9 +22,9 @@ import com.cetabhyas.ui.UI;
 import com.cetabhyas.ui.widget.BarView;
 import java.util.List;
 
-/** Notes (board 5): subject chips, "पढ़ना जारी रखें", and each PDF's chapters with reading state and practice. */
+/** Notes (board 5): subject chips, "पढ़ना जारी रखें", the chapters with reading state, then the question chapters. */
 public class NotesActivity extends BaseActivity {
-    /** Board order: polity first, then the rest of the PDF subjects. */
+    /** Board order: polity first, then the rest of the notes subjects. */
     private static final String[] CHIPS = {"ind_pol", "ind_his", "ind_geo", "ind_eco", "sci", "comp", "ph", "ca", "math", "reason", "hindi", "eng"};
     private static final String[] CHIP_LABELS = {"राजव्यवस्था", "इतिहास", "भूगोल", "अर्थव्यवस्था", "विज्ञान", "कंप्यूटर", "लोक स्वास्थ्य", "समसामयिकी", "गणित", "रीज़निंग", "हिंदी", "English"};
 
@@ -42,8 +42,8 @@ public class NotesActivity extends BaseActivity {
         Progress p = progress();
         subject = getIntent().getStringExtra("subject");
         if (subject == null || index.chapters(subject).isEmpty()) {
-            String last = p.lastPdf.isEmpty() ? null : index.subjectOf(p.lastPdf);
-            subject = last != null ? last : CHIPS[0];
+            NotesIndex.Chapter last = index.byKey(p.lastNote);
+            subject = last != null ? last.subject : CHIPS[0];
         }
         body = UI.col(this);
         UI.pad(body, 20, 22, 20, 16);
@@ -54,12 +54,8 @@ public class NotesActivity extends BaseActivity {
 
     /** From Practice's "नोट्स:" link: straight to the chapter that teaches this topic, if one does. */
     private void openTopic(String topic) {
-        for (NotesIndex.Chapter c : index.chapters(subject)) {
-            if (c.topics.contains(topic)) {
-                open(c.file, c.page);
-                return;
-            }
-        }
+        NotesIndex.Chapter c = index.chapterFor(subject, topic);
+        if (c != null) open(c);
     }
 
     @Override
@@ -70,10 +66,16 @@ public class NotesActivity extends BaseActivity {
 
     private void render() {
         body.removeAllViews();
-        UI.add(body, UI.titleRow(this, "नोट्स", "14 PDF · ऑफ़लाइन उपलब्ध"), 0);
+        UI.add(body, UI.titleRow(this, "नोट्स", readingCount() + " अध्याय · ऑफ़लाइन"), 0);
         UI.add(body, chips(), 14);
+        if (index.chapters(subject).isEmpty()) {
+            UI.add(body, UI.text(this, "इस विषय के नोट्स अभी उपलब्ध नहीं हैं।", 15, UI.MUTED, UI.REG), 20);
+            return;
+        }
         UI.add(body, continueCard(), 14);
         UI.add(body, chapterList(), 14);
+        View questions = questionList();
+        if (questions != null) UI.add(body, questions, 14);
     }
 
     private View chips() {
@@ -105,37 +107,35 @@ public class NotesActivity extends BaseActivity {
         return sv;
     }
 
-    private void open(String file, int page) {
-        Intent i = Nav.intent(this, "PdfActivity");
-        i.putExtra("file", file);
-        if (page > 0) i.putExtra("page", page);
+    private int readingCount() {
+        int n = 0;
+        for (String code : index.subjects()) for (NotesIndex.Chapter c : index.chapters(code)) if (c.isReading() && !c.isQuick()) n++;
+        return n;
+    }
+
+    private void open(NotesIndex.Chapter c) {
+        Intent i = Nav.intent(this, "NoteReaderActivity");
+        i.putExtra("key", c.key);
         Nav.open(this, i);
     }
 
     private View continueCard() {
         Progress p = progress();
-        String file = p.lastPdf;
-        String code = file.isEmpty() ? null : index.subjectOf(file);
-        Integer saved = code == null ? null : p.pdfPage.get(file);
-        NotesIndex.Chapter c = saved == null ? null : index.chapterAt(file, saved);
+        NotesIndex.Chapter c = index.byKey(p.lastNote);
         String title, meta;
         float frac;
-        final String openFile;
-        final int openPage;
+        final NotesIndex.Chapter target;
         if (c == null) {
-            List<NotesIndex.Chapter> l = index.chapters(subject);
-            NotesIndex.Chapter first = l.get(0);
-            openFile = first.file;
-            openPage = 0;
+            target = firstReading(subject);
             title = "पढ़ना शुरू करें";
-            meta = NotesIndex.fileLabel(subject, first.file) + " · अध्याय 1 से";
+            meta = Subjects.label(subject) + " · अध्याय 1 से";
             frac = 0;
         } else {
-            openFile = file;
-            openPage = 0;
-            title = "अध्याय " + c.no + " · " + c.title;
-            meta = NotesIndex.fileLabel(code, file) + " · पृष्ठ " + saved + " से";
-            frac = index.fraction(c, saved);
+            target = c;
+            Integer read = p.noteRead.get(c.key);
+            title = NoteReaderActivity.chapterLabel(c);
+            meta = Subjects.label(c.subject) + (read == null ? "" : " · " + read + "% पढ़ा");
+            frac = read == null ? 0 : read / 100f;
         }
         LinearLayout card = UI.row(this);
         card.setBackground(UI.press(this, UI.outline(this, UI.CARD, 16, UI.LINE, 1), 16));
@@ -156,7 +156,7 @@ public class NotesActivity extends BaseActivity {
         card.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                open(openFile, openPage);
+                if (target != null) open(target);
             }
         });
         return card;
@@ -179,97 +179,122 @@ public class NotesActivity extends BaseActivity {
         return th;
     }
 
-    private View chapterList() {
-        Progress p = progress();
+    private NotesIndex.Chapter firstReading(String code) {
+        for (NotesIndex.Chapter c : index.chapters(code)) if (c.isReading()) return c;
+        return null;
+    }
+
+    private LinearLayout listBox(String left, String right) {
         LinearLayout box = UI.card(this, 16);
         UI.pad(box, 0, 6, 0, 6);
         LinearLayout head = UI.row(this);
         UI.pad(head, 14, 6, 14, 4);
-        TextView a = UI.text(this, "अध्याय", 12, UI.MUTED, UI.BOLD);
+        TextView a = UI.text(this, left, 12, UI.MUTED, UI.BOLD);
         a.setLetterSpacing(.04f);
         head.addView(a, UI.lpW(1));
-        TextView b = UI.text(this, "पढ़ें, फिर अभ्यास", 12, UI.MUTED, UI.BOLD);
+        TextView b = UI.text(this, right, 12, UI.MUTED, UI.BOLD);
         b.setLetterSpacing(.04f);
         head.addView(b);
         box.addView(head);
-        List<String> files = index.files(subject);
-        for (String file : files) {
-            if (files.size() > 1) {
-                TextView fh = UI.text(this, NotesIndex.fileLabel(subject, file), 13, UI.INDIGO, UI.BOLD);
-                fh.setBackgroundColor(UI.INDIGO_BG);
-                UI.pad(fh, 14, 6, 14, 6);
-                box.addView(fh);
-            }
-            for (NotesIndex.Chapter c : index.chapters(subject)) {
-                if (c.file.equals(file)) box.addView(chapterRow(c, p.pdfPage.get(file), p));
-            }
+        return box;
+    }
+
+    private View chapterList() {
+        Progress p = progress();
+        LinearLayout box = listBox("अध्याय", "पढ़ें, फिर अभ्यास");
+        for (NotesIndex.Chapter c : index.chapters(subject)) {
+            if (c.isReading()) box.addView(chapterRow(c, p));
         }
         return box;
     }
 
-    private View chapterRow(final NotesIndex.Chapter c, Integer saved, Progress p) {
-        int state = index.state(c, saved);
+    /** The subject's PYQ, new-format and practice chapters, each opening its own question set. */
+    private View questionList() {
+        Progress p = progress();
+        LinearLayout box = null;
+        for (final NotesIndex.Chapter c : index.chapters(subject)) {
+            if (c.isReading()) continue;
+            final List<Question> set = bank.bySet(c.subject, c.bankSet());
+            if (set.isEmpty()) continue;
+            if (box == null) box = listBox("प्रश्न-अध्याय", "हल करें");
+            int left = PracticeSet.available(set, p).size();
+            int[] at = Stats.attempts(set, p);
+            String meta = set.size() + " प्रश्न" + (at[1] > 0 ? " · " + Stats.accuracy(at[0], at[1]) + " सही" : "");
+            View.OnClickListener go = new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Nav.practiceSet(NotesActivity.this, c.subject, c.bankSet(), c.title);
+                }
+            };
+            box.addView(row(String.valueOf(c.no), UI.LINE_SOFT, UI.INK2, c.title, meta, left, c.title, go, go));
+        }
+        return box;
+    }
+
+    private View chapterRow(final NotesIndex.Chapter c, Progress p) {
+        Integer read = p.noteRead.get(c.key);
+        int state = NotesIndex.state(read);
+        int dotBg = state == NotesIndex.DONE ? UI.CORRECT : state == NotesIndex.MID ? UI.INDIGO : UI.LINE_SOFT;
+        int dotFg = state == NotesIndex.TODO ? UI.INK2 : UI.CARD;
+        List<Question> pool = c.topics.isEmpty() ? null : bank.byTopics(c.subject, c.topics);
+        String meta;
+        if (state == NotesIndex.DONE) {
+            int[] at = pool == null || pool.isEmpty() ? new int[]{0, 0} : Stats.attempts(pool, p);
+            meta = at[1] > 0 ? "पढ़ लिया · " + Stats.accuracy(at[0], at[1]) + " सही" : "पढ़ लिया";
+        } else if (state == NotesIndex.MID) {
+            meta = read + "% पढ़ा";
+        } else {
+            meta = c.description.isEmpty() ? "बाकी" : "बाकी · " + c.description;
+        }
+        int count = pool == null || pool.isEmpty() ? 0 : PracticeSet.available(pool, p).size();
+        View.OnClickListener practise = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (c.topics.size() == 1) {
+                    Nav.practice(NotesActivity.this, c.subject, c.topics.get(0), null, null, null);
+                } else {
+                    Nav.practiceTopics(NotesActivity.this, c.subject, c.topics.toArray(new String[0]), c.title);
+                }
+            }
+        };
+        View.OnClickListener read1 = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                open(c);
+            }
+        };
+        return row(c.isQuick() ? "★" : String.valueOf(c.no), dotBg, dotFg, c.title, meta, count, c.title, practise, read1);
+    }
+
+    /** One list row: numbered dot, title and meta, and an "N प्रश्न" pill when {@code count} > 0. */
+    private View row(String dotText, int dotBg, int dotFg, String title, String meta, int count, String what,
+                     View.OnClickListener onPill, View.OnClickListener onRow) {
         LinearLayout col = UI.col(this);
         col.addView(UI.divider(this, 0xFFF1ECE3));
         LinearLayout r = UI.row(this);
         UI.pad(r, 14, 8, 14, 8);
         r.setMinimumHeight(UI.dp(this, 44));
         r.setBackground(UI.press(this, UI.rr(this, UI.CARD, 0), 0));
-        int dotBg = state == NotesIndex.DONE ? UI.CORRECT : state == NotesIndex.MID ? UI.INDIGO : UI.LINE_SOFT;
-        TextView dot = UI.text(this, String.valueOf(c.no), 12, state == NotesIndex.TODO ? UI.INK2 : UI.CARD, UI.BOLD);
+        TextView dot = UI.text(this, dotText, 12, dotFg, UI.BOLD);
         dot.setGravity(Gravity.CENTER);
         dot.setBackground(UI.rr(this, dotBg, 11));
         r.addView(dot, new LinearLayout.LayoutParams(UI.dp(this, 22), UI.dp(this, 22)));
         LinearLayout t = UI.col(this);
-        t.addView(UI.lines(UI.text(this, c.title, 15, UI.INK, UI.SEMI), 1.15f));
-        List<Question> pool = c.pyq ? null : bank.byTopics(c.subject, c.topics);
-        String meta;
-        if (state == NotesIndex.DONE) {
-            int[] at = pool == null || pool.isEmpty() ? new int[]{0, 0} : Stats.attempts(pool, p);
-            meta = at[1] > 0 ? "पढ़ लिया · " + Stats.accuracy(at[0], at[1]) + " सही" : "पढ़ लिया";
-        } else if (state == NotesIndex.MID) {
-            int pct = Math.round(index.fraction(c, saved) * 100);
-            meta = (pct > 0 ? pct + "% पढ़ा · " : "") + "पृष्ठ " + saved + " पर";
-        } else {
-            meta = "बाकी · पृष्ठ " + c.page;
-        }
-        t.addView(UI.text(this, meta, 12, UI.MUTED, UI.REG));
+        t.addView(UI.lines(UI.text(this, title, 15, UI.INK, UI.SEMI), 1.15f));
+        t.addView(UI.ellipsize(UI.text(this, meta, 12, UI.MUTED, UI.REG), 1));
         LinearLayout.LayoutParams tl = UI.lpW(1);
         tl.leftMargin = tl.rightMargin = UI.dp(this, 10);
         r.addView(t, tl);
-        int count = c.pyq ? pyqCount(c.subject, p) : pool.isEmpty() ? 0 : PracticeSet.available(pool, p).size();
         if (count > 0) {
             TextView mini = UI.text(this, count + " प्रश्न", 13, UI.INDIGO, UI.BOLD);
             mini.setBackground(UI.press(this, UI.rr(this, UI.INDIGO_SOFT, 8), 8));
             UI.pad(mini, 10, 5, 10, 5);
-            mini.setContentDescription(c.title + " — " + count + " प्रश्न का अभ्यास");
-            mini.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (c.pyq) {
-                        Nav.practice(NotesActivity.this, c.subject, null, PracticeSet.Mode.PYQ_ONLY.name(), null, Subjects.label(c.subject) + " · PYQ");
-                    } else if (c.topics.size() == 1) {
-                        Nav.practice(NotesActivity.this, c.subject, c.topics.get(0), null, null, null);
-                    } else {
-                        Nav.practiceTopics(NotesActivity.this, c.subject, c.topics.toArray(new String[0]), c.title);
-                    }
-                }
-            });
+            mini.setContentDescription(what + " — " + count + " प्रश्न का अभ्यास");
+            mini.setOnClickListener(onPill);
             r.addView(mini);
         }
-        r.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                open(c.file, c.page);
-            }
-        });
+        r.setOnClickListener(onRow);
         col.addView(r);
         return col;
-    }
-
-    private int pyqCount(String code, Progress p) {
-        int n = 0;
-        for (Question q : PracticeSet.available(bank.bySubject(code), p)) if (q.pyq) n++;
-        return n;
     }
 }

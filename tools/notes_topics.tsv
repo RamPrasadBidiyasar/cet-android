@@ -1,0 +1,139 @@
+# subjectCode	chapterNo	topics (";"-separated bank topics, *PYQ = the subject's PYQ set). Chapter order and titles come from the notes manifest.
+ind_pol	1	
+ind_pol	2	संविधान निर्माण एवं प्रस्तावना
+ind_pol	3	मौलिक अधिकार
+ind_pol	4	नीति निदेशक तत्व एवं मौलिक कर्तव्य
+ind_pol	5	कार्यपालिका
+ind_pol	6	संसद
+ind_pol	7	न्यायपालिका
+ind_pol	8	संघवाद, आपातकाल एवं संशोधन
+ind_pol	9	चुनाव एवं संवैधानिक-वैधानिक निकाय
+ind_pol	10	स्थानीय स्वशासन
+ind_pol	11	*PYQ
+ind_pol	12	
+ind_pol	13	
+ind_his	1	
+ind_his	2	प्राचीन एवं मध्यकालीन भारत
+ind_his	3	ब्रिटिश सत्ता एवं 1857
+ind_his	4	सामाजिक-धार्मिक सुधार आंदोलन
+ind_his	5	राष्ट्रीय आंदोलन (1885-1947)
+ind_his	6	राष्ट्रीय आंदोलन (1885-1947)
+ind_his	7	राजस्थान में स्वतंत्रता संग्राम
+ind_his	8	स्वतंत्रता के बाद राष्ट्र-निर्माण
+ind_his	9	*PYQ
+ind_his	10	
+ind_his	11	
+ind_geo	1	
+ind_geo	2	भौतिक स्वरूप
+ind_geo	3	जलवायु
+ind_geo	4	नदियाँ एवं झीलें
+ind_geo	5	मृदा, वन एवं वन्यजीव
+ind_geo	6	कृषि
+ind_geo	7	खनिज एवं ऊर्जा
+ind_geo	8	उद्योग एवं परिवहन
+ind_geo	9	जनसंख्या एवं नगरीकरण
+ind_geo	10	आपदा, पर्यावरण एवं जलवायु परिवर्तन
+ind_geo	11	*PYQ
+ind_geo	12	
+ind_geo	13	
+ind_eco	1	
+ind_eco	2	मूल अवधारणाएँ एवं राष्ट्रीय आय
+ind_eco	3	नियोजन एवं नीति आयोग
+ind_eco	4	कृषि, उद्योग एवं सेवाएँ
+ind_eco	5	बैंकिंग एवं मौद्रिक नीति
+ind_eco	6	बजट एवं कर
+ind_eco	7	गरीबी, रोज़गार एवं कल्याण योजनाएँ
+ind_eco	8	विदेशी व्यापार
+ind_eco	9	*PYQ
+ind_eco	10	
+ind_eco	11	
+sci	1	
+sci	2	सूचना एवं संचार प्रौद्योगिकी (ICT)
+sci	3	रक्षा एवं अंतरिक्ष प्रौद्योगिकी
+sci	4	भौतिक विज्ञान
+sci	5	रसायन विज्ञान
+sci	6	जीव विज्ञान एवं मानव शरीर
+sci	7	स्वास्थ्य, रोग एवं पोषण
+sci	8	पर्यावरण, वन एवं जैव-विविधता
+sci	9	कृषि, पशुपालन एवं सम्बद्ध विज्ञान
+sci	10	विज्ञान एवं प्रौद्योगिकी: विविध
+comp	1	
+comp	2	कंप्यूटर: परिचय, विशेषताएँ, इतिहास एवं अनुप्रयोग
+comp	3	कंप्यूटर संगठन: CPU, मेमोरी, इनपुट-आउटपुट, संख्या पद्धति
+comp	4	कंप्यूटर संगठन: CPU, मेमोरी, इनपुट-आउटपुट, संख्या पद्धति
+comp	5	ऑपरेटिंग सिस्टम, सॉफ़्टवेयर एवं फ़ाइल सिस्टम
+comp	6	इंटरनेट, ई-मेल एवं नेटवर्क
+comp	7	MS Office: Word, Excel, PowerPoint
+comp	8	MS Office: Word, Excel, PowerPoint
+comp	9	MS Office: Word, Excel, PowerPoint
+comp	10	साइबर सुरक्षा
+comp	11	ई-सेवाएँ (राजस्थान एवं भारत)
+comp	12	कृत्रिम बुद्धिमत्ता (AI)
+ph	1	
+ph	2	प्राथमिक चिकित्सा
+ph	3	CPR एवं चोकिंग
+ph	4	नशीले पदार्थों का दुरुपयोग
+ph	5	फ़िटनेस एवं मानसिक स्वास्थ्य
+ph	6	सोशल मीडिया की लत
+ph	7	*PYQ
+ph	8	
+ph	9	
+ca	1	
+ca	2	राजस्थान समसामयिकी 2026
+ca	3	राजस्थान समसामयिकी 2026
+ca	4	राजस्थान समसामयिकी 2026
+ca	5	राष्ट्रीय समसामयिकी 2026;नियुक्तियाँ
+ca	6	राष्ट्रीय समसामयिकी 2026
+ca	7	अंतरराष्ट्रीय एवं शिखर सम्मेलन
+ca	8	रक्षा एवं अंतरिक्ष
+ca	9	खेल 2026
+ca	10	पुरस्कार एवं व्यक्तित्व
+ca	11	नागरिक कर्तव्य एवं नैतिक मूल्य;अनुचित साधन अधिनियम 2022
+math	1	
+math	2	प्रतिशत
+math	3	लाभ-हानि एवं छूट
+math	4	अनुपात, समानुपात एवं आयु
+math	5	औसत
+math	6	साधारण एवं चक्रवृद्धि ब्याज
+math	7	क्षेत्रमिति
+math	8	संख्या पद्धति एवं सरलीकरण;चाल, समय एवं कार्य
+math	9	*PYQ
+math	10	
+reason	1	
+reason	2	अक्षर एवं शब्दकोश क्रम
+reason	3	कोडिंग-डिकोडिंग
+reason	4	शृंखला
+reason	5	सादृश्यता एवं वर्गीकरण
+reason	6	रक्त संबंध
+reason	7	दिशा एवं दूरी
+reason	8	रैंकिंग एवं क्रम
+reason	9	न्याय-निगमन एवं कथन-निष्कर्ष
+reason	10	गणितीय संक्रियाएँ;कैलेंडर एवं घड़ी;घन, पासा एवं आकृतियाँ
+reason	11	*PYQ
+reason	12	
+hindi	1	
+hindi	2	शब्द-भेद एवं व्याकरण
+hindi	3	संधि
+hindi	4	समास
+hindi	5	उपसर्ग एवं प्रत्यय
+hindi	6	शब्द ज्ञान: पर्याय, विलोम, अनेकार्थ, एक शब्द
+hindi	7	शुद्धि: वर्तनी एवं वाक्य
+hindi	8	मुहावरे एवं लोकोक्तियाँ
+hindi	9	पारिभाषिक शब्दावली
+hindi	10	राजभाषा
+hindi	11	कार्यालयी पत्र
+hindi	12	*PYQ
+hindi	13	
+hindi	14	
+eng	1	Grammar & Sentence Correction
+eng	2	Articles & Determiners
+eng	3	Tense
+eng	4	Voice
+eng	5	Narration
+eng	6	Prepositions
+eng	7	Synonyms & Antonyms;One-word Substitution & Idioms
+eng	8	Translation & Official Terminology
+eng	9	Letter Writing;Reading Comprehension
+eng	10	*PYQ
+eng	11	
+eng	12	

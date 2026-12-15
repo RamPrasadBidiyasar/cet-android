@@ -86,6 +86,13 @@ public final class Bank {
         return Collections.unmodifiableList(new ArrayList<>(out));
     }
 
+    /** The questions of one subject from one source set (e.g. "notes_new_format"), in bank order. */
+    public List<Question> bySet(String code, String set) {
+        List<Question> out = new ArrayList<>();
+        for (Question q : bySubject(code)) if (q.set.equals(set)) out.add(q);
+        return out;
+    }
+
     /** The questions of one mock paper in question-number order. */
     public List<Question> mock(int paper) {
         List<Question> l = mocks.get(paper);
