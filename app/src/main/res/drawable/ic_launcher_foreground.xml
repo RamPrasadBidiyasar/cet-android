@@ -1,18 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CET Abhyas mark: an indigo rounded square with an answer bubble ticked in white. Safe zone is the centre 66dp. -->
+<!-- CET Abhyas mark: a small OMR answer sheet, three questions of four bubbles with one filled (saffron) in each,
+     in white on the indigo background. All bubbles sit inside the 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FF3B3FB6"
-        android:pathData="M40,30 h28 a10,10 0 0,1 10,10 v28 a10,10 0 0,1 -10,10 h-28 a10,10 0 0,1 -10,-10 v-28 a10,10 0 0,1 10,-10 z" />
-    <path
         android:fillColor="#00000000"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M42,55 l8,8 l16,-17" />
+        android:strokeWidth="2.4"
+        android:pathData="M27.25,39.5 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 z M56.25,39.5 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 z M70.75,39.5 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 z M27.25,54 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 z M41.75,54 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 z M56.25,54 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 z M41.75,68.5 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 z M56.25,68.5 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 z M70.75,68.5 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 z" />
+    <path
+        android:fillColor="#FFE8860C"
+        android:pathData="M40.55,39.5 a6.2,6.2 0 1,0 12.4,0 a6.2,6.2 0 1,0 -12.4,0 z M69.55,54 a6.2,6.2 0 1,0 12.4,0 a6.2,6.2 0 1,0 -12.4,0 z M26.05,68.5 a6.2,6.2 0 1,0 12.4,0 a6.2,6.2 0 1,0 -12.4,0 z" />
 </vector>
