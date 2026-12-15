@@ -10,7 +10,6 @@ import com.cetabhyas.data.Format;
 import com.cetabhyas.data.Question;
 import com.cetabhyas.exam.MockSession;
 import com.cetabhyas.sched.Rating;
-import com.cetabhyas.sched.Sm2;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Arrays;
@@ -22,6 +21,7 @@ public class ProgressCodecTest {
     static final ZoneId IST = ZoneId.of("Asia/Kolkata");
     static final long NOW = LocalDate.of(2026, 12, 15).atTime(10, 0).atZone(IST).toInstant().toEpochMilli();
     static final long TODAY = LocalDate.of(2026, 12, 15).toEpochDay();
+    static final long DAY = 86_400_000L;
 
     static Question q(String id, int answer) {
         return new Question(id, "notes_practice", 0, 0, "sci", "विज्ञान", "भौतिकी", Format.SINGLE, "?",
@@ -56,7 +56,7 @@ public class ProgressCodecTest {
         assertEquals(2, d.attempts.size());
         assertEquals(1, d.attempts.get("x1").right);
         assertEquals(2, d.attempts.get("x2").last);
-        assertEquals(p.revision.get("x2").due, d.revision.get("x2").due);
+        assertEquals(p.revision.get("x2").dueDay, d.revision.get("x2").dueDay);
         assertEquals(2, d.days.get(TODAY).done);
         assertEquals(12, d.days.get(TODAY).xp);
         assertEquals(60, d.days.get(TODAY).secs);
@@ -96,9 +96,17 @@ public class ProgressCodecTest {
         Progress p = fresh();
         p.record(q("x1", 0), 3, NOW, 1000);
         assertTrue(p.revision.containsKey("x1"));
-        assertEquals(NOW + Sm2.AGAIN_DELAY, p.revision.get("x1").due);
+        assertEquals(TODAY + 1, p.revision.get("x1").dueDay);
         p.record(q("x2", 0), 0, NOW, 1000);
         assertFalse(p.revision.containsKey("x2"));
+    }
+
+    @Test
+    public void rightAnswerClimbsTheLadder() {
+        Progress p = fresh();
+        p.record(q("x1", 0), 3, NOW, 1000);
+        p.record(q("x1", 0), 0, NOW + DAY, 1000);
+        assertEquals(TODAY + 1 + 3, p.revision.get("x1").dueDay);
     }
 
     @Test
@@ -115,10 +123,10 @@ public class ProgressCodecTest {
         Progress p = fresh();
         p.record(q("x1", 0), 3, NOW, 1000);
         assertTrue(p.dueRevision(NOW).isEmpty());
-        assertEquals(Collections.singletonList("x1"), p.dueRevision(NOW + Sm2.AGAIN_DELAY));
-        p.rate("x1", Rating.GOOD, NOW + Sm2.AGAIN_DELAY);
-        assertTrue(p.dueRevision(NOW + Sm2.AGAIN_DELAY + 60_000).isEmpty());
-        assertEquals(2, p.today(NOW).done);
+        assertEquals(Collections.singletonList("x1"), p.dueRevision(NOW + DAY));
+        p.rate("x1", Rating.GOOD, NOW + DAY);
+        assertTrue(p.dueRevision(NOW + 2 * DAY).isEmpty());
+        assertEquals(1, p.dayAt(TODAY + 1).done);
     }
 
     @Test

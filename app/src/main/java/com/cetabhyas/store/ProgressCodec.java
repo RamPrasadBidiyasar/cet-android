@@ -1,7 +1,7 @@
 package com.cetabhyas.store;
 
 import com.cetabhyas.exam.MockSession;
-import com.cetabhyas.sched.CardState;
+import com.cetabhyas.sched.Ladder;
 import java.util.Map;
 
 /**
@@ -18,7 +18,7 @@ public final class ProgressCodec {
             Progress.Attempt a = e.getValue();
             line(b, "a", e.getKey(), a.tries + "," + a.right + "," + a.last + "," + a.at + "," + (a.lastRight ? 1 : 0));
         }
-        for (Map.Entry<String, CardState> e : p.revision.entrySet()) line(b, "r", e.getKey(), e.getValue().encode());
+        for (Map.Entry<String, Ladder.Card> e : p.revision.entrySet()) line(b, "r", e.getKey(), e.getValue().encode());
         for (Map.Entry<Long, Progress.Day> e : p.days.entrySet()) {
             Progress.Day d = e.getValue();
             line(b, "d", String.valueOf(e.getKey()), d.done + "," + d.right + "," + d.xp + "," + d.secs);
@@ -72,7 +72,7 @@ public final class ProgressCodec {
                 break;
             }
             case "r": {
-                CardState c = CardState.decode(v);
+                Ladder.Card c = Ladder.Card.decode(v);
                 if (c != null) p.revision.put(key, c);
                 break;
             }

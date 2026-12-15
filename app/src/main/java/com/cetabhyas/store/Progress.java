@@ -3,9 +3,8 @@ package com.cetabhyas.store;
 import com.cetabhyas.data.Question;
 import com.cetabhyas.exam.MockSession;
 import com.cetabhyas.exam.Plan;
-import com.cetabhyas.sched.CardState;
 import com.cetabhyas.sched.Rating;
-import com.cetabhyas.sched.Sm2;
+import com.cetabhyas.sched.Ladder;
 import com.cetabhyas.sched.Streak;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -42,7 +41,7 @@ public final class Progress {
 
     public ZoneId zone = ZoneId.systemDefault();
     public final Map<String, Attempt> attempts = new HashMap<>();
-    public final Map<String, CardState> revision = new HashMap<>();
+    public final Map<String, Ladder.Card> revision = new HashMap<>();
     public final TreeMap<Long, Day> days = new TreeMap<>();
     public final TreeMap<Integer, MockSession> mocks = new TreeMap<>();
     public final Map<String, Integer> pdfPage = new HashMap<>();
@@ -82,33 +81,38 @@ public final class Progress {
         if (right) d.right++;
         d.xp += right ? XP_RIGHT : XP_WRONG;
         d.secs += (int) (Math.max(0, Math.min(MAX_SPENT_MS, spentMs)) / 1000);
-        if (!right) addToRevision(q.id, now);
+        if (!right) {
+            addToRevision(q.id, now);
+        } else if (revision.containsKey(q.id)) {
+            revision.put(q.id, Ladder.next(revision.get(q.id), Rating.GOOD, epochDay(now)));
+        }
     }
 
-    /** Puts a question into spaced revision (or back to the start if it is already there). */
+    /** Puts a question on the bottom rung of the revision ladder: it comes back tomorrow. */
     public void addToRevision(String id, long now) {
-        revision.put(id, Sm2.next(revision.get(id), Rating.AGAIN, now));
+        revision.put(id, Ladder.next(revision.get(id), Rating.AGAIN, epochDay(now)));
     }
 
-    /** A revision card was rated; it counts toward today's goal. */
+    /** A revision flashcard was rated; it counts toward today's goal. */
     public void rate(String id, Rating r, long now) {
-        revision.put(id, Sm2.next(revision.get(id), r, now));
+        revision.put(id, Ladder.next(revision.get(id), r, epochDay(now)));
         today(now).done++;
     }
 
-    /** Ids of revision cards due at {@code now}, most overdue first. */
+    /** Ids of revision cards due on the day of {@code now}, most overdue first. */
     public List<String> dueRevision(long now) {
-        List<Map.Entry<String, CardState>> due = new ArrayList<>();
-        for (Map.Entry<String, CardState> e : revision.entrySet()) if (e.getValue().due <= now) due.add(e);
-        Collections.sort(due, new Comparator<Map.Entry<String, CardState>>() {
+        long today = epochDay(now);
+        List<Map.Entry<String, Ladder.Card>> due = new ArrayList<>();
+        for (Map.Entry<String, Ladder.Card> e : revision.entrySet()) if (e.getValue().isDue(today)) due.add(e);
+        Collections.sort(due, new Comparator<Map.Entry<String, Ladder.Card>>() {
             @Override
-            public int compare(Map.Entry<String, CardState> a, Map.Entry<String, CardState> b) {
-                int c = Long.compare(a.getValue().due, b.getValue().due);
+            public int compare(Map.Entry<String, Ladder.Card> a, Map.Entry<String, Ladder.Card> b) {
+                int c = Long.compare(a.getValue().dueDay, b.getValue().dueDay);
                 return c != 0 ? c : a.getKey().compareTo(b.getKey());
             }
         });
         List<String> out = new ArrayList<>(due.size());
-        for (Map.Entry<String, CardState> e : due) out.add(e.getKey());
+        for (Map.Entry<String, Ladder.Card> e : due) out.add(e.getKey());
         return out;
     }
 
