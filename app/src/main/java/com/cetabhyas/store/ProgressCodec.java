@@ -1,0 +1,117 @@
+package com.cetabhyas.store;
+
+import com.cetabhyas.exam.MockSession;
+import com.cetabhyas.sched.CardState;
+import java.util.Map;
+
+/**
+ * Line format, one record per line: {@code kind<TAB>key<TAB>value}. Kinds: a attempt, r revision card, d day,
+ * m mock, p pdf page, s setting. Unknown or broken lines are skipped, so a damaged file loses only those records.
+ */
+public final class ProgressCodec {
+    private ProgressCodec() {}
+
+    public static String encode(Progress p) {
+        StringBuilder b = new StringBuilder(64 * (p.attempts.size() + p.revision.size() + 32));
+        b.append("v\t1\t1\n");
+        for (Map.Entry<String, Progress.Attempt> e : p.attempts.entrySet()) {
+            Progress.Attempt a = e.getValue();
+            line(b, "a", e.getKey(), a.tries + "," + a.right + "," + a.last + "," + a.at + "," + (a.lastRight ? 1 : 0));
+        }
+        for (Map.Entry<String, CardState> e : p.revision.entrySet()) line(b, "r", e.getKey(), e.getValue().encode());
+        for (Map.Entry<Long, Progress.Day> e : p.days.entrySet()) {
+            Progress.Day d = e.getValue();
+            line(b, "d", String.valueOf(e.getKey()), d.done + "," + d.right + "," + d.xp + "," + d.secs);
+        }
+        for (Map.Entry<Integer, MockSession> e : p.mocks.entrySet()) line(b, "m", String.valueOf(e.getKey()), e.getValue().encode());
+        for (Map.Entry<String, Integer> e : p.pdfPage.entrySet()) line(b, "p", e.getKey(), String.valueOf(e.getValue()));
+        line(b, "s", "goal", String.valueOf(p.goal));
+        line(b, "s", "remind", p.remind ? "1" : "0");
+        line(b, "s", "remindHour", String.valueOf(p.remindHour));
+        line(b, "s", "remindMin", String.valueOf(p.remindMin));
+        line(b, "s", "lastSubject", p.lastSubject);
+        line(b, "s", "lastTopic", p.lastTopic);
+        line(b, "s", "lastPdf", p.lastPdf);
+        return b.toString();
+    }
+
+    private static void line(StringBuilder b, String kind, String key, String value) {
+        b.append(kind).append('\t').append(clean(key)).append('\t').append(clean(value)).append('\n');
+    }
+
+    private static String clean(String s) {
+        return s == null ? "" : s.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ');
+    }
+
+    public static Progress decode(String text) {
+        Progress p = new Progress();
+        if (text == null) return p;
+        for (String line : text.split("\n")) {
+            String[] f = line.split("\t", -1);
+            if (f.length != 3) continue;
+            try {
+                read(p, f[0], f[1], f[2]);
+            } catch (RuntimeException ignored) {
+                // A broken record is dropped; the rest of the file still loads.
+            }
+        }
+        return p;
+    }
+
+    private static void read(Progress p, String kind, String key, String v) {
+        switch (kind) {
+            case "a": {
+                String[] x = v.split(",");
+                Progress.Attempt a = new Progress.Attempt();
+                a.tries = Integer.parseInt(x[0]);
+                a.right = Integer.parseInt(x[1]);
+                a.last = Integer.parseInt(x[2]);
+                a.at = Long.parseLong(x[3]);
+                a.lastRight = x.length > 4 ? "1".equals(x[4]) : a.right > 0;
+                p.attempts.put(key, a);
+                break;
+            }
+            case "r": {
+                CardState c = CardState.decode(v);
+                if (c != null) p.revision.put(key, c);
+                break;
+            }
+            case "d": {
+                String[] x = v.split(",");
+                Progress.Day d = new Progress.Day();
+                d.done = Integer.parseInt(x[0]);
+                d.right = Integer.parseInt(x[1]);
+                d.xp = Integer.parseInt(x[2]);
+                d.secs = Integer.parseInt(x[3]);
+                p.days.put(Long.parseLong(key), d);
+                break;
+            }
+            case "m": {
+                MockSession m = MockSession.decode(v);
+                if (m != null) p.mocks.put(Integer.parseInt(key), m);
+                break;
+            }
+            case "p":
+                p.pdfPage.put(key, Integer.parseInt(v));
+                break;
+            case "s":
+                setting(p, key, v);
+                break;
+            default:
+                break;
+        }
+    }
+
+    private static void setting(Progress p, String key, String v) {
+        switch (key) {
+            case "goal": p.goal = Integer.parseInt(v); break;
+            case "remind": p.remind = "1".equals(v); break;
+            case "remindHour": p.remindHour = Integer.parseInt(v); break;
+            case "remindMin": p.remindMin = Integer.parseInt(v); break;
+            case "lastSubject": p.lastSubject = v; break;
+            case "lastTopic": p.lastTopic = v; break;
+            case "lastPdf": p.lastPdf = v; break;
+            default: break;
+        }
+    }
+}

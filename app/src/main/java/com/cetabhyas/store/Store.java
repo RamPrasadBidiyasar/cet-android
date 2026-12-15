@@ -1,0 +1,92 @@
+package com.cetabhyas.store;
+
+import android.content.Context;
+import android.util.Log;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * The one {@link Progress} for the app, loaded from filesDir/progress.txt. Saves are encoded on the calling thread
+ * and written on a background thread to progress.tmp, then renamed over the real file, so a crash mid-write never
+ * leaves a half-written file.
+ */
+public final class Store {
+    private Store() {}
+
+    private static final String FILE = "progress.txt", TMP = "progress.tmp";
+    private static Progress progress;
+    private static final ExecutorService WRITER = Executors.newSingleThreadExecutor();
+
+    public static synchronized Progress get(Context c) {
+        if (progress == null) {
+            File f = new File(c.getFilesDir(), FILE);
+            String text = "";
+            if (f.exists()) {
+                try {
+                    text = read(f);
+                } catch (IOException e) {
+                    Log.w("CetStore", "could not read progress", e);
+                }
+            }
+            progress = ProgressCodec.decode(text);
+        }
+        return progress;
+    }
+
+    public static void save(Context c) {
+        final String text;
+        synchronized (Store.class) {
+            if (progress == null) return;
+            text = ProgressCodec.encode(progress);
+        }
+        final File dir = c.getApplicationContext().getFilesDir();
+        WRITER.execute(new Runnable() {
+            @Override
+            public void run() {
+                write(dir, text);
+            }
+        });
+    }
+
+    /** Forgets everything (Settings → प्रगति रीसेट). */
+    public static synchronized void reset(Context c) {
+        Progress fresh = new Progress();
+        if (progress != null) {
+            fresh.goal = progress.goal;
+            fresh.remind = progress.remind;
+            fresh.remindHour = progress.remindHour;
+            fresh.remindMin = progress.remindMin;
+        }
+        progress = fresh;
+        save(c);
+    }
+
+    private static void write(File dir, String text) {
+        File tmp = new File(dir, TMP);
+        try (FileOutputStream out = new FileOutputStream(tmp)) {
+            out.write(text.getBytes(StandardCharsets.UTF_8));
+            out.getFD().sync();
+        } catch (IOException e) {
+            Log.w("CetStore", "could not write progress", e);
+            return;
+        }
+        if (!tmp.renameTo(new File(dir, FILE))) Log.w("CetStore", "could not replace progress file");
+    }
+
+    private static String read(File f) throws IOException {
+        try (InputStream in = new FileInputStream(f)) {
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+            return new String(b.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+}
