@@ -39,6 +39,7 @@ public class HomeActivity extends BaseActivity {
         body = UI.col(this);
         UI.pad(body, 20, 22, 20, 16);
         setScreen(body, TabBar.HOME, true);
+        com.cetabhyas.alarm.Reminder.ensureChannel(this);
     }
 
     @Override

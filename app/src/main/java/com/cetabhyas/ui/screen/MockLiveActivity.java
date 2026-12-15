@@ -133,7 +133,7 @@ public class MockLiveActivity extends BaseActivity {
         UI.pad(head, 18, 14, 18, 10);
         LinearLayout ht = UI.col(this);
         ht.addView(UI.text(this, String.format(Locale.US, "मॉक टेस्ट %02d", paper), 16, UI.INK, UI.BOLD));
-        ht.addView(UI.text(this, qs.size() + " प्रश्न · " + qs.size() * 2 + " अंक · −⅓ नेगेटिव" + (omr ? " · OMR" : ""), 12, UI.MUTED, UI.REG));
+        ht.addView(UI.text(this, qs.size() + " प्रश्न · " + qs.size() * 2 + " अंक · −" + Scoring.PENALTY + " नेगेटिव" + (omr ? " · OMR" : ""), 12, UI.MUTED, UI.REG));
         head.addView(ht, UI.lpW(1));
         timer = UI.text(this, "", 17, UI.INK, UI.BOLD);
         timer.setFontFeatureSettings("tnum");
@@ -281,8 +281,8 @@ public class MockLiveActivity extends BaseActivity {
         UI.add(content, options, 12);
         renderOptions();
         TextView note = UI.lines(UI.text(this, omr
-                ? "उत्तर OMR शीट में भरें (नीचे “OMR शीट”)। उत्तर नहीं देना है तो E भरें: कोई अंक नहीं कटेगा। कोई भी गोला न भरने पर ⅓ अंक कटेगा।"
-                : "E — उत्तर नहीं देना है तो E चुनें: कोई अंक नहीं कटेगा। कोई भी गोला न भरने पर ⅓ अंक कटेगा।", 12, UI.MUTED, UI.REG), 1.3f);
+                ? "उत्तर OMR शीट में भरें (नीचे “OMR शीट”)। उत्तर नहीं देना है तो E भरें: कोई अंक नहीं कटेगा। कोई भी गोला न भरने पर " + Scoring.PENALTY + " अंक कटेगा।"
+                : "E — उत्तर नहीं देना है तो E चुनें: कोई अंक नहीं कटेगा। कोई भी गोला न भरने पर " + Scoring.PENALTY + " अंक कटेगा।", 12, UI.MUTED, UI.REG), 1.3f);
         note.setBackground(UI.rr(this, 0xFFF1ECE3, 10));
         UI.pad(note, 10, 8, 10, 8);
         UI.add(content, note, 12);

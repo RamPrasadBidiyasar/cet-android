@@ -87,4 +87,10 @@ public class ScoringTest {
         assertEquals(20 * 2 - 10 * 2.0 / 3, Scoring.subjectMarks(r.perSubject.get("math")), 1e-9);
         assertEquals(Arrays.asList("sci", "math"), new ArrayList<>(r.perSubject.keySet()));
     }
+
+    @Test
+    public void penaltyCopyMatchesTheDeduction() {
+        assertEquals("⅔", Scoring.PENALTY);
+        assertEquals(-2.0 / 3, Scoring.WRONG_MARKS, 1e-9);
+    }
 }

@@ -75,7 +75,8 @@ public class MocksActivity extends BaseActivity {
             card.addView(UI.text(this, String.format(Locale.US, "मॉक %02d · ", selected) + UI.hindiDate(day.date), 19, UI.INK, UI.BOLD));
             card.addView(UI.text(this, "150 प्रश्न · 300 अंक · अपनी परीक्षा-पाली के समय पर दें", 13, UI.INK2, UI.REG));
             final MockSession running = p.mocks.get(selected);
-            boolean inProgress = running != null && !running.submitted;
+            // A paper that was only opened (nothing bubbled or marked) can still change mode and starts afresh.
+            boolean inProgress = running != null && !running.submitted && !running.untouched();
             if (!inProgress) {
                 LinearLayout seg = UI.row(this);
                 seg.setBackground(UI.rr(this, UI.CHIP_BG, 12));
@@ -101,6 +102,8 @@ public class MocksActivity extends BaseActivity {
             go.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
+                    MockSession open = progress().mocks.get(selected);
+                    if (open != null && !open.submitted && open.untouched()) progress().mocks.remove(selected);
                     Intent i = Nav.intent(MocksActivity.this, "MockLiveActivity");
                     i.putExtra("paper", selected);
                     Nav.open(MocksActivity.this, i);
@@ -165,10 +168,10 @@ public class MocksActivity extends BaseActivity {
             right = Stats.marks(Scoring.score(bank.mock(d.paper), s.answers).marks);
         } else if (d.paper == selected) {
             dot = UI.INDIGO; bg = UI.INDIGO_BG; ink = UI.INDIGO; bold = true;
-            right = s != null ? "जारी" : "अगला";
+            right = s != null && !s.untouched() ? "जारी" : "अगला";
         } else {
             dot = UI.CARD; bg = UI.CARD; ink = UI.MUTED; ring = 0xFFB9B1A3;
-            right = s != null ? "अधूरा" : "—";
+            right = s != null && !s.untouched() ? "अधूरा" : "—";
         }
         LinearLayout col = UI.col(this);
         col.addView(UI.divider(this, 0xFFF1ECE3));

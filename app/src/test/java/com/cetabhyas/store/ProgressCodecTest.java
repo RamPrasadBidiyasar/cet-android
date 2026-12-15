@@ -196,4 +196,13 @@ public class ProgressCodecTest {
         assertEquals(2, p.today(NOW).answered());
         assertEquals(40, p.today(NOW).secs);
     }
+
+    @Test
+    public void outOfRangeReminderTimeIsClamped() {
+        Progress d = ProgressCodec.decode("s\tremindHour\t25\ns\tremindMin\t-3\n");
+        assertEquals(23, d.remindHour);
+        assertEquals(0, d.remindMin);
+        Progress e = ProgressCodec.decode("s\tremindMin\t75\n");
+        assertEquals(59, e.remindMin);
+    }
 }

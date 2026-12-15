@@ -70,6 +70,13 @@ public final class MockSession {
         return n;
     }
 
+    /** Nothing bubbled (not even E) and nothing marked: the paper was only opened. */
+    public boolean untouched() {
+        for (int a : answers) if (a != Scoring.NONE) return false;
+        for (boolean m : marked) if (m) return false;
+        return true;
+    }
+
     public int answeredCount() {
         int n = 0;
         for (int a : answers) if (a != Scoring.NONE && a != Scoring.LEFT_E) n++;

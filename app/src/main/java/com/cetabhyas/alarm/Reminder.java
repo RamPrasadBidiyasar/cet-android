@@ -17,6 +17,24 @@ public final class Reminder {
     private Reminder() {}
 
     public static final String ACTION = "com.cetabhyas.REMINDER";
+    public static final String CHANNEL = "daily";
+
+    /**
+     * Creates the reminder channel. Called when Home opens: on Android 13+ an app that targets API 30 gets the
+     * notification-permission prompt when it creates its first channel while on screen.
+     */
+    public static void ensureChannel(Context context) {
+        android.app.NotificationManager nm = (android.app.NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) {
+            nm.createNotificationChannel(new android.app.NotificationChannel(CHANNEL, "रोज़ का अभ्यास",
+                    android.app.NotificationManager.IMPORTANCE_DEFAULT));
+        }
+    }
+
+    /** The Settings warning when the reminder is on in the app but the phone blocks the app's notifications. */
+    public static String blockedNote(boolean remindOn, boolean phoneAllows) {
+        return remindOn && !phoneAllows ? "फ़ोन की सेटिंग में इस ऐप की सूचनाएँ बंद हैं। चालू करने के लिए यहाँ टैप करें।" : null;
+    }
 
     /** (Re)arms the next reminder, or cancels it when reminders are off. */
     public static void schedule(Context context) {

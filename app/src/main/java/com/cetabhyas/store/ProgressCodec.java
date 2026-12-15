@@ -110,8 +110,8 @@ public final class ProgressCodec {
         switch (key) {
             case "goal": p.goal = Integer.parseInt(v); break;
             case "remind": p.remind = "1".equals(v); break;
-            case "remindHour": p.remindHour = Integer.parseInt(v); break;
-            case "remindMin": p.remindMin = Integer.parseInt(v); break;
+            case "remindHour": p.remindHour = Math.max(0, Math.min(23, Integer.parseInt(v))); break;
+            case "remindMin": p.remindMin = Math.max(0, Math.min(59, Integer.parseInt(v))); break;
             case "lastSubject": p.lastSubject = v; break;
             case "lastTopic": p.lastTopic = v; break;
             case "lastNote": p.lastNote = v; break;

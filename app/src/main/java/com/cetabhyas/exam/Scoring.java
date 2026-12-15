@@ -18,6 +18,8 @@ public final class Scoring {
 
     public static final double RIGHT_MARKS = 2.0;
     public static final double WRONG_MARKS = -2.0 / 3;
+    /** The deduction for a wrong answer or an empty bubble, as shown in copy. */
+    public static final String PENALTY = "⅔";
 
     public static final class Result {
         public int right, wrong, leftE, unbubbled;

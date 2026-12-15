@@ -31,4 +31,11 @@ public class ReminderTest {
         p.today(at(19, 0)).done = 60;
         assertNull(Reminder.message(p, at(19, 0)));
     }
+
+    @Test
+    public void warnsOnlyWhenOnButBlockedByThePhone() {
+        assertEquals("फ़ोन की सेटिंग में इस ऐप की सूचनाएँ बंद हैं। चालू करने के लिए यहाँ टैप करें।", Reminder.blockedNote(true, false));
+        assertNull(Reminder.blockedNote(true, true));
+        assertNull(Reminder.blockedNote(false, false));
+    }
 }

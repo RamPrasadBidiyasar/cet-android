@@ -17,6 +17,7 @@ import com.cetabhyas.data.Bank;
 import com.cetabhyas.data.BankStore;
 import com.cetabhyas.data.Subjects;
 import com.cetabhyas.exam.PracticeSet;
+import com.cetabhyas.exam.Stats;
 import com.cetabhyas.ui.BaseActivity;
 import com.cetabhyas.ui.Nav;
 import com.cetabhyas.ui.TabBar;
@@ -156,7 +157,7 @@ public class SubjectsActivity extends BaseActivity {
         int pct = Math.round(m * 100);
         LinearLayout top = UI.row(this);
         top.addView(UI.text(this, Subjects.rowName(code), 15, UI.INK, UI.SEMI), UI.lpW(1));
-        top.addView(UI.text(this, pct + "%", 15, UI.INK, UI.BOLD));
+        top.addView(UI.text(this, Stats.percentOrDash(pct, Stats.attempts(bank.bySubject(code), progress())[1]), 15, UI.INK, UI.BOLD));
         row.addView(top);
         LinearLayout bottom = UI.row(this);
         BarView bar = new BarView(this, UI.LINE_SOFT, pct < 40 ? UI.WEAK : UI.INDIGO);

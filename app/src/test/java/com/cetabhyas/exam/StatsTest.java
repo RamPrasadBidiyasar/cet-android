@@ -34,4 +34,11 @@ public class StatsTest {
         assertEquals("185.33", Stats.marks(185.333333));
         assertEquals("-100.00", Stats.marks(-100));
     }
+
+    @Test
+    public void percentShowsDashBeforeAnyAttempt() {
+        assertEquals("—", Stats.percentOrDash(0, 0));
+        assertEquals("0%", Stats.percentOrDash(0, 4));
+        assertEquals("45%", Stats.percentOrDash(45, 3));
+    }
 }

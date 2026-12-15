@@ -24,26 +24,47 @@ public final class Store {
     private static Progress progress;
     private static final ExecutorService WRITER = Executors.newSingleThreadExecutor();
 
+    private static boolean saveBlocked;
+    private static IOException readError;
+
     public static synchronized Progress get(Context c) {
         if (progress == null) {
-            File f = new File(c.getFilesDir(), FILE);
-            String text = "";
-            if (f.exists()) {
-                try {
-                    text = read(f);
-                } catch (IOException e) {
-                    Log.w("CetStore", "could not read progress", e);
-                }
-            }
-            progress = ProgressCodec.decode(text);
+            progress = load(c.getFilesDir());
+            if (readError != null) Log.w("CetStore", "could not read progress; " + (saveBlocked ? "saving blocked" : "moved aside"), readError);
         }
         return progress;
+    }
+
+    /**
+     * Reads the progress file in {@code dir}. If it exists but cannot be read, it is renamed aside
+     * (progress.unreadable-&lt;time&gt;) so the next save cannot overwrite it; if even that fails, saving is blocked.
+     */
+    static synchronized Progress load(File dir) {
+        saveBlocked = false;
+        readError = null;
+        File f = new File(dir, FILE);
+        String text = "";
+        if (f.exists()) {
+            try {
+                text = read(f);
+            } catch (IOException e) {
+                readError = e;
+                File aside = new File(dir, "progress.unreadable-" + System.currentTimeMillis());
+                if (!f.renameTo(aside)) saveBlocked = true;
+            }
+        }
+        return ProgressCodec.decode(text);
+    }
+
+    /** False after a progress file could be neither read nor moved aside. */
+    static synchronized boolean canSave() {
+        return !saveBlocked;
     }
 
     public static void save(Context c) {
         final String text;
         synchronized (Store.class) {
-            if (progress == null) return;
+            if (progress == null || saveBlocked) return;
             text = ProgressCodec.encode(progress);
         }
         final File dir = c.getApplicationContext().getFilesDir();
@@ -68,7 +89,7 @@ public final class Store {
         save(c);
     }
 
-    private static void write(File dir, String text) {
+    static void write(File dir, String text) {
         File tmp = new File(dir, TMP);
         try (FileOutputStream out = new FileOutputStream(tmp)) {
             out.write(text.getBytes(StandardCharsets.UTF_8));

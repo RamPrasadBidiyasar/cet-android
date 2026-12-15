@@ -72,4 +72,15 @@ public class MockSessionTest {
         assertEquals(0, d.secs[1]);
         assertTrue(d.marked[1]);
     }
+
+    @Test
+    public void untouchedUntilABubbleOrAMark() {
+        MockSession s = new MockSession(1, 5, MockSession.MODE_OMR);
+        assertTrue(s.untouched());
+        s.answers[2] = Scoring.LEFT_E;
+        assertFalse(s.untouched());
+        MockSession m = new MockSession(1, 5, MockSession.MODE_APP);
+        m.marked[0] = true;
+        assertFalse(m.untouched());
+    }
 }

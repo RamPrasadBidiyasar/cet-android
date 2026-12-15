@@ -30,6 +30,11 @@ public final class Stats {
     }
 
     /** Mock marks with two decimals, as on the Mocks board ("185.33"). */
+    /** "45%", or "—" when nothing has been attempted yet. */
+    public static String percentOrDash(int pct, int attempts) {
+        return attempts == 0 ? "—" : pct + "%";
+    }
+
     public static String marks(double m) {
         return String.format(Locale.US, "%.2f", m);
     }

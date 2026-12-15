@@ -1,8 +1,10 @@
 package com.cetabhyas.ui.screen;
 
 import android.app.AlertDialog;
+import android.app.NotificationManager;
 import android.app.TimePickerDialog;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -22,6 +24,7 @@ import java.util.Locale;
 /** Settings, reached from the Progress header: daily goal, reminder, and resetting progress. */
 public class SettingsActivity extends BaseActivity {
     private LinearLayout body;
+    private TextView blocked;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -85,10 +88,27 @@ public class SettingsActivity extends BaseActivity {
             public void onCheckedChanged(android.widget.CompoundButton b, boolean on) {
                 p.remind = on;
                 changed();
+                paintBlocked();
                 paintTime(time, p);
             }
         });
         UI.add(rem, time, 10);
+        blocked = UI.lines(UI.text(this, "", 13, UI.WRONG_INK, UI.SEMI), 1.3f);
+        blocked.setBackground(UI.press(this, UI.rr(this, UI.WRONG_BG, 10), 10));
+        UI.pad(blocked, 12, 8, 12, 8);
+        blocked.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+                try {
+                    startActivity(i);
+                } catch (android.content.ActivityNotFoundException e) {
+                    // no settings screen to open
+                }
+            }
+        });
+        UI.add(rem, blocked, 10);
         UI.add(body, rem, 12);
 
         // Reset
@@ -136,6 +156,20 @@ public class SettingsActivity extends BaseActivity {
         t.setText(String.format(Locale.US, "समय: %s %d:%02d", part, h12, p.remindMin));
         t.setEnabled(p.remind);
         t.setAlpha(p.remind ? 1f : .45f);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        paintBlocked();
+    }
+
+    /** Shows the warning while the reminder is on but the phone blocks this app's notifications. */
+    private void paintBlocked() {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        String note = Reminder.blockedNote(progress().remind, nm == null || nm.areNotificationsEnabled());
+        blocked.setText(note == null ? "" : note);
+        blocked.setVisibility(note == null ? View.GONE : View.VISIBLE);
     }
 
     private void changed() {
