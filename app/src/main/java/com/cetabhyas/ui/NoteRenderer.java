@@ -3,14 +3,11 @@ package com.cetabhyas.ui;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Typeface;
 import android.os.Build;
 import android.text.SpannableString;
 import android.text.Spanned;
-import android.text.TextPaint;
 import android.text.style.BackgroundColorSpan;
 import android.text.style.ForegroundColorSpan;
-import android.text.style.MetricAffectingSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.HorizontalScrollView;
@@ -198,31 +195,12 @@ public final class NoteRenderer {
         if (in.bold.length == 0 && in.code.length == 0) return in.text;
         SpannableString sp = new SpannableString(in.text);
         for (int k = 0; k + 1 < in.bold.length; k += 2) {
-            sp.setSpan(new Face(UI.BOLD), in.bold[k], in.bold[k + 1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sp.setSpan(UI.boldSpan(), in.bold[k], in.bold[k + 1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             sp.setSpan(new ForegroundColorSpan(boldColor == UI.BODY ? UI.INK : boldColor), in.bold[k], in.bold[k + 1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         for (int k = 0; k + 1 < in.code.length; k += 2) {
             sp.setSpan(new BackgroundColorSpan(UI.CHIP_BG), in.code[k], in.code[k + 1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         return sp;
-    }
-
-    /** A typeface span that works below API 28 (TypefaceSpan(Typeface) is 28+). */
-    private static final class Face extends MetricAffectingSpan {
-        private final Typeface tf;
-
-        Face(Typeface tf) {
-            this.tf = tf;
-        }
-
-        @Override
-        public void updateDrawState(TextPaint p) {
-            p.setTypeface(tf);
-        }
-
-        @Override
-        public void updateMeasureState(TextPaint p) {
-            p.setTypeface(tf);
-        }
     }
 }

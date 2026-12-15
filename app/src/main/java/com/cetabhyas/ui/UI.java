@@ -52,7 +52,7 @@ public final class UI {
     }
 
     public static TextView text(Context c, CharSequence s, float sp, int color, Typeface tf) {
-        TextView t = new TextView(c);
+        TextView t = new com.cetabhyas.ui.widget.HText(c);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
@@ -61,10 +61,35 @@ public final class UI {
         return t;
     }
 
-    /** A line height multiplier, as in the canvas's line-height values. */
+    /** Line height as a multiple of the text size, as the canvas's CSS line-height values (at least 1.3, see HText). */
     public static TextView lines(TextView t, float mult) {
-        t.setLineSpacing(0, mult);
+        if (t instanceof com.cetabhyas.ui.widget.HText) ((com.cetabhyas.ui.widget.HText) t).setLineMult(mult);
+        else t.setLineSpacing(0, mult);
         return t;
+    }
+
+    /** A span that sets its run in Mukta Bold (StyleSpan(BOLD) would fake-bold Mukta Regular). */
+    public static Object boldSpan() {
+        return new Face(BOLD);
+    }
+
+    /** A typeface span that works below API 28 (TypefaceSpan(Typeface) is 28+). */
+    public static final class Face extends android.text.style.MetricAffectingSpan {
+        private final Typeface tf;
+
+        public Face(Typeface tf) {
+            this.tf = tf;
+        }
+
+        @Override
+        public void updateDrawState(android.text.TextPaint p) {
+            p.setTypeface(tf);
+        }
+
+        @Override
+        public void updateMeasureState(android.text.TextPaint p) {
+            p.setTypeface(tf);
+        }
     }
 
     public static TextView ellipsize(TextView t, int maxLines) {
@@ -132,6 +157,10 @@ public final class UI {
     public static void add(LinearLayout parent, View child, float gapDp) {
         LinearLayout.LayoutParams p = child.getLayoutParams() instanceof LinearLayout.LayoutParams
                 ? (LinearLayout.LayoutParams) child.getLayoutParams() : matchWrap();
+        if (!(child.getLayoutParams() instanceof LinearLayout.LayoutParams) && parent.getOrientation() == LinearLayout.HORIZONTAL) {
+            // side by side, a child takes its own width (as in a CSS flex row), not the whole row
+            p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
         if (parent.getChildCount() > 0) {
             int g = dp(parent.getContext(), gapDp);
             if (parent.getOrientation() == LinearLayout.VERTICAL) p.topMargin = g; else p.leftMargin = g;
@@ -192,6 +221,48 @@ public final class UI {
         return t;
     }
 
+    /**
+     * Keeps a full-width button's leading icon next to its label, the pair centred together (a CSS
+     * inline-flex button), instead of the icon at the left edge and the label centred in what is left.
+     */
+    public static void hugIcon(final TextView t) {
+        final int min = dp(t.getContext(), 14);
+        final Runnable fit = new Runnable() {
+            @Override
+            public void run() {
+                int w = t.getWidth();
+                Drawable d = t.getCompoundDrawables()[0];
+                if (w == 0 || d == null) return;
+                int content = (int) Math.ceil(t.getPaint().measureText(t.getText().toString()))
+                        + d.getBounds().width() + t.getCompoundDrawablePadding();
+                int side = Math.max(min, (w - content) / 2);
+                if (t.getPaddingLeft() != side || t.getPaddingRight() != side) {
+                    t.setPadding(side, t.getPaddingTop(), side, t.getPaddingBottom());
+                }
+            }
+        };
+        t.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int tp, int r, int b, int ol, int ot, int or, int ob) {
+                if (r - l != or - ol) t.post(fit);
+            }
+        });
+        t.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int a, int b, int c) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable e) {
+                t.post(fit);
+            }
+        });
+    }
+
     /** Back link as on the Topic board: chevron and label in indigo, 15sp semibold. */
     public static TextView backLink(final android.app.Activity a, CharSequence label) {
         TextView t = text(a, label, 15, INDIGO, SEMI);
@@ -240,14 +311,43 @@ public final class UI {
         return t;
     }
 
-    /** A button label followed by the arrow icon, as on "अगला →". */
+    /** A button label followed by the arrow icon right after the words, as on "अगला →". */
     public static void withArrow(TextView t) {
         Drawable d = t.getContext().getDrawable(R.drawable.ic_arrow).mutate();
         int s = dp(t.getContext(), 20);
         d.setBounds(0, 0, s, s);
         d.setTint(t.getCurrentTextColor());
-        t.setCompoundDrawables(null, null, d, null);
-        t.setCompoundDrawablePadding(dp(t.getContext(), 8));
+        android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder(t.getText());
+        b.append("\u2009 ");
+        b.setSpan(new InlineIcon(d, dp(t.getContext(), 8)), b.length() - 1, b.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        t.setText(b);
+    }
+
+    /** Draws a drawable inline, centred on the text's middle, with {@code gap} px before it. */
+    static final class InlineIcon extends android.text.style.ReplacementSpan {
+        private final Drawable d;
+        private final int gap;
+
+        InlineIcon(Drawable d, int gap) {
+            this.d = d;
+            this.gap = gap;
+        }
+
+        @Override
+        public int getSize(android.graphics.Paint p, CharSequence text, int start, int end, android.graphics.Paint.FontMetricsInt fm) {
+            return gap + d.getBounds().width();
+        }
+
+        @Override
+        public void draw(android.graphics.Canvas c, CharSequence text, int start, int end, float x, int top, int y, int bottom,
+                         android.graphics.Paint p) {
+            android.graphics.Paint.FontMetrics m = p.getFontMetrics();
+            float mid = y - (p.getTextSize() * 0.36f);
+            c.save();
+            c.translate(x + gap, mid - d.getBounds().height() / 2f);
+            d.draw(c);
+            c.restore();
+        }
     }
 
     public static View space(Context c, float dp) {

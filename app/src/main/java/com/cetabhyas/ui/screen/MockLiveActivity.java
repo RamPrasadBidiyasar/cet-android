@@ -243,6 +243,7 @@ public class MockLiveActivity extends BaseActivity {
             d.setTint(UI.INK);
             t.setCompoundDrawables(d, null, null, null);
             t.setCompoundDrawablePadding(UI.dp(this, 6));
+            UI.hugIcon(t);
         }
         return t;
     }
@@ -579,7 +580,7 @@ public class MockLiveActivity extends BaseActivity {
         UI.add(sh, tiles, 14);
         if (c[3] > 0) {
             android.text.SpannableStringBuilder w = new android.text.SpannableStringBuilder("अयोग्य होने का खतरा: ");
-            w.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, w.length(), 0);
+            w.setSpan(com.cetabhyas.ui.UI.boldSpan(), 0, w.length(), 0);
             w.append(c[3] + " प्रश्नों में कोई गोला नहीं है। असली परीक्षा में 15 (10%) से ज़्यादा ऐसे प्रश्न होने पर अभ्यर्थी अयोग्य हो जाता है।");
             TextView warn = UI.lines(UI.text(this, w, 14, 0xFF7E2612, UI.REG), 1.3f);
             warn.setBackground(UI.rr(this, UI.WRONG_BG, 12));

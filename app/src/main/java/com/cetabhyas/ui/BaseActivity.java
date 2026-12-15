@@ -40,6 +40,7 @@ public abstract class BaseActivity extends Activity {
             scroll = new ScrollView(this);
             scroll.setFillViewport(true);
             scroll.setClipToPadding(false);
+            scroll.setVerticalScrollBarEnabled(false);
             scroll.addView(content, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             main = scroll;
         }

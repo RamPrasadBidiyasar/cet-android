@@ -100,8 +100,10 @@ public class HomeActivity extends BaseActivity {
         ringBox.addView(ring, new FrameLayout.LayoutParams(-1, -1));
         LinearLayout mid = UI.col(this);
         mid.setGravity(Gravity.CENTER);
-        mid.addView(UI.text(this, String.valueOf(day.done), 22, UI.INK, UI.BOLD));
-        mid.addView(UI.text(this, "/ " + goal, 12, UI.MUTED, UI.REG));
+        TextView doneN = UI.text(this, String.valueOf(day.done), 22, UI.INK, UI.BOLD);
+        UI.lines(doneN, 1.3f);
+        mid.addView(doneN, new LinearLayout.LayoutParams(-2, -2));
+        mid.addView(UI.lines(UI.text(this, "/ " + goal, 12, UI.MUTED, UI.REG), 1.3f), new LinearLayout.LayoutParams(-2, -2));
         ringBox.addView(mid, new FrameLayout.LayoutParams(-1, -1));
         gr.addView(ringBox, new LinearLayout.LayoutParams(UI.dp(this, 84), UI.dp(this, 84)));
         ring.setProgress(day.done / (float) goal, true);
@@ -186,7 +188,7 @@ public class HomeActivity extends BaseActivity {
         android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder();
         b.append(value);
         b.setSpan(new android.text.style.ForegroundColorSpan(UI.INK), 0, value.length(), 0);
-        b.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, value.length(), 0);
+        b.setSpan(com.cetabhyas.ui.UI.boldSpan(), 0, value.length(), 0);
         b.append(label);
         return UI.text(this, b, 13, UI.INK2, UI.REG);
     }

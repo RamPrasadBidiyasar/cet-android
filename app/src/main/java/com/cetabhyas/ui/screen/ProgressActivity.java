@@ -117,8 +117,8 @@ public class ProgressActivity extends BaseActivity {
         mid.setGravity(Gravity.CENTER);
         TextView n = UI.text(this, String.valueOf(score), 24, UI.INK, UI.BOLD);
         n.setIncludeFontPadding(false);
-        mid.addView(n);
-        mid.addView(UI.text(this, "/ 100", 11, UI.MUTED, UI.REG));
+        mid.addView(n, new LinearLayout.LayoutParams(-2, -2));
+        mid.addView(UI.text(this, "/ 100", 11, UI.MUTED, UI.REG), new LinearLayout.LayoutParams(-2, -2));
         ringBox.addView(mid, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
         ringBox.setContentDescription("परीक्षा तैयारी " + score + " / 100");
         c.addView(ringBox, new LinearLayout.LayoutParams(UI.dp(this, 88), UI.dp(this, 88)));
@@ -235,7 +235,7 @@ public class ProgressActivity extends BaseActivity {
 
     private TextView stat(String n, String label, int color) {
         android.text.SpannableStringBuilder s = new android.text.SpannableStringBuilder(n);
-        s.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, s.length(), 0);
+        s.setSpan(com.cetabhyas.ui.UI.boldSpan(), 0, s.length(), 0);
         s.setSpan(new android.text.style.ForegroundColorSpan(color), 0, s.length(), 0);
         s.append(label);
         return UI.text(this, s, 13, UI.INK2, UI.REG);
@@ -298,7 +298,7 @@ public class ProgressActivity extends BaseActivity {
         for (int k = 0; k < v.length; k++) {
             LinearLayout col = UI.col(this);
             col.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
-            col.addView(UI.text(this, String.valueOf(v[k]), 11, UI.INK2, UI.SEMI));
+            col.addView(UI.text(this, String.valueOf(v[k]), 11, UI.INK2, UI.SEMI), new LinearLayout.LayoutParams(-2, -2));
             View bar = new View(this);
             float top = UI.dp(this, 6), bottom = UI.dp(this, 3);
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
@@ -308,7 +308,7 @@ public class ProgressActivity extends BaseActivity {
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, Math.max(UI.dp(this, 2), Math.round(UI.dp(this, 82) * v[k] / (float) max)));
             bl.topMargin = bl.bottomMargin = UI.dp(this, 4);
             col.addView(bar, bl);
-            col.addView(UI.text(this, labels[k], 11, UI.MUTED, UI.REG));
+            col.addView(UI.text(this, labels[k], 11, UI.MUTED, UI.REG), new LinearLayout.LayoutParams(-2, -2));
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -1, 1);
             if (k > 0) cl.leftMargin = UI.dp(this, 8);
             bars.addView(col, cl);

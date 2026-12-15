@@ -3,7 +3,6 @@ package com.cetabhyas.ui.screen;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;
-import android.text.style.StyleSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -296,7 +295,7 @@ public class MockAnalysisActivity extends BaseActivity {
         num.setBackground(UI.rr(this, bg, 12));
         r.addView(num, new LinearLayout.LayoutParams(UI.dp(this, 24), UI.dp(this, 24)));
         SpannableStringBuilder t = new SpannableStringBuilder(bold);
-        t.setSpan(new StyleSpan(Typeface.BOLD), 0, t.length(), 0);
+        t.setSpan(com.cetabhyas.ui.UI.boldSpan(), 0, t.length(), 0);
         t.append(rest);
         LinearLayout.LayoutParams tl = UI.lpW(1);
         tl.leftMargin = UI.dp(this, 10);

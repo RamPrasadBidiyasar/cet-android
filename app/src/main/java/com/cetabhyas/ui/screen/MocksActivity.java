@@ -222,7 +222,7 @@ public class MocksActivity extends BaseActivity {
             for (int j = k; j < k + 2; j++) {
                 android.text.SpannableStringBuilder s = new android.text.SpannableStringBuilder(cells[j][0]);
                 s.setSpan(new android.text.style.ForegroundColorSpan(0xFF000000 | Integer.parseInt(cells[j][2], 16)), 0, s.length(), 0);
-                s.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, s.length(), 0);
+                s.setSpan(com.cetabhyas.ui.UI.boldSpan(), 0, s.length(), 0);
                 s.append(cells[j][1]);
                 r.addView(UI.text(this, s, 13, UI.INK, UI.REG), UI.lpW(1));
             }

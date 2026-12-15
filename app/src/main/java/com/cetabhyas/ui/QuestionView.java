@@ -1,10 +1,8 @@
 package com.cetabhyas.ui;
 
 import android.content.Context;
-import android.graphics.Typeface;
 import android.text.SpannableString;
 import android.text.Spanned;
-import android.text.style.StyleSpan;
 import android.text.style.UnderlineSpan;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -47,7 +45,7 @@ public final class QuestionView {
             int at = upper.indexOf(w.toUpperCase(Locale.ROOT));
             if (at >= 0) {
                 s.setSpan(new UnderlineSpan(), at, at + w.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                s.setSpan(new StyleSpan(Typeface.BOLD), at, at + w.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                s.setSpan(com.cetabhyas.ui.UI.boldSpan(), at, at + w.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
         }
         return s;

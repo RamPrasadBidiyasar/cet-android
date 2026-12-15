@@ -326,7 +326,7 @@ public class PracticeActivity extends BaseActivity {
         UI.add(fb, UI.text(this, head, 16, ok ? UI.CORRECT_INK : UI.WRONG_INK, UI.BOLD), 0);
         String exp = q.explanation.isEmpty() ? "सही उत्तर: " + q.answerText : q.explanation;
         UI.add(fb, UI.lines(UI.text(this, exp, 14, UI.BODY, UI.REG), 1.3f), 6);
-        LinearLayout links = UI.row(this);
+        com.cetabhyas.ui.widget.FlowRow links = new com.cetabhyas.ui.widget.FlowRow(this, UI.dp(this, 8), UI.dp(this, 6));
         TextView notes = UI.text(this, "नोट्स: " + q.topic + " →", 13, UI.INDIGO, UI.BOLD);
         notes.setBackground(UI.press(this, UI.rr(this, UI.CARD, 8), 8));
         UI.pad(notes, 10, 4, 10, 4);
@@ -337,13 +337,12 @@ public class PracticeActivity extends BaseActivity {
                 Nav.notesFor(PracticeActivity.this, q.subjectCode, q.topic);
             }
         });
-        links.addView(notes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0));
+        links.addView(notes);
         if (!ok) {
             TextView added = UI.text(this, "रिवीजन में जुड़ा · कल फिर आएगा", 13, 0xFF4A4640, UI.SEMI);
             added.setBackground(UI.rr(this, UI.CARD, 8));
             UI.pad(added, 10, 4, 10, 4);
-            UI.add(links, added, 8);
-            UI.ellipsize(added, 1);
+            links.addView(added);
         }
         UI.add(fb, links, 8);
         UI.add(content, fb, 12);

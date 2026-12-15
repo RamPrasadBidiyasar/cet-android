@@ -52,8 +52,8 @@ public class NoteReaderActivity extends BaseActivity {
 
         LinearLayout root = UI.col(this);
         LinearLayout bar = UI.row(this);
-        bar.setBackgroundColor(UI.CARD);
-        UI.pad(bar, 8, 6, 8, 6);
+        bar.setBackgroundColor(UI.PAPER);
+        UI.pad(bar, 10, 6, 16, 6);
         TextView back = UI.backLink(this, "");
         back.setContentDescription("वापस");
         back.setMinWidth(UI.dp(this, 44));

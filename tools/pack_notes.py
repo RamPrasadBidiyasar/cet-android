@@ -7,7 +7,7 @@ cheat_sheet_source.md. Output, under app/src/main/assets/notes/:
                        the quick reference is chapter 0 with type "quick")
   <code>/NN.md         chapter Markdown, NFC, with diagram links rewritten to img/<name>.png
   <code>/quick.md      the "One-page cheat sheet" part of cheat_sheet_source.md
-  <code>/img/*.png     diagrams rendered from SVG with macOS Quick Look (qlmanage) and cropped with sips
+  <code>/img/*.png     diagrams rendered from SVG with macOS Quick Look (qlmanage) and cropped to the drawing (tools/crop_top.swift)
 Topics come from tools/notes_topics.tsv (subjectCode, chapterNo, topics).
 
 Run: python3 tools/pack_notes.py [path/to/Notes-Source.zip]
@@ -63,10 +63,24 @@ def topics_table():
     return out
 
 
+def crop_tool(tmp):
+    """Compiles tools/crop_top.swift once per run (sips ignores --cropOffset and crops from the centre)."""
+    exe = os.path.join(tmp, "crop_top")
+    if not os.path.exists(exe):
+        subprocess.run(["swiftc", "-O", os.path.join(ROOT, "tools", "crop_top.swift"), "-o", exe], check=True, capture_output=True)
+    return exe
+
+
 def render_svg(svg_bytes, png_path, tmp):
-    """SVG → PNG at DIAGRAM_WIDTH, cropped to the SVG's own aspect ratio (Quick Look pads to a square)."""
+    """SVG → PNG at DIAGRAM_WIDTH. Quick Look draws into a square, fitted to its width from the top; keep that part."""
     m = re.search(rb'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg_bytes[:400])
     w, h = (float(m.group(1)), float(m.group(2))) if m else (1.0, 1.0)
+    if m and h > w:
+        # Quick Look fits the drawing to the square's width and cuts what falls below, so widen a tall
+        # drawing's canvas to a square (blank on the right); the crop below keeps only the drawing.
+        head = svg_bytes[:400].replace(m.group(0), b'viewBox="0 0 ' + m.group(2) + b' ' + m.group(2) + b'"', 1)
+        head = re.sub(rb'(<svg[^>]*?\swidth=")[\d.]+(")', lambda x: x.group(1) + m.group(2) + x.group(2), head, count=1)
+        svg_bytes = head + svg_bytes[400:]
     src = os.path.join(tmp, "d.svg")
     with open(src, "wb") as f:
         f.write(svg_bytes)
@@ -78,7 +92,7 @@ def render_svg(svg_bytes, png_path, tmp):
     long_side_w = w >= h
     crop_w = size if long_side_w else round(size * w / h)
     crop_h = round(size * h / w) if long_side_w else size
-    subprocess.run(["sips", "--cropOffset", "0", "0", "-c", str(crop_h), str(crop_w), thumb], check=True, capture_output=True)
+    subprocess.run([crop_tool(tmp), thumb, thumb, str(crop_w), str(crop_h)], check=True, capture_output=True)
     subprocess.run(["sips", "--resampleWidth", str(min(DIAGRAM_WIDTH, crop_w)), thumb, "--out", png_path], check=True, capture_output=True)
     os.remove(thumb)
 
