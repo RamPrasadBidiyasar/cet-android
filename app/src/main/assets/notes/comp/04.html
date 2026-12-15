@@ -1,0 +1,106 @@
+<div class="chap-head"><div class="chap-num">04</div><div><div class="chap-kicker">अध्याय 4</div><h1>संख्या पद्धति और डेटा की इकाइयाँ</h1></div></div><blockquote class="idea">
+<p><strong>💡 सार</strong> कंप्यूटर केवल <strong>0 और 1</strong> (बाइनरी)
+समझता है। परीक्षा में इकाइयों का क्रम और छोटी-छोटी रूपान्तरण गणनाएँ पूछी जाती हैं —
+ये पक्के अंक हैं।</p>
+</blockquote>
+<figure><img src="diagrams/units.svg" alt="बिट से टेराबाइट तक: डेटा की इकाइयाँ"><figcaption>बिट से टेराबाइट तक: डेटा की इकाइयाँ</figcaption></figure>
+<blockquote class="beyond">
+<p><strong>➕ PYQ (2024)</strong> सबसे छोटी इकाई — <strong>बिट</strong> ·
+अवरोही क्रम — <strong>MB, KB, Byte, Nibble</strong>।</p>
+</blockquote>
+<h2 id="चार-संख्या-पद्धतियाँ">चार संख्या पद्धतियाँ</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>पद्धति</th>
+<th>आधार</th>
+<th>अंक</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>बाइनरी</td>
+<td>2</td>
+<td>0, 1</td>
+</tr>
+<tr class="even">
+<td>ऑक्टल</td>
+<td>8</td>
+<td>0–7</td>
+</tr>
+<tr class="odd">
+<td>दशमलव</td>
+<td>10</td>
+<td>0–9</td>
+</tr>
+<tr class="even">
+<td>हेक्साडेसिमल</td>
+<td>16</td>
+<td>0–9, A–F (A=10 … F=15)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="दशमलव--बाइनरी">दशमलव → बाइनरी</h2>
+<p>संख्या को 2 से बार-बार भाग दें और शेषफल <strong>नीचे से ऊपर</strong> पढ़ें।</p>
+<p>उदाहरण: <strong>25</strong> → 25÷2 = 12 शेष 1 · 12÷2 = 6 शेष 0 · 6÷2 =
+3 शेष 0 · 3÷2 = 1 शेष 1 · 1÷2 = 0 शेष 1 → <strong>11001</strong></p>
+<h2 id="बाइनरी--दशमलव">बाइनरी → दशमलव</h2>
+<p>हर अंक को 2 की घात से गुणा करें (दाएँ से 1, 2, 4, 8, 16, 32 …)।</p>
+<p>उदाहरण: (101110)₂ = 32 + 0 + 8 + 4 + 2 + 0 = <strong>46</strong></p>
+<h2 id="बाइनरी--ऑक्टल--हेक्साडेसिमल">बाइनरी → ऑक्टल / हेक्साडेसिमल</h2>
+<ul>
+<li><strong>ऑक्टल:</strong> दाएँ से <strong>3-3</strong> अंकों के समूह — (101
+110)₂ = (56)₈</li>
+<li><strong>हेक्सा:</strong> दाएँ से <strong>4-4</strong> अंकों के समूह — (0001
+1111)₂ = (1F)₁₆ = 31</li>
+</ul>
+<blockquote class="beyond">
+<p><strong>➕ PYQ (2024)</strong> (101110)₂ का ऑक्टल —
+<strong>(56)₈</strong> · बाइनरी में 2 + 3 = <strong>0101</strong>।</p>
+</blockquote>
+<h2 id="बाइनरी-जोड़-के-नियम">बाइनरी जोड़ के नियम</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>जोड़</th>
+<th>परिणाम</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0 + 0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>0 + 1</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>1 + 1</td>
+<td>10 (0 लिखें, 1 हासिल)</td>
+</tr>
+<tr class="even">
+<td>1 + 1 + 1</td>
+<td>11</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="कैरेक्टर-कोड">कैरेक्टर कोड</h2>
+<ul>
+<li><strong>ASCII:</strong> मानक 7-बिट (128 वर्ण); विस्तारित 8-बिट
+(256)।</li>
+<li><strong>Unicode:</strong> हिन्दी सहित विश्व की सभी लिपियाँ (मंगल, निर्मला
+UI यूनिकोड फ़ॉन्ट)।</li>
+<li><strong>BCD, EBCDIC:</strong> पुराने कोड (EBCDIC — IBM मेनफ़्रेम)।</li>
+</ul>
+<blockquote class="warn">
+<p><strong>⚠️ जाल</strong> 1 KB = <strong>1024</strong> बाइट (1000 नहीं)।
+1 बाइट = 8 बिट, 1 निबल = 4 बिट।</p>
+</blockquote>
+<div class="takeaways"><h3>याद रखें</h3><ul>
+<li>आधार: बाइनरी 2, ऑक्टल 8, दशमलव 10, हेक्सा 16।</li>
+<li>बाइनरी → ऑक्टल 3-3 का समूह, → हेक्सा 4-4 का समूह।</li>
+<li>1024 का नियम; क्रम KB &lt; MB &lt; GB &lt; TB &lt; PB।</li>
+<li>हिन्दी के लिए Unicode।</li>
+</ul>
+</div>

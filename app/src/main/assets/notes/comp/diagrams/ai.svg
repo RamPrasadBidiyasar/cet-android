@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 290" width="420" height="290"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6478"/></marker><style> text{font-family:ND,FreeSans,sans-serif} .h{font-size:15px;font-weight:700;fill:#1d2433} .s{font-size:12.5px;fill:#5b6478} .w{font-size:15px;font-weight:700;fill:#fff} .ws{font-size:12.5px;fill:#dbe3f7} .tag{font-size:12px;font-weight:700;fill:#2b59c3} .l{stroke:#5b6478;stroke-width:1.8;fill:none}</style></defs>
+<text x="210" y="20" text-anchor="middle" class="tag">AI ⊃ मशीन लर्निंग ⊃ डीप लर्निंग</text>
+<ellipse cx="210" cy="152" rx="200" ry="126" fill="#eef3fc" stroke="#2b59c3" stroke-width="1.5"/>
+<text x="210" y="52" text-anchor="middle" class="h" style="fill:#2b59c3">कृत्रिम बुद्धिमत्ता (AI)</text><text x="210" y="70" text-anchor="middle" class="s">मशीन में मनुष्य जैसी बुद्धि · 1956</text>
+<ellipse cx="210" cy="176" rx="150" ry="92" fill="#e8f6f5" stroke="#0f8b8d" stroke-width="1.5"/>
+<text x="210" y="112" text-anchor="middle" class="h" style="fill:#0f8b8d">मशीन लर्निंग (ML)</text><text x="210" y="130" text-anchor="middle" class="s">डेटा से स्वयं सीखना</text>
+<ellipse cx="210" cy="202" rx="100" ry="58" fill="#1b2a55"/>
+<text x="210" y="196" text-anchor="middle" class="w">डीप लर्निंग</text><text x="210" y="216" text-anchor="middle" class="ws">न्यूरल नेटवर्क</text><text x="210" y="236" text-anchor="middle" class="ws">→ जनरेटिव AI, LLM</text>
+</svg>

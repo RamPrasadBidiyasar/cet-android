@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 330" width="420" height="330"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6478"/></marker><style> text{font-family:ND,FreeSans,sans-serif} .h{font-size:15px;font-weight:700;fill:#1d2433} .s{font-size:12.5px;fill:#5b6478} .w{font-size:15px;font-weight:700;fill:#fff} .ws{font-size:12.5px;fill:#dbe3f7} .tag{font-size:12px;font-weight:700;fill:#2b59c3} .l{stroke:#5b6478;stroke-width:1.8;fill:none}</style></defs>
+<text x="210" y="20" text-anchor="middle" class="tag">कंप्यूटर कैसे काम करता है (IPO चक्र)</text>
+<rect x="10" y="120" width="92" height="70" rx="10" fill="#eef3fc" stroke="#2b59c3" stroke-width="1.5"/>
+<text x="56" y="150" text-anchor="middle" class="h">इनपुट</text><text x="56" y="172" text-anchor="middle" class="s">कीबोर्ड, माउस</text>
+<rect x="124" y="40" width="172" height="200" rx="12" fill="#1b2a55"/>
+<text x="210" y="66" text-anchor="middle" class="w">CPU (मस्तिष्क)</text>
+<rect x="138" y="80" width="144" height="42" rx="8" fill="#2b59c3"/><text x="210" y="98" text-anchor="middle" class="w" style="font-size:13.5px">ALU</text><text x="210" y="115" text-anchor="middle" class="ws" style="font-size:11px">गणना + तुलना</text>
+<rect x="138" y="130" width="144" height="42" rx="8" fill="#0f8b8d"/><text x="210" y="148" text-anchor="middle" class="w" style="font-size:13.5px">CU</text><text x="210" y="165" text-anchor="middle" class="ws" style="font-size:11px">नियन्त्रण व समन्वय</text>
+<rect x="138" y="180" width="144" height="42" rx="8" fill="#3f7fd0"/><text x="210" y="198" text-anchor="middle" class="w" style="font-size:13.5px">रजिस्टर</text><text x="210" y="215" text-anchor="middle" class="ws" style="font-size:11px">सबसे तेज़ मेमोरी</text>
+<rect x="318" y="120" width="92" height="70" rx="10" fill="#e8f6f5" stroke="#0f8b8d" stroke-width="1.5"/>
+<text x="364" y="150" text-anchor="middle" class="h">आउटपुट</text><text x="364" y="172" text-anchor="middle" class="s">मॉनिटर, प्रिंटर</text>
+<rect x="124" y="262" width="172" height="56" rx="10" fill="#fdf6e7" stroke="#d9b56a" stroke-width="1.5"/>
+<text x="210" y="285" text-anchor="middle" class="h">मेमोरी</text><text x="210" y="306" text-anchor="middle" class="s">RAM · ROM · कैश</text>
+<path class="l" d="M102,155 H121" marker-end="url(#a)"/><path class="l" d="M296,155 H315" marker-end="url(#a)"/>
+<path class="l" d="M210,243 V259" marker-end="url(#a)" marker-start="url(#a)"/>
+</svg>

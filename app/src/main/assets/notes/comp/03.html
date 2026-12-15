@@ -1,0 +1,196 @@
+<div class="chap-head"><div class="chap-num">03</div><div><div class="chap-kicker">अध्याय 3</div><h1>कंप्यूटर संगठन: CPU, मेमोरी और इनपुट-आउटपुट</h1></div></div><blockquote class="idea">
+<p><strong>💡 सार</strong> हर कंप्यूटर के चार भाग: <strong>इनपुट → CPU
+(प्रसंस्करण) → आउटपुट</strong>, और सबको जोड़ने वाली <strong>मेमोरी</strong>।
+पिछले पेपरों में सबसे अधिक प्रश्न इसी अध्याय से आए हैं।</p>
+</blockquote>
+<figure><img src="diagrams/cpu.svg" alt="कंप्यूटर के मुख्य भाग और CPU की तीन इकाइयाँ"><figcaption>कंप्यूटर के मुख्य भाग और CPU की तीन इकाइयाँ</figcaption></figure>
+<h2 id="cpu-केन्द्रीय-प्रसंस्करण-इकाई">CPU (केन्द्रीय प्रसंस्करण इकाई)</h2>
+<p>CPU को कंप्यूटर का <strong>मस्तिष्क</strong> कहते हैं। इसका मुख्य कार्य
+<strong>डेटा को प्रोसेस करना</strong> है।</p>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>भाग</th>
+<th>कार्य</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ALU</td>
+<td>अंकगणितीय (+ − × ÷) और तार्किक (तुलना, AND, OR) संक्रियाएँ</td>
+</tr>
+<tr class="even">
+<td>CU (Control Unit)</td>
+<td>मेमोरी, प्रोसेसर और I/O उपकरणों का नियन्त्रण व समन्वय</td>
+</tr>
+<tr class="odd">
+<td>रजिस्टर</td>
+<td>CPU के भीतर सबसे तेज़, अस्थायी मेमोरी</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>प्रोसेसर की गति <strong>GHz</strong> (क्लॉक स्पीड) में मापी जाती है।</li>
+<li><strong>बस (Bus):</strong> समानान्तर तारों का समूह, जो बिट ले जाता है —
+डेटा बस, एड्रेस बस, कंट्रोल बस।</li>
+<li><strong>मदरबोर्ड:</strong> मुख्य सर्किट बोर्ड, जिस पर CPU, RAM आदि लगे होते
+हैं।</li>
+<li><strong>SMPS</strong> AC को DC में बदलता है; <strong>UPS</strong> बिजली
+जाने पर बैटरी से बिजली देता है।</li>
+</ul>
+<blockquote class="beyond">
+<p><strong>➕ PYQ (2022, 2024)</strong> CU का कार्य — मेमोरी, प्रोसेसर व I/O
+का नियन्त्रण · बिटों के समूह को ले जाने वाले तार — <strong>बस</strong> · एकल बस
+संरचना — <strong>मिनी और माइक्रो कंप्यूटर</strong> में।</p>
+</blockquote>
+<h2 id="मेमोरी">मेमोरी</h2>
+<figure><img src="diagrams/memory.svg" alt="मेमोरी का पदानुक्रम: गति और क्षमता"><figcaption>मेमोरी का पदानुक्रम: गति और क्षमता</figcaption></figure>
+<h3 id="प्राथमिक-मेमोरी">प्राथमिक मेमोरी</h3>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>प्रकार</th>
+<th>विशेषता</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RAM</td>
+<td>अस्थिर (Volatile); अस्थायी कार्य मेमोरी</td>
+</tr>
+<tr class="even">
+<td>DRAM</td>
+<td>बार-बार रिफ़्रेश; सस्ती; मुख्य मेमोरी</td>
+</tr>
+<tr class="odd">
+<td>SRAM</td>
+<td>तेज़, महँगी; कैश में</td>
+</tr>
+<tr class="even">
+<td>ROM</td>
+<td>स्थिर (Non-volatile); BIOS के निर्देश</td>
+</tr>
+<tr class="odd">
+<td>कैश</td>
+<td>CPU और RAM के बीच तेज़ मेमोरी</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>ROM के प्रकार:</strong> PROM (एक बार लिखी जा सकती) · EPROM (UV
+किरणों से मिटती) · EEPROM (विद्युत से मिटती; फ़्लैश मेमोरी इसी का प्रकार)।</p>
+<p><strong>BIOS</strong> ROM में रहता है; कंप्यूटर चालू होने पर
+<strong>POST</strong> (स्व-जाँच) करके ऑपरेटिंग सिस्टम लोड करता है — इसे
+<strong>बूटिंग</strong> कहते हैं।</p>
+<blockquote class="beyond">
+<p><strong>➕ PYQ (2024)</strong> अस्थायी व स्थायी भण्डारण वाली मेमोरी क्रमशः
+— <strong>RAM; ROM</strong>।</p>
+</blockquote>
+<h3 id="द्वितीयक-भण्डारण">द्वितीयक भण्डारण</h3>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>माध्यम</th>
+<th>क्षमता / विशेषता</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HDD</td>
+<td>चुम्बकीय, घूमने वाली डिस्क</td>
+</tr>
+<tr class="even">
+<td>SSD</td>
+<td>फ़्लैश, कोई घूमने वाला भाग नहीं, तेज़</td>
+</tr>
+<tr class="odd">
+<td>CD</td>
+<td>लगभग 700 MB</td>
+</tr>
+<tr class="even">
+<td>DVD (एक परत)</td>
+<td>लगभग 4.7 GB</td>
+</tr>
+<tr class="odd">
+<td>ब्लू-रे (एक परत)</td>
+<td>लगभग 25 GB</td>
+</tr>
+<tr class="even">
+<td>पेन ड्राइव</td>
+<td>फ़्लैश मेमोरी</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="इनपुट-उपकरण">इनपुट उपकरण</h2>
+<p>कीबोर्ड (अक्षर, अंक, विशेष चिह्न), माउस (पॉइंटिंग), स्कैनर, माइक्रोफ़ोन, वेबकैम,
+जॉयस्टिक, लाइट पेन, डिजिटाइज़र, <strong>सेंसर</strong> (तापमान, नमी), बार कोड
+रीडर।</p>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>उपकरण</th>
+<th>प्रयोग</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MICR</td>
+<td>बैंक चेक की चुम्बकीय स्याही पढ़ना</td>
+</tr>
+<tr class="even">
+<td>OMR</td>
+<td>उत्तर-पत्रक के गोले पढ़ना</td>
+</tr>
+<tr class="odd">
+<td>OCR</td>
+<td>छपे पाठ को संपादन योग्य पाठ में बदलना</td>
+</tr>
+<tr class="even">
+<td>बार कोड रीडर</td>
+<td>दुकान में वस्तु की पहचान/कीमत</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote class="warn">
+<p><strong>⚠️ जाल</strong> <strong>डिजिटाइज़र इनपुट उपकरण है</strong>,
+आउटपुट नहीं (2022 PYQ)। <strong>टच स्क्रीन</strong> और <strong>मॉडेम</strong>
+इनपुट व आउटपुट दोनों।</p>
+</blockquote>
+<h2 id="आउटपुट-उपकरण">आउटपुट उपकरण</h2>
+<p>मॉनिटर, प्रिंटर, प्लॉटर (बड़े नक़्शे/ड्रॉइंग), स्पीकर, प्रोजेक्टर। मॉनिटर की स्क्रीन
+का सबसे छोटा बिन्दु <strong>पिक्सेल</strong> है।</p>
+<h3 id="प्रिंटर">प्रिंटर</h3>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>प्रकार</th>
+<th>उदाहरण</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>इम्पैक्ट (प्रहार से)</td>
+<td>डॉट मैट्रिक्स, डेज़ी व्हील, लाइन (ड्रम)</td>
+</tr>
+<tr class="even">
+<td>नॉन-इम्पैक्ट</td>
+<td>लेज़र (पेज प्रिंटर), इंकजेट, थर्मल, 3D</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>DPI</strong> = छपाई की गुणवत्ता · <strong>PPM</strong> = पेज
+प्रिंटर की गति · <strong>CPS</strong> = डॉट मैट्रिक्स की गति ·
+<strong>LPM</strong> = लाइन प्रिंटर।</li>
+</ul>
+<blockquote class="beyond">
+<p><strong>➕ PYQ (2024)</strong> ‘डॉट सॉलिड’ प्रिंटर का कोई प्रकार नहीं है
+(डॉट मैट्रिक्स होता है)। 132-कॉलम ↔︎ इंकजेट युग्म गलत है।</p>
+</blockquote>
+<div class="takeaways"><h3>याद रखें</h3><ul>
+<li>CPU = ALU + CU + रजिस्टर; गति GHz में।</li>
+<li>RAM अस्थिर, ROM स्थिर; BIOS ROM में।</li>
+<li>गति: रजिस्टर &gt; कैश &gt; RAM &gt; SSD/HDD।</li>
+<li>MICR बैंक चेक, OMR उत्तर-पत्रक, OCR छपा पाठ।</li>
+<li>DPI गुणवत्ता, PPM गति।</li>
+</ul>
+</div>

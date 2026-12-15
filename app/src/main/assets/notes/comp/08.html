@@ -1,0 +1,227 @@
+<div class="chap-head"><div class="chap-num">08</div><div><div class="chap-kicker">अध्याय 8</div><h1>MS Excel</h1></div></div><blockquote class="idea">
+<p><strong>💡 सार</strong> Excel स्प्रेडशीट प्रोग्राम है — तालिका, गणना और
+चार्ट के लिए। हर <strong>सूत्र = से शुरू</strong> होता है। परीक्षा में सूत्र का
+परिणाम, त्रुटियाँ, सेल रेफ़रेंस और शॉर्टकट पूछे जाते हैं।</p>
+</blockquote>
+<h2 id="मूल-शब्द">मूल शब्द</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>शब्द</th>
+<th>अर्थ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>वर्कबुक</td>
+<td>Excel फ़ाइल (डिफ़ॉल्ट नाम <strong>Book1</strong>, .xlsx)</td>
+</tr>
+<tr class="even">
+<td>वर्कशीट</td>
+<td>एक शीट (Sheet1)</td>
+</tr>
+<tr class="odd">
+<td>सेल</td>
+<td>पंक्ति और स्तम्भ का मिलन (जैसे B3)</td>
+</tr>
+<tr class="even">
+<td>रेंज</td>
+<td>सेलों का समूह (A1:A10)</td>
+</tr>
+<tr class="odd">
+<td>सक्रिय सेल</td>
+<td>जिस पर कर्सर है</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Excel 2007 से: <strong>1,048,576 पंक्तियाँ</strong>, <strong>16,384
+स्तम्भ</strong> (अन्तिम XFD)।</li>
+<li>एक सेल में अधिकतम <strong>32,767 वर्ण</strong>।</li>
+<li><strong>Enter</strong> = नीचे वाला सेल · <strong>Tab</strong> = दाईं ओर
+का सेल।</li>
+</ul>
+<blockquote class="beyond">
+<p><strong>➕ PYQ (2022, 2024)</strong> सूत्र <strong>=</strong> से शुरू ·
+स्प्रेडशीट प्रोग्राम — <strong>Excel</strong> · B4 पर Enter →
+<strong>B5</strong> · घात: <strong>=POWER(2,3)</strong> = 8।</p>
+</blockquote>
+<h2 id="सेल-रेफ़रेंस">सेल रेफ़रेंस</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>प्रकार</th>
+<th>उदाहरण</th>
+<th>कॉपी करने पर</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>रिलेटिव</td>
+<td>A1</td>
+<td>बदल जाता है</td>
+</tr>
+<tr class="even">
+<td>एब्सोल्यूट</td>
+<td><code>$A$1</code></td>
+<td>नहीं बदलता</td>
+</tr>
+<tr class="odd">
+<td>मिक्स्ड</td>
+<td><code>$A1</code>, <code>A$1</code></td>
+<td>आंशिक</td>
+</tr>
+</tbody>
+</table></div>
+<p>सूत्र लिखते समय <strong>F4</strong> दबाने से रेफ़रेंस का प्रकार बदलता है।</p>
+<h2 id="प्रमुख-फ़ंक्शन">प्रमुख फ़ंक्शन</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>फ़ंक्शन</th>
+<th>कार्य</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SUM, AVERAGE</td>
+<td>योग, औसत</td>
+</tr>
+<tr class="even">
+<td>MAX, MIN</td>
+<td>अधिकतम, न्यूनतम</td>
+</tr>
+<tr class="odd">
+<td>COUNT</td>
+<td>केवल संख्या वाले सेल गिनना</td>
+</tr>
+<tr class="even">
+<td>COUNTA</td>
+<td>सभी भरे सेल गिनना</td>
+</tr>
+<tr class="odd">
+<td>COUNTBLANK</td>
+<td>खाली सेल गिनना</td>
+</tr>
+<tr class="even">
+<td>IF</td>
+<td>शर्त के अनुसार मान</td>
+</tr>
+<tr class="odd">
+<td>VLOOKUP</td>
+<td>तालिका में खोजकर मान लौटाना</td>
+</tr>
+<tr class="even">
+<td>ROUND</td>
+<td>पूर्णांकन</td>
+</tr>
+<tr class="odd">
+<td>CONCATENATE</td>
+<td>पाठ जोड़ना</td>
+</tr>
+<tr class="even">
+<td>LEFT, RIGHT, MID</td>
+<td>पाठ का भाग निकालना</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>उदाहरण:</strong> =MID("RAJASTHAN",3,4) =
+<strong>JAST</strong> · =LEFT("RAJASTHAN",4) = <strong>RAJA</strong> ·
+=RIGHT("RAJASTHAN",4) = <strong>THAN</strong> ·
+=IF(35&gt;=40,"उत्तीर्ण","अनुत्तीर्ण") = <strong>अनुत्तीर्ण</strong>।</p>
+<h2 id="त्रुटियाँ">त्रुटियाँ</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>त्रुटि</th>
+<th>कारण</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>#####</td>
+<td>स्तम्भ संकरा है</td>
+</tr>
+<tr class="even">
+<td>#DIV/0!</td>
+<td>शून्य से भाग</td>
+</tr>
+<tr class="odd">
+<td>#NAME?</td>
+<td>फ़ंक्शन/नाम गलत</td>
+</tr>
+<tr class="even">
+<td>#VALUE!</td>
+<td>गलत प्रकार का डेटा</td>
+</tr>
+<tr class="odd">
+<td>#REF!</td>
+<td>हटाए गए सेल का सन्दर्भ</td>
+</tr>
+<tr class="even">
+<td>#N/A</td>
+<td>मान उपलब्ध नहीं</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ज़रूरी-शॉर्टकट">ज़रूरी शॉर्टकट</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>कुंजी</th>
+<th>कार्य</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ctrl + 1</td>
+<td>Format Cells</td>
+</tr>
+<tr class="even">
+<td>F2</td>
+<td>सेल संपादन</td>
+</tr>
+<tr class="odd">
+<td>F4</td>
+<td>रेफ़रेंस बदलना / अन्तिम क्रिया दोहराना</td>
+</tr>
+<tr class="even">
+<td>F11</td>
+<td>नई शीट में चार्ट</td>
+</tr>
+<tr class="odd">
+<td>Alt + F1</td>
+<td>उसी शीट में चार्ट</td>
+</tr>
+<tr class="even">
+<td>Alt + =</td>
+<td>AutoSum</td>
+</tr>
+<tr class="odd">
+<td>Ctrl + ;</td>
+<td>आज की तिथि</td>
+</tr>
+<tr class="even">
+<td>Ctrl + Shift + ;</td>
+<td>वर्तमान समय</td>
+</tr>
+<tr class="odd">
+<td>Ctrl + D</td>
+<td>ऊपर का मान नीचे भरना</td>
+</tr>
+<tr class="even">
+<td>Shift + F2</td>
+<td>कमेण्ट/नोट</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>उपयोगी विकल्प:</strong> Freeze Panes (View) · Filter, Sort
+(Data) · Merge &amp; Center, Wrap Text (Home) · Charts (Insert)।</p>
+<div class="takeaways"><h3>याद रखें</h3><ul>
+<li>सूत्र = से; <code>$A$1</code> एब्सोल्यूट; F4 से बदलें।</li>
+<li>COUNT संख्या, COUNTA सभी भरे सेल।</li>
+<li><h5 id="संकरा-स्तम्भ-div0-शून्य-से-भाग">संकरा स्तम्भ; #DIV/0! शून्य से
+भाग।</h5></li>
+<li>Ctrl+1 Format Cells; Ctrl+; तिथि; Alt+= AutoSum।</li>
+</ul>
+</div>

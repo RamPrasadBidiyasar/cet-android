@@ -41,8 +41,8 @@ public class NotesIndexTest {
         assertEquals("new_format", pol.get(3).type);
         assertTrue(pol.get(4).isQuick());
         assertTrue(pol.get(4).isReading());
-        assertEquals("notes/ind_pol/02.md", c.asset());
-        assertEquals("notes/ind_pol/quick.md", pol.get(4).asset());
+        assertEquals("notes/ind_pol/02.html", c.asset());
+        assertEquals("notes/ind_pol/quick.html", pol.get(4).asset());
         assertEquals("notes_pyq", pol.get(2).bankSet());
         assertEquals("notes_new_format", pol.get(3).bankSet());
         assertNull(c.bankSet());

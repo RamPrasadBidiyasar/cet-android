@@ -55,7 +55,7 @@ public final class NotesIndex {
 
         /** Asset path of the chapter's Markdown. */
         public String asset() {
-            return "notes/" + subject + "/" + (isQuick() ? "quick" : String.format("%02d", no)) + ".md";
+            return "notes/" + subject + "/" + (isQuick() ? "quick" : String.format("%02d", no)) + ".html";
         }
     }
 

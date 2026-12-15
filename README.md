@@ -16,7 +16,7 @@ cd app
 Needs JDK 11+, Maven, and Android SDK platform 30 with build-tools 30.0.3.
 The signing key is created on first build in `~/.config/cet-abhyas`; keep it, or updates will not install over the old app.
 
-The APK is about 10 MB, most of it the 76 notes diagrams.
+The APK is about 2 MB.
 
 ## Install on a phone
 
@@ -28,16 +28,20 @@ The APK is about 10 MB, most of it the 76 notes diagrams.
 
 ```
 python3 tools/pack_bank.py   # question_bank_v2.json → app/src/main/assets/bank.tsv
-python3 tools/pack_notes.py  # Notes-Source.zip → app/src/main/assets/notes/ (Markdown, diagrams, index.tsv)
+python3 tools/pack_notes.py  # Notes-Source.zip → app/src/main/assets/notes/ (chapter HTML, stylesheet, fonts, SVG diagrams, index.tsv)
 ```
 
-The notes are shown as native text, not PDFs. `pack_notes.py` reads the notes source (`manifest.json`, one Markdown
-file per chapter, SVG diagrams, the quick-reference cheat sheets), writes each reading chapter's Markdown and renders
-each diagram to PNG with macOS Quick Look. Chapter order, titles and types come from the manifest; the bank topics each
+The notes are read in the app, not as PDFs, but they look like the PDFs: the reader shows each chapter's section of
+the notes book HTML (the page that was printed to PDF) in a WebView, with the same stylesheet, the subject's colour theme
+and the Noto Serif / Sans Devanagari fonts, reflowed to the phone. `pack_notes.py` reads the notes source
+(`manifest.json`, `fonts/`, each subject's book HTML and SVG diagrams) and writes `book.css` (the book's stylesheet plus
+`tools/notes_screen.css`, the phone overrides), each subject's `theme.css`, one HTML file per reading chapter plus
+`quick.html` (the book's quick-reference section) and the diagrams as SVG without their embedded fonts. Chapter order,
+titles and types come from the manifest; the script checks each HTML section's title against it. The bank topics each
 chapter practises come from `tools/notes_topics.tsv`, which the script warns about when a chapter has no row. The
 PYQ, new-format and practice chapters are not shipped as text: their questions are already in the bank, and the Notes
 screen opens them as practice sets. `NotesBankLinkTest` checks that every linked topic and question set exists and that
-every chapter and diagram file is shipped; `NoteParserTest` covers the Markdown the reader understands.
+every chapter, diagram and font file is shipped.
 
 ## Screens
 

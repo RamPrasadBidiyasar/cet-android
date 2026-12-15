@@ -68,21 +68,36 @@ public class NotesBankLinkTest {
             n = NotesIndex.parse(r);
         }
         int reading = 0;
+        java.util.regex.Pattern img = java.util.regex.Pattern.compile("<img src=\"([^\"]+)\"");
         for (String code : n.subjects()) {
+            assertTrue(code + " theme", new java.io.File("src/main/assets/notes/" + code + "/theme.css").isFile());
             for (NotesIndex.Chapter c : n.chapters(code)) {
                 if (!c.isReading()) continue;
                 reading++;
+                assertTrue(c.asset(), c.asset().endsWith(".html"));
                 java.io.File f = new java.io.File("src/main/assets/" + c.asset());
                 assertTrue(f.getPath(), f.isFile());
-                String md = new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
-                for (NoteParser.Block b : NoteParser.parse(md)) {
-                    if (b.kind == NoteParser.IMAGE) {
-                        assertTrue(c.key + " " + b.src, new java.io.File("src/main/assets/notes/" + code + "/" + b.src).isFile());
-                    }
+                String html = new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+                assertTrue(c.key + " has its section", html.contains("<h1>"));
+                java.util.regex.Matcher m = img.matcher(html);
+                while (m.find()) {
+                    assertTrue(c.key + " " + m.group(1), new java.io.File("src/main/assets/notes/" + code + "/" + m.group(1)).isFile());
                 }
             }
         }
         assertEquals(113 + 12, reading);
+    }
+
+    @Test
+    public void notesStylesheetFindsItsFonts() throws Exception {
+        String css = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/assets/notes/book.css")), StandardCharsets.UTF_8);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("url\\('([^']+)'\\)").matcher(css);
+        int fonts = 0;
+        while (m.find()) {
+            fonts++;
+            assertTrue(m.group(1), new java.io.File("src/main/assets/notes/" + m.group(1)).isFile());
+        }
+        assertEquals(8, fonts);
     }
 
     @Test

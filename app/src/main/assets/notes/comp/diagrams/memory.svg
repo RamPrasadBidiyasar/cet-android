@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" width="420" height="300"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6478"/></marker><style> text{font-family:ND,FreeSans,sans-serif} .h{font-size:15px;font-weight:700;fill:#1d2433} .s{font-size:12.5px;fill:#5b6478} .w{font-size:15px;font-weight:700;fill:#fff} .ws{font-size:12.5px;fill:#dbe3f7} .tag{font-size:12px;font-weight:700;fill:#2b59c3} .l{stroke:#5b6478;stroke-width:1.8;fill:none}</style></defs>
+<text x="210" y="20" text-anchor="middle" class="tag">मेमोरी का क्रम (ऊपर तेज़, नीचे बड़ी)</text>
+<polygon points="210,36 250,86 170,86" fill="#1b2a55"/><text x="210" y="78" text-anchor="middle" class="w" style="font-size:12px">रजिस्टर</text>
+<polygon points="170,92 250,92 286,142 134,142" fill="#2b59c3"/><text x="210" y="123" text-anchor="middle" class="w">कैश (SRAM)</text>
+<polygon points="134,148 286,148 322,198 98,198" fill="#0f8b8d"/><text x="210" y="179" text-anchor="middle" class="w">RAM (DRAM) · मुख्य मेमोरी</text>
+<polygon points="98,204 322,204 358,254 62,254" fill="#5fb3b3"/><text x="210" y="235" text-anchor="middle" class="w">SSD / HDD · द्वितीयक</text>
+<path class="l" d="M30,250 V44" marker-end="url(#a)"/><text x="22" y="150" class="s" transform="rotate(-90 22 150)" text-anchor="middle">गति व कीमत बढ़ती</text>
+<path class="l" d="M392,44 V250" marker-end="url(#a)"/><text x="404" y="150" class="s" transform="rotate(90 404 150)" text-anchor="middle">क्षमता बढ़ती</text>
+<text x="210" y="285" text-anchor="middle" class="s">RAM अस्थिर (बिजली जाने पर डेटा मिटे) · ROM स्थिर</text>
+</svg>

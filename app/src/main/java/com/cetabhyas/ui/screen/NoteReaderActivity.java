@@ -1,16 +1,17 @@
 package com.cetabhyas.ui.screen;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewTreeObserver;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import com.cetabhyas.data.Bank;
 import com.cetabhyas.data.BankStore;
-import com.cetabhyas.data.NoteParser;
 import com.cetabhyas.data.NotesIndex;
 import com.cetabhyas.data.Question;
 import com.cetabhyas.data.Subjects;
@@ -18,7 +19,6 @@ import com.cetabhyas.exam.PracticeSet;
 import com.cetabhyas.store.Progress;
 import com.cetabhyas.ui.BaseActivity;
 import com.cetabhyas.ui.Nav;
-import com.cetabhyas.ui.NoteRenderer;
 import com.cetabhyas.ui.UI;
 import com.cetabhyas.ui.widget.BarView;
 import java.io.ByteArrayOutputStream;
@@ -27,16 +27,22 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * Reads one notes chapter as native text. Saves how far the chapter has been read (for the list's dots) and the
- * scroll position (to resume). Ends with "practise this chapter" and "next chapter". Extra: key ("ind_pol/06").
+ * Reads one notes chapter: the chapter's section of the notes book HTML with the PDFs' own stylesheet, colour theme
+ * and Noto Devanagari fonts (all from assets/notes, built by tools/pack_notes.py), so it looks like the PDF but
+ * reflows to the phone. Saves how far the chapter has been read (for the list's dots) and the scroll position (to
+ * resume). Ends with "practise this chapter" and "next chapter". Extra: key ("ind_pol/06").
  */
 public class NoteReaderActivity extends BaseActivity {
+    /** Text sizes for the "अ" button, as WebView text zoom percentages; Progress.noteSize picks one (default 1). */
+    static final int[] ZOOM = {100, 115, 130};
+    private static final String PRACTICE = "cet://practice", NEXT = "cet://next", LIST = "cet://list";
+
     private NotesIndex.Chapter chapter;
-    private List<NoteParser.Block> blocks;
-    private ScrollView sv;
-    private LinearLayout body;
+    private NotesIndex.Chapter next;
+    private WebView web;
     private BarView readBar;
     private boolean restored;
+    private float resumeAt;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -47,13 +53,13 @@ public class NoteReaderActivity extends BaseActivity {
             finish();
             return;
         }
-        String md = read(chapter.asset());
-        blocks = NoteParser.parse(md == null ? "" : md);
+        next = index.next(chapter);
 
         LinearLayout root = UI.col(this);
+        root.setBackgroundColor(Color.WHITE);
         LinearLayout bar = UI.row(this);
-        bar.setBackgroundColor(UI.PAPER);
-        UI.pad(bar, 10, 6, 16, 6);
+        bar.setBackgroundColor(Color.WHITE);
+        UI.pad(bar, 10, 4, 16, 4);
         TextView back = UI.backLink(this, "");
         back.setContentDescription("वापस");
         back.setMinWidth(UI.dp(this, 44));
@@ -71,10 +77,15 @@ public class NoteReaderActivity extends BaseActivity {
             @Override
             public void onClick(View v) {
                 Progress p = progress();
-                p.noteSize = (p.noteSize + 1) % NoteRenderer.SCALE.length;
-                float at = position();
-                render();
-                scrollToFraction(at);
+                p.noteSize = (p.noteSize + 1) % ZOOM.length;
+                final float at = position();
+                web.getSettings().setTextZoom(ZOOM[p.noteSize]);
+                web.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        scrollToFraction(at);
+                    }
+                }, 120);
             }
         });
         bar.addView(size, new LinearLayout.LayoutParams(UI.dp(this, 44), UI.dp(this, 44)));
@@ -82,36 +93,104 @@ public class NoteReaderActivity extends BaseActivity {
         readBar = new BarView(this, UI.LINE_SOFT, UI.INDIGO);
         root.addView(readBar, new LinearLayout.LayoutParams(-1, UI.dp(this, 3)));
 
-        sv = new ScrollView(this);
-        sv.setBackgroundColor(UI.PAPER);
-        body = UI.col(this);
-        UI.pad(body, 20, 18, 20, 28);
-        sv.addView(body, new ScrollView.LayoutParams(-1, -2));
-        sv.getViewTreeObserver().addOnScrollChangedListener(new ViewTreeObserver.OnScrollChangedListener() {
+        web = new WebView(this);
+        web.setBackgroundColor(Color.WHITE);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(false);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setBuiltInZoomControls(false);
+        s.setTextZoom(ZOOM[Math.max(0, Math.min(ZOOM.length - 1, progress().noteSize))]);
+        web.setWebViewClient(new WebViewClient() {
             @Override
-            public void onScrollChanged() {
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                open(url);
+                return true;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                view.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (web == null) return;
+                        scrollToFraction(resumeAt);
+                        restored = true;
+                        saveProgress();
+                    }
+                }, 150);
+            }
+        });
+        web.setOnScrollChangeListener(new View.OnScrollChangeListener() {
+            @Override
+            public void onScrollChange(View v, int x, int y, int ox, int oy) {
                 if (restored) saveProgress();
             }
         });
-        root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
+        root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         setScreen(root, -1, false);
-        render();
+        getWindow().setStatusBarColor(Color.WHITE);
 
         Progress p = progress();
-        final float resume = state != null ? state.getFloat("at", 0) : chapter.key.equals(p.lastNote) ? p.lastNoteAt : 0;
-        sv.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-            @Override
-            public void onGlobalLayout() {
-                sv.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                scrollToFraction(resume);
-                restored = true;
-                saveProgress();
-            }
-        });
+        resumeAt = state != null ? state.getFloat("at", 0) : chapter.key.equals(p.lastNote) ? p.lastNoteAt : 0;
+        String base = "file:///android_asset/notes/" + chapter.subject + "/";
+        web.loadDataWithBaseURL(base, page(), "text/html", "utf-8", null);
     }
 
     static String chapterLabel(NotesIndex.Chapter c) {
         return c.isQuick() ? c.title : "अध्याय " + c.no + " · " + c.title;
+    }
+
+    /** The whole page: stylesheet, subject theme, the chapter's section, then the end-of-chapter links. */
+    private String page() {
+        String section = read(chapter.asset());
+        StringBuilder b = new StringBuilder(section == null ? 1024 : section.length() + 2048);
+        b.append("<!DOCTYPE html><html lang=\"hi\"><head><meta charset=\"utf-8\">")
+                .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
+                .append("<link rel=\"stylesheet\" href=\"../book.css\"><link rel=\"stylesheet\" href=\"theme.css\">")
+                .append("</head><body>");
+        b.append(section != null ? section : "<p class=\"missing\">यह अध्याय खुल नहीं पाया।</p>");
+        b.append("<div class=\"end\">");
+        int n = practiceCount();
+        if (n > 0) link(b, PRACTICE, "go", "इस अध्याय के " + n + " प्रश्न हल करें");
+        if (next != null) link(b, NEXT, "", "अगला: " + chapterLabel(next) + " →");
+        else link(b, LIST, "", "सभी अध्याय");
+        b.append("</div></body></html>");
+        return b.toString();
+    }
+
+    private static void link(StringBuilder b, String href, String cls, String label) {
+        b.append("<a href=\"").append(href).append("\" class=\"").append(cls).append("\">").append(escape(label)).append("</a>");
+    }
+
+    static String escape(String s) {
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+    }
+
+    private int practiceCount() {
+        if (chapter.topics.isEmpty()) return 0;
+        Bank bank = BankStore.get(this);
+        List<Question> pool = bank.byTopics(chapter.subject, chapter.topics);
+        return PracticeSet.available(pool, progress()).size();
+    }
+
+    /** The end-of-chapter links; anything else is ignored (notes are offline and have no outside links). */
+    private void open(String url) {
+        if (PRACTICE.equals(url)) {
+            if (chapter.topics.size() == 1) {
+                Nav.practice(this, chapter.subject, chapter.topics.get(0), null, null, null);
+            } else {
+                Nav.practiceTopics(this, chapter.subject, chapter.topics.toArray(new String[0]), chapter.title);
+            }
+        } else if (NEXT.equals(url) && next != null) {
+            Intent i = Nav.intent(this, "NoteReaderActivity");
+            i.putExtra("key", next.key);
+            startActivity(i);
+            finish();
+            overridePendingTransition(0, 0);
+        } else if (LIST.equals(url)) {
+            finish();
+        }
     }
 
     private String read(String asset) {
@@ -126,94 +205,26 @@ public class NoteReaderActivity extends BaseActivity {
         }
     }
 
-    private void render() {
-        body.removeAllViews();
-        int width = getResources().getDisplayMetrics().widthPixels - UI.dp(this, 40);
-        TextView kicker = UI.text(this, chapter.isQuick() ? "त्वरित पुनरावृत्ति" : "अध्याय " + chapter.no, 13, UI.INDIGO, UI.BOLD);
-        body.addView(kicker);
-        float f = NoteRenderer.SCALE[progress().noteSize];
-        if (!chapter.isQuick()) body.addView(UI.lines(UI.text(this, chapter.title, 24 * f, UI.INK, UI.BOLD), 1.15f));
-        if (!chapter.description.isEmpty()) UI.add(body, UI.lines(UI.text(this, chapter.description, 14 * f, UI.MUTED, UI.REG), 1.3f), 4);
-        if (blocks.isEmpty()) {
-            UI.add(body, UI.text(this, "यह अध्याय खुल नहीं पाया।", 16, UI.WRONG_INK, UI.SEMI), 20);
-        }
-        new NoteRenderer(this, "notes/" + chapter.subject + "/", progress().noteSize, width).render(blocks, body);
-        UI.add(body, footer(), 28);
-    }
-
-    private View footer() {
-        LinearLayout col = UI.col(this);
-        Bank bank = BankStore.get(this);
-        Progress p = progress();
-        if (!chapter.topics.isEmpty()) {
-            List<Question> pool = bank.byTopics(chapter.subject, chapter.topics);
-            int n = PracticeSet.available(pool, p).size();
-            if (n > 0) {
-                TextView go = UI.button(this, "इस अध्याय के " + n + " प्रश्न हल करें", UI.INDIGO, UI.CARD);
-                go.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        if (chapter.topics.size() == 1) {
-                            Nav.practice(NoteReaderActivity.this, chapter.subject, chapter.topics.get(0), null, null, null);
-                        } else {
-                            Nav.practiceTopics(NoteReaderActivity.this, chapter.subject, chapter.topics.toArray(new String[0]), chapter.title);
-                        }
-                    }
-                });
-                col.addView(go);
-            }
-        }
-        final NotesIndex.Chapter next = NotesIndex.get(this).next(chapter);
-        TextView more;
-        if (next != null) {
-            more = UI.outlineButton(this, "अगला: " + chapterLabel(next), UI.INDIGO);
-            more.setSingleLine(true);
-            more.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            UI.pad(more, 16, 0, 16, 0);
-            UI.withArrow(more);
-            more.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    Intent i = Nav.intent(NoteReaderActivity.this, "NoteReaderActivity");
-                    i.putExtra("key", next.key);
-                    startActivity(i);
-                    finish();
-                    overridePendingTransition(0, 0);
-                }
-            });
-        } else {
-            more = UI.outlineButton(this, "सभी अध्याय", UI.INDIGO);
-            more.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    finish();
-                }
-            });
-        }
-        UI.add(col, more, col.getChildCount() == 0 ? 0 : 10);
-        return col;
+    /** Height of the laid-out page in screen pixels. */
+    private int contentPx() {
+        return Math.round(web.getContentHeight() * getResources().getDisplayMetrics().density);
     }
 
     /** Scroll position as 0–1 of the scrollable range. */
     private float position() {
-        int range = body.getHeight() - sv.getHeight();
-        return range <= 0 ? 0 : Math.max(0, Math.min(1, sv.getScrollY() / (float) range));
+        int range = contentPx() - web.getHeight();
+        return range <= 0 ? 0 : Math.max(0, Math.min(1, web.getScrollY() / (float) range));
     }
 
-    private void scrollToFraction(final float at) {
-        sv.post(new Runnable() {
-            @Override
-            public void run() {
-                int range = body.getHeight() - sv.getHeight();
-                if (range > 0) sv.scrollTo(0, Math.round(at * range));
-            }
-        });
+    private void scrollToFraction(float at) {
+        int range = contentPx() - web.getHeight();
+        if (range > 0) web.scrollTo(0, Math.round(at * range));
     }
 
     private void saveProgress() {
-        int h = body.getHeight();
+        int h = contentPx();
         if (h <= 0) return;
-        float seen = Math.min(1f, (sv.getScrollY() + sv.getHeight()) / (float) h);
+        float seen = Math.min(1f, (web.getScrollY() + web.getHeight()) / (float) h);
         int pct = Math.round(seen * 100);
         Progress p = progress();
         Integer before = p.noteRead.get(chapter.key);
@@ -227,6 +238,15 @@ public class NoteReaderActivity extends BaseActivity {
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        if (sv != null) out.putFloat("at", position());
+        if (web != null) out.putFloat("at", position());
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (web != null) {
+            web.destroy();
+            web = null;
+        }
+        super.onDestroy();
     }
 }

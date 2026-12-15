@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 330" width="420" height="330"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6478"/></marker><style> text{font-family:ND,FreeSans,sans-serif} .h{font-size:15px;font-weight:700;fill:#1d2433} .s{font-size:12.5px;fill:#5b6478} .w{font-size:15px;font-weight:700;fill:#fff} .ws{font-size:12.5px;fill:#dbe3f7} .tag{font-size:12px;font-weight:700;fill:#2b59c3} .l{stroke:#5b6478;stroke-width:1.8;fill:none}</style></defs>
+<text x="210" y="20" text-anchor="middle" class="tag">कंप्यूटर की पाँच पीढ़ियाँ</text>
+<line x1="44" y1="40" x2="44" y2="318" stroke="#d9deea" stroke-width="4"/>
+<circle cx="44" cy="62" r="17" fill="#1b2a55"/><text x="44" y="67" text-anchor="middle" class="w">1</text>
+<text x="74" y="58" class="h">वैक्यूम ट्यूब</text><text x="74" y="78" class="s">ENIAC, UNIVAC · बड़े, गर्म · मैग्नेटिक ड्रम</text>
+<circle cx="44" cy="122" r="17" fill="#24418a"/><text x="44" y="127" text-anchor="middle" class="w">2</text>
+<text x="74" y="118" class="h">ट्रांज़िस्टर</text><text x="74" y="138" class="s">छोटे, कम ऊष्मा · COBOL, FORTRAN</text>
+<circle cx="44" cy="182" r="17" fill="#2b59c3"/><text x="44" y="187" text-anchor="middle" class="w">3</text>
+<text x="74" y="178" class="h">एकीकृत परिपथ (IC)</text><text x="74" y="198" class="s">कीबोर्ड-मॉनिटर, ऑपरेटिंग सिस्टम</text>
+<circle cx="44" cy="242" r="17" fill="#0f8b8d"/><text x="44" y="247" text-anchor="middle" class="w">4</text>
+<text x="74" y="238" class="h">माइक्रोप्रोसेसर (VLSI)</text><text x="74" y="258" class="s">Intel 4004 (1971) · पर्सनल कंप्यूटर</text>
+<circle cx="44" cy="302" r="17" fill="#b7791f"/><text x="44" y="307" text-anchor="middle" class="w">5</text>
+<text x="74" y="298" class="h">कृत्रिम बुद्धिमत्ता (ULSI)</text><text x="74" y="318" class="s">समानान्तर प्रसंस्करण, प्राकृतिक भाषा</text>
+</svg>

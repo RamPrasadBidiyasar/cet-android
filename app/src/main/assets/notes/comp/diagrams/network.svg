@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 270" width="420" height="270"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6478"/></marker><style> text{font-family:ND,FreeSans,sans-serif} .h{font-size:15px;font-weight:700;fill:#1d2433} .s{font-size:12.5px;fill:#5b6478} .w{font-size:15px;font-weight:700;fill:#fff} .ws{font-size:12.5px;fill:#dbe3f7} .tag{font-size:12px;font-weight:700;fill:#2b59c3} .l{stroke:#5b6478;stroke-width:1.8;fill:none}</style></defs>
+<text x="210" y="20" text-anchor="middle" class="tag">नेटवर्क के प्रकार (क्षेत्र के आधार पर)</text>
+<rect x="10" y="34" width="400" height="226" rx="14" fill="#f5f7fb" stroke="#8a93a8"/>
+<text x="24" y="56" class="h">WAN · देश / विश्व (इंटरनेट)</text>
+<rect x="30" y="66" width="360" height="182" rx="12" fill="#e8f6f5" stroke="#0f8b8d"/>
+<text x="44" y="88" class="h">MAN · पूरा शहर</text>
+<rect x="50" y="98" width="320" height="138" rx="10" fill="#eef3fc" stroke="#2b59c3"/>
+<text x="64" y="120" class="h">LAN · भवन / परिसर / कार्यालय</text>
+<rect x="70" y="132" width="280" height="90" rx="10" fill="#1b2a55"/>
+<text x="210" y="168" text-anchor="middle" class="w">PAN · व्यक्तिगत (कुछ मीटर)</text>
+<text x="210" y="194" text-anchor="middle" class="ws">ब्लूटूथ, मोबाइल-ईयरफ़ोन</text>
+</svg>

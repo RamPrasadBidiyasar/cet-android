@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 250" width="420" height="250"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6478"/></marker><style> text{font-family:ND,FreeSans,sans-serif} .h{font-size:15px;font-weight:700;fill:#1d2433} .s{font-size:12.5px;fill:#5b6478} .w{font-size:15px;font-weight:700;fill:#fff} .ws{font-size:12.5px;fill:#dbe3f7} .tag{font-size:12px;font-weight:700;fill:#2b59c3} .l{stroke:#5b6478;stroke-width:1.8;fill:none}</style></defs>
+<text x="210" y="20" text-anchor="middle" class="tag">ई-मेल कैसे जाता है</text>
+<rect x="10" y="40" width="120" height="58" rx="10" fill="#eef3fc" stroke="#2b59c3" stroke-width="1.5"/>
+<text x="70" y="64" text-anchor="middle" class="h">भेजने वाला</text><text x="70" y="85" text-anchor="middle" class="s">ram@gmail.com</text>
+<rect x="150" y="40" width="120" height="58" rx="10" fill="#1b2a55"/>
+<text x="210" y="64" text-anchor="middle" class="w">मेल सर्वर</text><text x="210" y="85" text-anchor="middle" class="ws">भण्डारण</text>
+<rect x="290" y="40" width="120" height="58" rx="10" fill="#e8f6f5" stroke="#0f8b8d" stroke-width="1.5"/>
+<text x="350" y="64" text-anchor="middle" class="h">पाने वाला</text><text x="350" y="85" text-anchor="middle" class="s">इनबॉक्स</text>
+<path class="l" d="M130,69 H147" marker-end="url(#a)"/><path class="l" d="M270,69 H287" marker-end="url(#a)"/>
+<text x="138" y="118" text-anchor="middle" class="h" style="fill:#2b59c3">SMTP</text><text x="138" y="136" text-anchor="middle" class="s">भेजना</text>
+<text x="280" y="118" text-anchor="middle" class="h" style="fill:#0f8b8d">POP3 / IMAP</text><text x="280" y="136" text-anchor="middle" class="s">प्राप्त करना</text>
+<rect x="10" y="156" width="400" height="84" rx="10" fill="#fdf6e7" stroke="#d9b56a"/>
+<text x="24" y="180" class="h">To · CC · BCC</text>
+<text x="24" y="202" class="s">CC = प्रति सबको दिखती है · BCC = छिपी प्रति</text>
+<text x="24" y="224" class="s">@ चिह्न: रे टॉमलिन्सन (1971)</text>
+</svg>

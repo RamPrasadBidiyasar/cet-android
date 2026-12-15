@@ -1,0 +1,187 @@
+<div class="chap-head"><div class="chap-num">03</div><div><div class="chap-kicker">अध्याय 3</div><h1>कोडिंग-डिकोडिंग ★★★</h1></div></div><blockquote class="idea">
+<p><strong>💡 मूल बात</strong> कोडिंग में एक शब्द को किसी
+<strong>नियम</strong> से दूसरे रूप में लिखा जाता है। CET में सिर्फ़ <strong>6
+तरह</strong> के नियम आए हैं। हर बार यही क्रम अपनाएँ: <strong>(1) अक्षर उल्टे क्रम
+में तो नहीं? (2) हर अक्षर में +1/−1 तो नहीं? (3) विपरीत अक्षर तो नहीं? (4) नंबर हो
+तो जोड़ तो नहीं?</strong> ज़्यादातर बार पहले या दूसरे कदम में ही नियम मिल जाता
+है।</p>
+</blockquote>
+<h2 id="सबसे-बड़ी-ट्रिक-पूरा-मत-करो-विकल्प-काटो">सबसे बड़ी ट्रिक: पूरा मत करो,
+विकल्प काटो</h2>
+<p>नियम मिलते ही केवल <strong>पहला और आख़िरी अक्षर</strong> निकालें और उसी से
+विकल्प हटाएँ। 4 में से 3 विकल्प प्रायः पहले अक्षर से ही कट जाते हैं।</p>
+<h2 id="प्रकार-1-अक्षर-आगे-पीछे-खिसकाना-1-1-2">प्रकार 1: अक्षर आगे-पीछे खिसकाना
+(+1, −1, +2...)</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>उदाहरण</th>
+<th>नियम</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CAT → DBU</td>
+<td>हर अक्षर <strong>+1</strong></td>
+</tr>
+<tr class="even">
+<td><strong>MOUSE : KPSTC :: LIGHT : ?</strong> (CET स्नातक 2024)</td>
+<td>M−2=K, O+1=P, U−2=S, S+1=T, E−2=C (बारी-बारी −2, +1) →
+L−2=<strong>J</strong>, I+1=<strong>J</strong>, G−2=<strong>E</strong>,
+H+1=<strong>I</strong>, T−2=<strong>R</strong> →
+<strong>JJEIR</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="प्रकार-2-शब्द-उल्टा--खिसकाना">प्रकार 2: शब्द उल्टा + खिसकाना</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>उदाहरण (CET स्नातक 2024)</th>
+<th>हल</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>FROZEN → OFAPSG</strong>, तो MOLTEN = ?</td>
+<td>FROZEN उल्टा = N E Z O R F; हर अक्षर +1 = O F A P S G ✔ → MOLTEN उल्टा
+= N E T L O M; +1 = <strong>OFUMPN</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="प्रकार-3-विपरीत-अक्षर-योग-27">प्रकार 3: विपरीत अक्षर (योग 27)</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>उदाहरण (CET स्नातक 2022)</th>
+<th>हल</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>HJLN : SQOM :: DFHJ : ?</strong></td>
+<td>H↔︎S, J↔︎Q, L↔︎O, N↔︎M (विपरीत अक्षर) → D↔︎<strong>W</strong>,
+F↔︎<strong>U</strong>, H↔︎<strong>S</strong>, J↔︎<strong>Q</strong> →
+<strong>WUSQ</strong></td>
+</tr>
+<tr class="even">
+<td><strong>CEG → TSR, FHJ → QPO, तो IKM = ?</strong></td>
+<td>C(3)+T(20) = 23, E(5)+S(19) = 24, G(7)+R(18) = 25 → I(9)+? = 23 →
+<strong>N</strong>, K(11)+? = 24 → <strong>M</strong>, M(13)+? = 25 →
+<strong>L</strong> → <strong>NML</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="प्रकार-4-अक्षरों-को-नंबर-में-सबसे-अधिक-पूछा-गया">प्रकार 4: अक्षरों को नंबर में
+(सबसे अधिक पूछा गया)</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>नियम</th>
+<th>उदाहरण</th>
+<th>हल</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>स्थानों का योग × 2</strong></td>
+<td>CAT = 48, MOUSE = ? (CET 2024)</td>
+<td>C3+A1+T20 = 24, ×2 = 48 → M13+O15+U21+S19+E5 = 73, ×2 =
+<strong>146</strong></td>
+</tr>
+<tr class="even">
+<td><strong>योग × अक्षरों की संख्या</strong></td>
+<td>GOD = 78, GREAT = 255, GIFT = ? (CET 2022)</td>
+<td>GOD: 26 × 3 = 78; GREAT: 51 × 5 = 255 → GIFT: 7+9+6+20 = 42, × 4 =
+<strong>168</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>उल्टे नंबरों का योग</strong></td>
+<td>B = 25, SON = 33, PEN = ? (CET 2024)</td>
+<td>उल्टा: S=8, O=12, N=13 → 33 ✔ → P=11, E=22, N=13 →
+<strong>46</strong></td>
+</tr>
+<tr class="even">
+<td><strong>हर अक्षर का अंक-योग</strong></td>
+<td>threat = 289512 (CET 2024)</td>
+<td>t = 20 → 2+0 = <strong>2</strong>, h = <strong>8</strong>, r = 18 →
+1+8 = <strong>9</strong>, e = <strong>5</strong>, a =
+<strong>1</strong>, t = <strong>2</strong></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote class="beyond">
+<p><strong>➕ नंबर वाले कोड की ट्रिक</strong> पहले शब्द के अक्षरों का
+<strong>सीधा योग</strong> निकालें, फिर देखें कि दिया गया नंबर उसका
+<strong>कितना गुना</strong> है (2 गुना? अक्षरों की संख्या गुना?)। फिर
+<strong>उल्टा योग</strong> आज़माएँ।</p>
+</blockquote>
+<h2 id="प्रकार-5-सीधा-प्रतिस्थापन-अक्षर-से-अक्षर">प्रकार 5: सीधा प्रतिस्थापन
+(अक्षर से अक्षर)</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>उदाहरण (CET स्नातक 2022)</th>
+<th>हल</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>SOUND → ABCSD, MINERAL → QRSTUVW</strong>, तो READER =
+?</td>
+<td>दोनों शब्दों से तालिका बनाएँ: S=A, O=B, U=C, N=S, D=D; M=Q, I=R, E=T,
+R=U, A=V, L=W → R=U, E=T, A=V, D=D, E=T, R=U →
+<strong>UTVDTU</strong></td>
+</tr>
+<tr class="even">
+<td>दिया गया कोड O→L, A→H, M→I, S→F, N→T, E→S, I→A, P→G, C→E; COMPANIES
+= ? (CET 2024)</td>
+<td>हर अक्षर बदलें → <strong>ELIGHTASF</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="प्रकार-6-वाक्य-कोड-साझा-शब्द">प्रकार 6: वाक्य-कोड (साझा शब्द)</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>उदाहरण (CET स्नातक 2022)</th>
+<th>हल</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>479 = fruit is sweet; 248 = very sweet voice; 637 = eat fruit daily.
+"is" का कोड?</td>
+<td>पहले-दूसरे में साझा <strong>sweet</strong> = साझा अंक <strong>4</strong>;
+पहले-तीसरे में साझा <strong>fruit</strong> = <strong>7</strong> → बचा "is" =
+<strong>9</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>नियम:</strong> दो वाक्यों में जो <strong>शब्द साझा</strong> है,
+उसका कोड भी दोनों में <strong>साझा अंक</strong> होगा।</p>
+<h2 id="प्रकार-7-अक्षरों-को-वर्णमाला-क्रम-में-लगाना">प्रकार 7: अक्षरों को वर्णमाला
+क्रम में लगाना</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>उदाहरण (CET स्नातक 2024)</th>
+<th>हल</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>WOUNDS : DNOSUW :: ALMIGHTY : ?</td>
+<td>DNOSUW = WOUNDS के अक्षर <strong>A→Z क्रम</strong> में → ALMIGHTY के अक्षर
+क्रम में: <strong>AGHILMTY</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="takeaways"><h3>याद रखें</h3><ul>
+<li>क्रम: उल्टा? → +1/−1? → विपरीत (योग 27)? → नंबर (योग, ×2, ×अक्षर संख्या,
+उल्टा योग)?</li>
+<li>नियम मिलते ही पहले अक्षर से विकल्प काटें।</li>
+<li>FROZEN → OFAPSG = उल्टा + 1; HJLN → SQOM = विपरीत अक्षर।</li>
+<li>वाक्य-कोड: साझा शब्द = साझा अंक।</li>
+</ul>
+</div>
