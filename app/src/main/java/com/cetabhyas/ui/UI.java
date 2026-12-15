@@ -182,14 +182,45 @@ public final class UI {
         return t;
     }
 
-    /** Filter chip as on the Subjects and Notes boards. */
+    /** Filter chip (.chip on the Subjects and Notes boards): 13px 600, 34 tall, ink when on. */
     public static TextView chip(Context c, CharSequence s, boolean on) {
-        TextView t = text(c, s, 14, on ? CARD : INK2, SEMI);
+        TextView t = text(c, s, 13, on ? CARD : 0xFF3E3A34, SEMI);
         t.setGravity(Gravity.CENTER);
-        t.setMinHeight(dp(c, 36));
-        t.setBackground(press(c, on ? rr(c, INK, 999) : outline(c, CARD, 999, BTN_LINE, 1), 999));
-        pad(t, 14, 0, 14, 0);
+        t.setMinHeight(dp(c, 34));
+        t.setBackground(press(c, on ? rr(c, INK, 999) : outline(c, CARD, 999, 0xFFE0D9CC, 1), 999));
+        pad(t, 12, 0, 12, 0);
         return t;
+    }
+
+    /** Back link as on the Topic board: chevron and label in indigo, 15sp semibold. */
+    public static TextView backLink(final android.app.Activity a, CharSequence label) {
+        TextView t = text(a, label, 15, INDIGO, SEMI);
+        Drawable d = a.getDrawable(R.drawable.ic_back).mutate();
+        int s = dp(a, 20);
+        d.setBounds(0, 0, s, s);
+        d.setTint(INDIGO);
+        t.setCompoundDrawables(d, null, null, null);
+        t.setCompoundDrawablePadding(dp(a, 4));
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setMinHeight(dp(a, 32));
+        t.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                a.finish();
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        t.setLayoutParams(lp);
+        return t;
+    }
+
+    /** Screen title with a muted note at the right, bottoms aligned (Subjects, Revision, Mocks boards). */
+    public static LinearLayout titleRow(Context c, CharSequence title, CharSequence note) {
+        LinearLayout r = row(c);
+        r.setGravity(Gravity.BOTTOM);
+        r.addView(text(c, title, 26, INK, BOLD), lpW(1));
+        if (note != null) r.addView(text(c, note, 13, MUTED, REG));
+        return r;
     }
 
     /** The canvas's 52dp button (.btn): 14 radius, Mukta 700 17px. */

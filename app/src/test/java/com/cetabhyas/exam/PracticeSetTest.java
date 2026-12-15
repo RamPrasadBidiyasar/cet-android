@@ -116,8 +116,46 @@ public class PracticeSetTest {
         p.record(pool.get(0), 0, NOW, 1000);
         p.record(pool.get(1), 1, NOW, 1000);
         assertEquals(.25f, PracticeSet.mastery(pool, p), 1e-6);
-        assertEquals(2, PracticeSet.level(.25f));
-        assertEquals(1, PracticeSet.level(0f));
+        assertEquals(1, PracticeSet.level(.25f));
+        assertEquals(1, PracticeSet.level(.2f));
+        assertEquals(0, PracticeSet.level(0f));
+        assertEquals(4, PracticeSet.level(.99f));
         assertEquals(5, PracticeSet.level(1f));
+    }
+
+    @Test
+    public void newFormatsOnly() {
+        List<Question> pool = Arrays.asList(q("a"), q("ar", Format.ASSERTION_REASON, false, "x", 0),
+                q("m", Format.MATCH, false, "x", 0), q("st", Format.STATEMENTS, false, "x", 0), q("e", Format.EXCEPTION, false, "x", 0));
+        assertEquals(new HashSet<>(Arrays.asList("ar", "m", "st")),
+                new HashSet<>(ids(PracticeSet.build(pool, fresh(), 10, PracticeSet.Mode.FORMATS, 1, NOW))));
+    }
+
+    @Test
+    public void quickTakesHalfFromWeakTopics() {
+        List<Question> pool = new ArrayList<>();
+        for (int i = 0; i < 30; i++) pool.add(topicQ("w" + i, "कमज़ोर"));
+        for (int i = 0; i < 30; i++) pool.add(topicQ("s" + i, "मज़बूत"));
+        Progress p = fresh();
+        for (int i = 0; i < 5; i++) p.record(pool.get(i), 3, NOW, 1000);
+        for (int i = 30; i < 35; i++) p.record(pool.get(i), 0, NOW, 1000);
+        List<Question> set = PracticeSet.build(pool, p, 10, PracticeSet.Mode.QUICK, 3, NOW);
+        assertEquals(10, set.size());
+        int weak = 0;
+        for (Question x : set) if (x.topic.equals("कमज़ोर")) weak++;
+        assertTrue(weak >= 5);
+    }
+
+    @Test
+    public void sizesFollowTheTopicBoard() {
+        assertEquals(10, PracticeSet.SIZE);
+        assertEquals(20, PracticeSet.TIMED_SIZE);
+        assertEquals(72, PracticeSet.TIMED_SECONDS_PER_QUESTION);
+    }
+
+    static Question topicQ(String id, String topic) {
+        return new Question(id, "notes_practice", 0, 1, "sci", "विज्ञान", topic, Format.SINGLE, "?",
+                Collections.<String>emptyList(), Collections.<List<String>>emptyList(),
+                Arrays.asList("A", "B", "C", "D"), 0, "A", "", "", false);
     }
 }

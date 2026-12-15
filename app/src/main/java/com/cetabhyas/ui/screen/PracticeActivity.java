@@ -40,8 +40,24 @@ public class PracticeActivity extends BaseActivity {
     private List<Question> pool, set;
     private int i, combo, right, xpEarned, masteryBefore;
     private char[] results;
-    private boolean answered;
-    private long shownAt, startedAt;
+    private boolean answered, timed;
+    private int[] picks;
+    private long shownAt, startedAt, endsAt;
+    private final android.os.Handler ticker = new android.os.Handler();
+    private final Runnable tick = new Runnable() {
+        @Override
+        public void run() {
+            long left = endsAt - SystemClock.elapsedRealtime();
+            if (left <= 0) {
+                showDone();
+                return;
+            }
+            long sec = (left + 999) / 1000;
+            xpPill.setText(String.format(java.util.Locale.US, "%d:%02d", sec / 60, sec % 60));
+            xpPill.setTextColor(sec <= 60 ? UI.SAFFRON_INK : UI.INDIGO);
+            ticker.postDelayed(this, 1000 - (left % 1000));
+        }
+    };
 
     private LinearLayout segs, content, bottom;
     private ScrollView scrollView;
@@ -54,6 +70,7 @@ public class PracticeActivity extends BaseActivity {
         subject = in.getStringExtra("subject");
         topic = in.getStringExtra("topic");
         title = in.getStringExtra("title");
+        timed = in.getBooleanExtra("timed", false);
         String m = in.getStringExtra("mode");
         mode = m == null ? PracticeSet.Mode.NEW_FIRST : PracticeSet.Mode.valueOf(m);
         Bank bank = BankStore.get(this);
@@ -82,13 +99,17 @@ public class PracticeActivity extends BaseActivity {
 
     private void startSet() {
         Progress p = progress();
-        int size = getIntent().getStringArrayExtra("ids") != null ? Integer.MAX_VALUE : PracticeSet.SIZE;
+        int asked = getIntent().getIntExtra("size", 0);
+        int size = getIntent().getStringArrayExtra("ids") != null ? Integer.MAX_VALUE
+                : timed ? PracticeSet.TIMED_SIZE : asked > 0 ? asked : PracticeSet.SIZE;
         set = PracticeSet.build(pool, p, size, mode, System.nanoTime(), System.currentTimeMillis());
         if (set.isEmpty()) {
             showEmpty();
             return;
         }
         results = new char[set.size()];
+        picks = new int[set.size()];
+        java.util.Arrays.fill(picks, -1);
         i = 0;
         combo = 0;
         right = 0;
@@ -97,6 +118,16 @@ public class PracticeActivity extends BaseActivity {
         startedAt = SystemClock.elapsedRealtime();
         buildPlayer();
         showQuestion();
+        if (timed) {
+            endsAt = startedAt + set.size() * PracticeSet.TIMED_SECONDS_PER_QUESTION * 1000L;
+            ticker.post(tick);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        ticker.removeCallbacks(tick);
+        super.onDestroy();
     }
 
     // ---- Player -------------------------------------------------------------------------------------------------
@@ -160,13 +191,15 @@ public class PracticeActivity extends BaseActivity {
     }
 
     private void updateXp() {
+        if (timed) return;
         xpPill.setText(progress().today(System.currentTimeMillis()).xp + " XP");
     }
 
     private void paintSegments() {
         for (int k = 0; k < segs.getChildCount(); k++) {
             char r = results[k];
-            int c = r == 'r' ? UI.CORRECT : r == 'w' ? UI.WRONG_SEG : r == 's' ? UI.SKIPPED : k == i ? UI.INDIGO : UI.DISABLED_BG;
+            if (timed && (r == 'r' || r == 'w')) r = 'a';
+            int c = r == 'a' ? 0xFF9A9DE6 : r == 'r' ? UI.CORRECT : r == 'w' ? UI.WRONG_SEG : r == 's' ? UI.SKIPPED : k == i ? UI.INDIGO : UI.DISABLED_BG;
             segs.getChildAt(k).setBackground(UI.rr(this, c, 4));
         }
     }
@@ -213,7 +246,8 @@ public class PracticeActivity extends BaseActivity {
             row.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    answer(pick);
+                    if (timed) answerTimed(pick);
+                    else answer(pick);
                 }
             });
             optionRows.add(row);
@@ -331,6 +365,28 @@ public class PracticeActivity extends BaseActivity {
         });
     }
 
+    /** Timed mode: the choice is marked (no right/wrong yet) and the next question follows. */
+    private void answerTimed(int pick) {
+        if (answered) return;
+        answered = true;
+        Question q = set.get(i);
+        boolean ok = pick == q.answerIndex;
+        progress().record(q, pick, System.currentTimeMillis(), SystemClock.elapsedRealtime() - shownAt);
+        Store.save(this);
+        picks[i] = pick;
+        results[i] = ok ? 'r' : 'w';
+        if (ok) right++;
+        xpEarned += ok ? Progress.XP_RIGHT : Progress.XP_WRONG;
+        optionRows.get(pick).setState(OptionRow.SELECTED, false);
+        for (OptionRow r : optionRows) r.setClickable(false);
+        content.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (!isFinishing() && set != null && answered) next();
+            }
+        }, 250);
+    }
+
     private void next() {
         if (i + 1 < set.size()) {
             i++;
@@ -343,6 +399,8 @@ public class PracticeActivity extends BaseActivity {
     // ---- Summary ------------------------------------------------------------------------------------------------
 
     private void showDone() {
+        ticker.removeCallbacks(tick);
+        answered = false;
         Progress p = progress();
         long now = System.currentTimeMillis();
         int n = set.size();
@@ -403,6 +461,7 @@ public class PracticeActivity extends BaseActivity {
         UI.pad(noteCard, 14, 12, 14, 12);
         noteCard.addView(UI.lines(UI.text(this, note, 14, 0xFF3E3A34, UI.REG), 1.3f));
         UI.add(body, noteCard, 18);
+        if (timed) UI.add(body, review(), 18);
 
         View fill = new View(this);
         body.addView(fill, new LinearLayout.LayoutParams(1, 0, 1));
@@ -432,6 +491,23 @@ public class PracticeActivity extends BaseActivity {
         Anim.rise(tiles, 150);
         Anim.rise(mastery, 300);
         Anim.rise(noteCard, 450);
+    }
+
+    /** Timed mode summary: every question with the learner's answer, the right one and the explanation. */
+    private View review() {
+        LinearLayout box = UI.card(this, 14);
+        UI.pad(box, 14, 12, 14, 12);
+        UI.add(box, UI.text(this, "उत्तर और व्याख्या", 15, UI.INK, UI.BOLD), 0);
+        for (int k = 0; k < set.size(); k++) {
+            Question q = set.get(k);
+            UI.add(box, UI.divider(this, UI.LINE_SOFT), 10);
+            UI.add(box, UI.ellipsize(UI.lines(UI.text(this, (k + 1) + ". " + q.question, 14, UI.INK, UI.SEMI), 1.25f), 3), 10);
+            String yours = picks[k] < 0 ? "छोड़ा" : "आपका: " + LETTERS.charAt(picks[k]) + (picks[k] == q.answerIndex ? " ✓" : " ✗");
+            int color = picks[k] < 0 ? UI.MUTED : picks[k] == q.answerIndex ? UI.CORRECT_INK : UI.WRONG_INK;
+            UI.add(box, UI.text(this, yours + " · सही: " + LETTERS.charAt(q.answerIndex) + " — " + q.answerText, 13, color, UI.BOLD), 4);
+            if (!q.explanation.isEmpty()) UI.add(box, UI.lines(UI.text(this, q.explanation, 13, UI.BODY, UI.REG), 1.25f), 4);
+        }
+        return box;
     }
 
     private TextView tile(LinearLayout parent, String value, String label, int bg, int valueColor, int labelColor, boolean border) {

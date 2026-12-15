@@ -48,6 +48,27 @@ public final class Subjects {
         NAMES.put("eng", new String[]{"English", "General English"});
     }
 
+    /** Questions per subject in the mock blueprint, which follows previous CET papers (exam_pattern.json). */
+    private static final Map<String, Integer> EXAM_SHARE = new HashMap<>();
+
+    static {
+        String[] codes = {"raj_his", "raj_geo", "raj_pol", "raj_eco", "ind_his", "ind_geo", "ind_pol", "ind_eco",
+                "sci", "ph", "comp", "ca", "math", "reason", "hindi", "eng"};
+        int[] n = {18, 9, 4, 4, 8, 7, 8, 6, 12, 6, 8, 12, 10, 13, 13, 12};
+        for (int i = 0; i < codes.length; i++) EXAM_SHARE.put(codes[i], n[i]);
+    }
+
+    /** About how many of the 150 exam questions come from this subject. */
+    public static int examShare(String code) {
+        Integer n = EXAM_SHARE.get(code);
+        return n == null ? 0 : n;
+    }
+
+    /** Subjects with no notes PDF; their notes are the in-app "त्वरित नोट्स". */
+    public static boolean quickNotesOnly(String code) {
+        return code != null && (code.startsWith("raj_") || code.equals("ca"));
+    }
+
     /** Short label for chips, e.g. "राजव्यवस्था". */
     public static String label(String code) {
         String[] n = NAMES.get(code);

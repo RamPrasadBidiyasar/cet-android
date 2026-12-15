@@ -12,7 +12,7 @@ import com.cetabhyas.ui.UI;
 
 /** One answer option (.opt on the Practice board): letter circle and text, with right / wrong / dim states. */
 public class OptionRow extends LinearLayout {
-    public static final int NORMAL = 0, RIGHT = 1, WRONG = 2, DIM = 3;
+    public static final int NORMAL = 0, RIGHT = 1, WRONG = 2, DIM = 3, SELECTED = 4;
     private final FrameLayout circle;
     private final TextView letter;
     private final TickView tick;
@@ -51,12 +51,16 @@ public class OptionRow extends LinearLayout {
         } else if (state == WRONG) {
             bg = UI.WRONG_BG;
             border = UI.WRONG;
+        } else if (state == SELECTED) {
+            bg = UI.INDIGO_BG;
+            border = UI.INDIGO;
         }
         setBackground(UI.press(c, UI.outline(c, bg, 14, border, 1.5f), 14));
         boolean filled = state == RIGHT || state == WRONG;
         circle.setBackground(filled ? UI.rr(c, state == RIGHT ? UI.CORRECT : UI.WRONG, 14)
-                : UI.outline(c, 0, 14, 0xFFCFC7B8, 1.5f));
+                : state == SELECTED ? UI.rr(c, UI.INDIGO, 14) : UI.outline(c, 0, 14, 0xFFCFC7B8, 1.5f));
         letter.setVisibility(filled ? GONE : VISIBLE);
+        letter.setTextColor(state == SELECTED ? UI.CARD : UI.INK);
         tick.setVisibility(state == RIGHT ? VISIBLE : GONE);
         cross.setVisibility(state == WRONG ? VISIBLE : GONE);
         setAlpha(state == DIM ? .55f : 1f);

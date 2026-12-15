@@ -30,5 +30,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".ui.screen.PracticeActivity" android:screenOrientation="portrait" />
+        <activity android:name=".ui.screen.SubjectsActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.screen.TopicActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>
