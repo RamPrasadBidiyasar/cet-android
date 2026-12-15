@@ -1,0 +1,162 @@
+package com.cetabhyas.ui.screen;
+
+import android.app.AlertDialog;
+import android.app.TimePickerDialog;
+import android.content.DialogInterface;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.Switch;
+import android.widget.TextView;
+import android.widget.TimePicker;
+import android.widget.Toast;
+import com.cetabhyas.alarm.Reminder;
+import com.cetabhyas.exam.Plan;
+import com.cetabhyas.store.Progress;
+import com.cetabhyas.store.Store;
+import com.cetabhyas.ui.BaseActivity;
+import com.cetabhyas.ui.UI;
+import java.util.Locale;
+
+/** Settings, reached from the Progress header: daily goal, reminder, and resetting progress. */
+public class SettingsActivity extends BaseActivity {
+    private LinearLayout body;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        body = UI.col(this);
+        UI.pad(body, 20, 16, 20, 24);
+        setScreen(body, -1, true);
+        render();
+    }
+
+    private void render() {
+        body.removeAllViews();
+        final Progress p = progress();
+        body.addView(UI.backLink(this, "प्रगति"));
+        UI.add(body, UI.text(this, "सेटिंग्स", 26, UI.INK, UI.BOLD), 6);
+
+        // Daily goal
+        LinearLayout goal = card("रोज़ का लक्ष्य", "हर दिन इतने प्रश्न पूरे करने पर स्ट्रीक बढ़ती है।");
+        LinearLayout stepper = UI.row(this);
+        stepper.setGravity(Gravity.CENTER_VERTICAL);
+        final TextView value = UI.text(this, Plan.todayGoal(p.goal) + " प्रश्न", 22, UI.INK, UI.BOLD);
+        value.setGravity(Gravity.CENTER);
+        stepper.addView(step("−", -10, value), new LinearLayout.LayoutParams(UI.dp(this, 52), UI.dp(this, 48)));
+        stepper.addView(value, UI.lpW(1));
+        stepper.addView(step("+", 10, value), new LinearLayout.LayoutParams(UI.dp(this, 52), UI.dp(this, 48)));
+        UI.add(goal, stepper, 12);
+        UI.add(body, goal, 16);
+
+        // Reminder
+        LinearLayout rem = card("रोज़ याद दिलाएँ", "लक्ष्य पूरा हो चुका हो तो सूचना नहीं आती।");
+        LinearLayout row = UI.row(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.addView(UI.text(this, "सूचना चालू", 15, UI.INK, UI.SEMI), UI.lpW(1));
+        final Switch sw = new Switch(this);
+        sw.setChecked(p.remind);
+        sw.setContentDescription("रोज़ की सूचना");
+        row.addView(sw);
+        UI.add(rem, row, 12);
+        final TextView time = UI.text(this, "", 15, UI.INDIGO, UI.BOLD);
+        time.setGravity(Gravity.CENTER_VERTICAL);
+        time.setMinHeight(UI.dp(this, 44));
+        time.setBackground(UI.press(this, UI.outline(this, UI.CARD, 12, UI.BTN_LINE, 1.5f), 12));
+        UI.pad(time, 14, 0, 14, 0);
+        paintTime(time, p);
+        time.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new TimePickerDialog(SettingsActivity.this, new TimePickerDialog.OnTimeSetListener() {
+                    @Override
+                    public void onTimeSet(TimePicker view, int h, int m) {
+                        p.remindHour = h;
+                        p.remindMin = m;
+                        changed();
+                        paintTime(time, p);
+                    }
+                }, p.remindHour, p.remindMin, false).show();
+            }
+        });
+        sw.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(android.widget.CompoundButton b, boolean on) {
+                p.remind = on;
+                changed();
+                paintTime(time, p);
+            }
+        });
+        UI.add(rem, time, 10);
+        UI.add(body, rem, 12);
+
+        // Reset
+        LinearLayout reset = card("प्रगति रीसेट", "सभी उत्तर, रिवीजन, मॉक और स्ट्रीक मिट जाएँगे। लक्ष्य और सूचना की सेटिंग बनी रहेगी।");
+        TextView btn = UI.outlineButton(this, "प्रगति रीसेट करें", UI.WRONG_INK);
+        btn.setBackground(UI.press(this, UI.outline(this, UI.CARD, 14, 0xFFE3B3A4, 1.5f), 14));
+        btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                confirmReset();
+            }
+        });
+        UI.add(reset, btn, 12);
+        UI.add(body, reset, 12);
+    }
+
+    private LinearLayout card(String title, String note) {
+        LinearLayout c = UI.card(this, 18);
+        UI.pad(c, 16, 14, 16, 14);
+        c.addView(UI.text(this, title, 17, UI.INK, UI.BOLD));
+        c.addView(UI.lines(UI.text(this, note, 13, UI.MUTED, UI.REG), 1.3f));
+        return c;
+    }
+
+    private TextView step(String label, final int delta, final TextView value) {
+        TextView b = UI.text(this, label, 22, UI.INK, UI.BOLD);
+        b.setGravity(Gravity.CENTER);
+        b.setBackground(UI.press(this, UI.outline(this, UI.CARD, 12, UI.BTN_LINE, 1.5f), 12));
+        b.setContentDescription(delta > 0 ? "लक्ष्य बढ़ाएँ" : "लक्ष्य घटाएँ");
+        b.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Progress p = progress();
+                p.goal = Plan.todayGoal(Plan.todayGoal(p.goal) + delta);
+                value.setText(p.goal + " प्रश्न");
+                Store.save(SettingsActivity.this);
+            }
+        });
+        return b;
+    }
+
+    private void paintTime(TextView t, Progress p) {
+        int h12 = p.remindHour % 12 == 0 ? 12 : p.remindHour % 12;
+        String part = p.remindHour < 12 ? "सुबह" : p.remindHour < 17 ? "दोपहर" : "शाम";
+        t.setText(String.format(Locale.US, "समय: %s %d:%02d", part, h12, p.remindMin));
+        t.setEnabled(p.remind);
+        t.setAlpha(p.remind ? 1f : .45f);
+    }
+
+    private void changed() {
+        Store.save(this);
+        Reminder.schedule(this);
+    }
+
+    private void confirmReset() {
+        new AlertDialog.Builder(this)
+                .setTitle("सारी प्रगति मिटाएँ?")
+                .setMessage("यह वापस नहीं होगा। सभी उत्तर, रिवीजन कार्ड, मॉक और स्ट्रीक हट जाएँगे।")
+                .setNegativeButton("रहने दें", null)
+                .setPositiveButton("हाँ, मिटाएँ", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        Store.reset(SettingsActivity.this);
+                        Reminder.schedule(SettingsActivity.this);
+                        Toast.makeText(SettingsActivity.this, "प्रगति रीसेट हो गई", Toast.LENGTH_SHORT).show();
+                        render();
+                    }
+                })
+                .show();
+    }
+}

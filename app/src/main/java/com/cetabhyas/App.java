@@ -9,5 +9,6 @@ public class App extends Application {
     public void onCreate() {
         super.onCreate();
         BankStore.preload(this);
+        com.cetabhyas.alarm.Reminder.schedule(this);
     }
 }
