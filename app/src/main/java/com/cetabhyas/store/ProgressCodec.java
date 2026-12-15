@@ -21,7 +21,7 @@ public final class ProgressCodec {
         for (Map.Entry<String, Ladder.Card> e : p.revision.entrySet()) line(b, "r", e.getKey(), e.getValue().encode());
         for (Map.Entry<Long, Progress.Day> e : p.days.entrySet()) {
             Progress.Day d = e.getValue();
-            line(b, "d", String.valueOf(e.getKey()), d.done + "," + d.right + "," + d.xp + "," + d.secs);
+            line(b, "d", String.valueOf(e.getKey()), d.done + "," + d.right + "," + d.xp + "," + d.secs + "," + d.newCards);
         }
         for (Map.Entry<Integer, MockSession> e : p.mocks.entrySet()) line(b, "m", String.valueOf(e.getKey()), e.getValue().encode());
         for (Map.Entry<String, Integer> e : p.pdfPage.entrySet()) line(b, "p", e.getKey(), String.valueOf(e.getValue()));
@@ -32,6 +32,7 @@ public final class ProgressCodec {
         line(b, "s", "lastSubject", p.lastSubject);
         line(b, "s", "lastTopic", p.lastTopic);
         line(b, "s", "lastPdf", p.lastPdf);
+        line(b, "s", "mockMode", p.mockMode);
         return b.toString();
     }
 
@@ -83,6 +84,7 @@ public final class ProgressCodec {
                 d.right = Integer.parseInt(x[1]);
                 d.xp = Integer.parseInt(x[2]);
                 d.secs = Integer.parseInt(x[3]);
+                if (x.length > 4) d.newCards = Integer.parseInt(x[4]);
                 p.days.put(Long.parseLong(key), d);
                 break;
             }
@@ -111,6 +113,7 @@ public final class ProgressCodec {
             case "lastSubject": p.lastSubject = v; break;
             case "lastTopic": p.lastTopic = v; break;
             case "lastPdf": p.lastPdf = v; break;
+            case "mockMode": p.mockMode = v; break;
             default: break;
         }
     }

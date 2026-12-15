@@ -65,6 +65,24 @@ public final class Plan {
         return 3;
     }
 
+    public static final LocalDate PHASE1 = LocalDate.of(2026, 12, 15);
+
+    /** How far through the current phase today is, counting today as started (Home's phase strip). */
+    public static float phaseFraction(LocalDate today) {
+        if (today.isBefore(PHASE1)) return 0f;
+        LocalDate start = today.isBefore(PHASE2) ? PHASE1 : today.isBefore(PHASE3) ? PHASE2 : PHASE3;
+        LocalDate end = today.isBefore(PHASE2) ? PHASE2 : today.isBefore(PHASE3) ? PHASE3 : EXAM;
+        long len = ChronoUnit.DAYS.between(start, end);
+        long in = ChronoUnit.DAYS.between(start, today) + 1;
+        return Math.min(1f, in / (float) len);
+    }
+
+    /** The first planned mock not yet submitted, or null when all ten are done. */
+    public static MockDay nextMock(java.util.Set<Integer> submitted) {
+        for (MockDay d : MOCKS) if (d.paper > 0 && !submitted.contains(d.paper)) return d;
+        return null;
+    }
+
     public static int todayGoal(int setting) {
         return Math.max(GOAL_MIN, Math.min(GOAL_MAX, setting));
     }

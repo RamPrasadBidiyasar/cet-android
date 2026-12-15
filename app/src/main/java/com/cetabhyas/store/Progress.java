@@ -33,9 +33,16 @@ public final class Progress {
 
     public static final class Day {
         public int done, right, xp, secs;
+        /** Flashcards seen for the first time on this day. */
+        public int newCards;
 
         public int minutes() {
             return secs / 60;
+        }
+
+        /** Practice answers only (revision ratings add to done but not to XP or right). */
+        public int answered() {
+            return right + (xp - right * XP_RIGHT) / XP_WRONG;
         }
     }
 
@@ -51,6 +58,8 @@ public final class Progress {
     public String lastSubject = "", lastTopic = "";
     /** The notes PDF last opened, for "पढ़ना जारी रखें". */
     public String lastPdf = "";
+    /** How the learner takes mocks: "omr" (bubble sheet) or "app" (one question at a time). */
+    public String mockMode = "omr";
 
     public long epochDay(long now) {
         return Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toEpochDay();
@@ -95,6 +104,7 @@ public final class Progress {
 
     /** A revision flashcard was rated; it counts toward today's goal. */
     public void rate(String id, Rating r, long now) {
+        if (!revision.containsKey(id)) today(now).newCards++;
         revision.put(id, Ladder.next(revision.get(id), r, epochDay(now)));
         today(now).done++;
     }
@@ -122,6 +132,13 @@ public final class Progress {
         Set<Long> met = new HashSet<>();
         for (Map.Entry<Long, Day> e : days.entrySet()) if (e.getValue().done >= g) met.add(e.getKey());
         return Streak.count(met, todayEpochDay);
+    }
+
+    /** The streak today would have once today's goal is met. */
+    public int streakIfTodayMet(long todayEpochDay) {
+        int g = Plan.todayGoal(goal);
+        Day y = days.get(todayEpochDay - 1);
+        return (y != null && y.done >= g ? streak(todayEpochDay - 1) : 0) + 1;
     }
 
     public int totalXp() {

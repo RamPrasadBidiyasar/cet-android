@@ -44,4 +44,21 @@ public class PlanTest {
         assertEquals(30, Plan.todayGoal(5));
         assertEquals(120, Plan.todayGoal(500));
     }
+
+    @Test
+    public void phaseFractionCountsTodayAsStarted() {
+        assertEquals(1 / 17f, Plan.phaseFraction(LocalDate.of(2026, 12, 15)), 1e-6);
+        assertEquals(1f, Plan.phaseFraction(LocalDate.of(2026, 12, 31)), 1e-6);
+        assertEquals(1 / 11f, Plan.phaseFraction(LocalDate.of(2027, 1, 1)), 1e-6);
+        assertEquals(1f, Plan.phaseFraction(LocalDate.of(2027, 1, 30)), 1e-6);
+        assertEquals(0f, Plan.phaseFraction(LocalDate.of(2026, 12, 1)), 1e-6);
+    }
+
+    @Test
+    public void nextMockSkipsDone() {
+        java.util.Set<Integer> done = new java.util.HashSet<>(java.util.Arrays.asList(1, 2));
+        assertEquals(3, Plan.nextMock(done).paper);
+        for (int i = 3; i <= 10; i++) done.add(i);
+        org.junit.Assert.assertNull(Plan.nextMock(done));
+    }
 }

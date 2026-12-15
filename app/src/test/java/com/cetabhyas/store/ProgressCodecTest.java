@@ -51,13 +51,17 @@ public class ProgressCodecTest {
         p.remindMin = 30;
         p.lastSubject = "sci";
         p.lastTopic = "भौतिकी";
+        p.rate("f1", Rating.GOOD, NOW);
+        p.mockMode = "app";
 
         Progress d = ProgressCodec.decode(ProgressCodec.encode(p));
         assertEquals(2, d.attempts.size());
         assertEquals(1, d.attempts.get("x1").right);
         assertEquals(2, d.attempts.get("x2").last);
         assertEquals(p.revision.get("x2").dueDay, d.revision.get("x2").dueDay);
-        assertEquals(2, d.days.get(TODAY).done);
+        assertEquals(3, d.days.get(TODAY).done);
+        assertEquals(1, d.days.get(TODAY).newCards);
+        assertEquals("app", d.mockMode);
         assertEquals(12, d.days.get(TODAY).xp);
         assertEquals(60, d.days.get(TODAY).secs);
         assertTrue(d.mocks.get(4).submitted);
@@ -146,5 +150,27 @@ public class ProgressCodecTest {
         Progress p = fresh();
         p.lastTopic = "a\tb\nc";
         assertEquals("a b c", ProgressCodec.decode(ProgressCodec.encode(p)).lastTopic);
+    }
+
+    @Test
+    public void answeredExcludesRevisionRatings() {
+        Progress p = fresh();
+        p.record(q("x1", 0), 0, NOW, 1000);
+        p.record(q("x2", 0), 1, NOW, 1000);
+        p.rate("f1", Rating.GOOD, NOW);
+        assertEquals(3, p.today(NOW).done);
+        assertEquals(2, p.today(NOW).answered());
+    }
+
+    @Test
+    public void streakIfTodayMet() {
+        Progress p = fresh();
+        p.goal = 30;
+        assertEquals(1, p.streakIfTodayMet(TODAY));
+        p.dayAt(TODAY - 1).done = 30;
+        p.dayAt(TODAY - 2).done = 30;
+        assertEquals(3, p.streakIfTodayMet(TODAY));
+        p.dayAt(TODAY - 1).done = 0;
+        assertEquals(1, p.streakIfTodayMet(TODAY));
     }
 }
