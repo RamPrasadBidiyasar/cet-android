@@ -23,10 +23,10 @@ public abstract class BaseActivity extends Activity {
         return Store.get(this);
     }
 
-    /** Body in a ScrollView with the canvas page padding (22dp top, 20dp sides); tab is a TabBar constant or -1. */
+    /** Body in a ScrollView with the page padding (14dp top, 20dp sides); tab is a TabBar constant or -1. */
     protected LinearLayout screen(int tab) {
         LinearLayout body = UI.col(this);
-        UI.pad(body, 20, 22, 20, 20);
+        UI.pad(body, 20, 14, 20, 20);
         setScreen(body, tab, true);
         return body;
     }

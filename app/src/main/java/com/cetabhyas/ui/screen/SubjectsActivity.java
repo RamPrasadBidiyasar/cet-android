@@ -28,7 +28,7 @@ import java.util.Locale;
 
 /** Subjects (board 2): search, group filter, quick mixed set, and every subject with its mastery bar. */
 public class SubjectsActivity extends BaseActivity {
-    private static final String[][] FILTERS = {{"all", "सभी"}, {"raj", "राजस्थान"}, {"ind", "भारत"}, {"sci", "विज्ञान"}, {"apt", "गणित"}, {"lang", "भाषा"}};
+    private static final String[][] FILTERS = {{"all", "सभी"}, {"ind", "भारत"}, {"sci", "विज्ञान"}, {"apt", "गणित"}, {"lang", "भाषा"}, {"raj", "राजस्थान"}};
     private String filter = "all";
     private String query = "";
     private LinearLayout list, chips;
@@ -192,7 +192,7 @@ public class SubjectsActivity extends BaseActivity {
         LinearLayout card = UI.card(this, 16);
         UI.pad(card, 0, 6, 0, 6);
         int found = 0;
-        for (final String code : Subjects.ORDER) {
+        for (final String code : Subjects.boardOrder()) {
             for (final String topic : bank.topics(code)) {
                 if (!norm(topic).contains(q)) continue;
                 LinearLayout row = UI.col(this);

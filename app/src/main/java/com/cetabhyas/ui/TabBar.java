@@ -14,7 +14,8 @@ import android.widget.Toast;
 import com.cetabhyas.R;
 
 /**
- * The bottom bar from the TabBar board: आज, विषय, मॉक, रिवीजन, प्रगति. White, 1px top line, 76dp tall, 22dp icons,
+ * The bottom bar from the TabBar board: आज, विषय, मॉक, रिवीजन, प्रगति. White, 1px top line, 60dp tall (the canvas's 76dp included the phone's home-indicator strip, which Android draws
+ * below the app itself), 22dp icons,
  * 12sp labels, indigo for the current tab. Home stays at the bottom of the back stack; other tabs replace each other.
  */
 public final class TabBar {
@@ -34,13 +35,12 @@ public final class TabBar {
         LayerDrawable bg = new LayerDrawable(new android.graphics.drawable.Drawable[]{line, UI.rr(c, UI.CARD, 0)});
         bg.setLayerInset(1, 0, Math.max(1, UI.dp(c, 1)), 0, 0);
         bar.setBackground(bg);
-        bar.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, UI.dp(c, 76)));
+        bar.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, UI.dp(c, 60)));
         for (int i = 0; i < LABELS.length; i++) {
             final int tab = i;
             int color = i == selected ? UI.INDIGO : UI.MUTED;
             LinearLayout t = UI.col(c);
-            t.setGravity(Gravity.CENTER_HORIZONTAL);
-            UI.pad(t, 0, 10, 0, 12);
+            t.setGravity(Gravity.CENTER);
             t.addView(UI.icon(c, ICONS[i], color, 22));
             TextView label = UI.text(c, LABELS[i], 12, color, UI.SEMI);
             LinearLayout.LayoutParams p = UI.lp(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);

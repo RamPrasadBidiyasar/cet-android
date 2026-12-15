@@ -13,7 +13,6 @@ import com.cetabhyas.data.BankStore;
 import com.cetabhyas.data.Question;
 import com.cetabhyas.data.Subjects;
 import com.cetabhyas.exam.PracticeSet;
-import com.cetabhyas.exam.QuickNotes;
 import com.cetabhyas.exam.Stats;
 import com.cetabhyas.store.Progress;
 import com.cetabhyas.ui.BaseActivity;
@@ -22,8 +21,7 @@ import com.cetabhyas.ui.UI;
 import java.util.List;
 
 /**
- * Topic (board 3): one subject's practice modes and topics with 0–5 level dots. With extra "notes" it shows the
- * subject's "त्वरित नोट्स" instead (Rajasthan subjects have no notes chapters).
+ * Topic (board 3): one subject's practice modes and topics with 0–5 level dots.
  */
 public class TopicActivity extends BaseActivity {
     private static final String[][] MODES = {
@@ -44,10 +42,6 @@ public class TopicActivity extends BaseActivity {
         super.onCreate(state);
         subject = getIntent().getStringExtra("subject");
         bank = BankStore.get(this);
-        if (getIntent().getBooleanExtra("notes", false)) {
-            showQuickNotes(getIntent().getStringExtra("topic"));
-            return;
-        }
         buildSubject();
     }
 
@@ -236,48 +230,6 @@ public class TopicActivity extends BaseActivity {
                 }
             });
             topics.addView(row);
-        }
-    }
-
-    // ---- त्वरित नोट्स --------------------------------------------------------------------------------------------
-
-    private void showQuickNotes(String onlyTopic) {
-        LinearLayout b = UI.col(this);
-        UI.pad(b, 20, 18, 20, 20);
-        setScreen(b, -1, true);
-        UI.add(b, UI.backLink(this, onlyTopic != null ? "वापस" : Subjects.label(subject)), 0);
-        UI.add(b, UI.text(this, "त्वरित नोट्स", 25, UI.INK, UI.BOLD), 6);
-        UI.add(b, UI.text(this, subjectName() + " · प्रश्नों की व्याख्याओं से बने तथ्य", 13, UI.MUTED, UI.REG), 0);
-        for (final String topic : bank.topics(subject)) {
-            if (onlyTopic != null && !onlyTopic.equals(topic)) continue;
-            List<String> facts = QuickNotes.forTopic(bank.byTopic(subject, topic));
-            if (facts.isEmpty()) continue;
-            LinearLayout card = UI.card(this, 16);
-            UI.pad(card, 14, 12, 14, 12);
-            LinearLayout h = UI.row(this);
-            h.addView(UI.text(this, topic, 16, UI.INK, UI.BOLD), UI.lpW(1));
-            TextView go = UI.text(this, "अभ्यास →", 13, UI.INDIGO, UI.BOLD);
-            go.setMinHeight(UI.dp(this, 32));
-            go.setGravity(Gravity.CENTER_VERTICAL);
-            go.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    Nav.practice(TopicActivity.this, subject, topic, PracticeSet.Mode.NEW_FIRST.name(), null, null);
-                }
-            });
-            h.addView(go);
-            card.addView(h);
-            for (String f : facts) {
-                LinearLayout line = UI.row(this);
-                line.setGravity(Gravity.TOP);
-                line.addView(UI.text(this, "•", 14, UI.INDIGO, UI.BOLD));
-                TextView ft = UI.lines(UI.text(this, f, 14, UI.BODY, UI.REG), 1.3f);
-                LinearLayout.LayoutParams fl = UI.lpW(1);
-                fl.leftMargin = UI.dp(this, 8);
-                line.addView(ft, fl);
-                UI.add(card, line, 8);
-            }
-            UI.add(b, card, 14);
         }
     }
 }

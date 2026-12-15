@@ -17,14 +17,21 @@ public final class Subjects {
             "math", "reason",
             "hindi", "eng"));
 
-    /** Group key, group title, member codes, as on the Subjects board. */
+    /** Group key, group title, member codes, as on the Subjects board (Rajasthan last, at the user's request). */
     public static final String[][] GROUPS = {
-            {"raj", "राजस्थान", "raj_his,raj_geo,raj_pol,raj_eco"},
             {"ind", "भारत", "ind_his,ind_geo,ind_pol,ind_eco"},
             {"sci", "विज्ञान, स्वास्थ्य, कंप्यूटर, समसामयिकी", "sci,ph,comp,ca"},
             {"apt", "गणित और रीज़निंग", "math,reason"},
             {"lang", "भाषा", "hindi,eng"},
+            {"raj", "राजस्थान", "raj_his,raj_geo,raj_pol,raj_eco"},
     };
+
+    /** Subject codes in Subjects-board order (group by group). */
+    public static List<String> boardOrder() {
+        List<String> out = new java.util.ArrayList<>();
+        for (String[] g : GROUPS) out.addAll(Arrays.asList(g[2].split(",")));
+        return out;
+    }
 
     private static final Map<String, String[]> NAMES = new HashMap<>();
 

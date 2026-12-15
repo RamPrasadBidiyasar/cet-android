@@ -9,6 +9,7 @@ Input: Notes-Source.zip (or its extracted folder) with manifest.json, fonts/, an
                        tools/notes_screen.css (phone-screen overrides)
   fonts/*.woff2        Noto Serif / Sans Devanagari, as used by the PDFs
   <code>/theme.css     the subject's colour theme (:root variables)
+  raj/theme.css        tools/notes_raj_theme.css: the theme of the Rajasthan subjects' quick notes (they have no book)
   <code>/NN.html       one chapter section of the subject's book HTML (the page that was printed to PDF), NFC
   <code>/quick.html    the book's last section, the quick reference (त्वरित पुनरावृत्ति)
   <code>/diagrams/*.svg the chapters' diagrams, without their embedded fonts
@@ -149,6 +150,8 @@ def main():
     for name in fonts:
         with open(os.path.join(OUT, "fonts", name), "wb") as f:
             f.write(src.read("fonts/" + name))
+    os.makedirs(os.path.join(OUT, "raj"))
+    shutil.copyfile(os.path.join(ROOT, "tools", "notes_raj_theme.css"), os.path.join(OUT, "raj", "theme.css"))
     with open(os.path.join(OUT, "book.css"), "w", encoding="utf-8") as f:
         f.write(css.replace("url('../fonts/", "url('fonts/") + "\n\n" + screen)
     for p in problems:

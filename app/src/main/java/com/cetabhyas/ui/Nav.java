@@ -64,12 +64,11 @@ public final class Nav {
         open(a, i);
     }
 
-    /** Where "नोट्स: … →" goes: quick notes on the Topic screen for subjects without notes, else the Notes list. */
+    /** Where "नोट्स: … →" goes: the quick notes screen for subjects without notes, else the Notes list. */
     public static void notesFor(Activity a, String subject, String topic) {
         boolean quick = com.cetabhyas.data.Subjects.quickNotesOnly(subject);
-        Intent i = intent(a, quick ? "TopicActivity" : "NotesActivity");
+        Intent i = intent(a, quick ? "QuickNotesActivity" : "NotesActivity");
         i.putExtra("subject", subject);
-        if (quick) i.putExtra("notes", true);
         if (topic != null) i.putExtra("topic", topic);
         open(a, i);
     }
