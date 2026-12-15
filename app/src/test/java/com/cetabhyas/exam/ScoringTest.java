@@ -82,8 +82,9 @@ public class ScoringTest {
     public void perSubjectCounts() {
         List<Question> qs = paper(150);
         Scoring.Result r = Scoring.score(qs, fill(qs, 120, 10, 20));
-        assertArrayEquals(new int[]{100, 0, 0}, r.perSubject.get("sci"));
-        assertArrayEquals(new int[]{20, 10, 20}, r.perSubject.get("math"));
+        assertArrayEquals(new int[]{100, 0, 0, 0}, r.perSubject.get("sci"));
+        assertArrayEquals(new int[]{20, 10, 20, 0}, r.perSubject.get("math"));
+        assertEquals(20 * 2 - 10 * 2.0 / 3, Scoring.subjectMarks(r.perSubject.get("math")), 1e-9);
         assertEquals(Arrays.asList("sci", "math"), new ArrayList<>(r.perSubject.keySet()));
     }
 }

@@ -97,6 +97,18 @@ public final class Progress {
         }
     }
 
+    /**
+     * Counts a submitted mock's lettered answers (A–D) as practice: attempts, today's goal and XP, and wrong ones go
+     * into revision. E and blank answers are not attempts.
+     */
+    public void recordMock(List<Question> qs, MockSession s, long now) {
+        for (int k = 0; k < qs.size() && k < s.answers.length; k++) {
+            int a = s.answers[k];
+            if (a < 0 || a > 3) continue;
+            record(qs.get(k), a, now, s.secs[k] * 1000L);
+        }
+    }
+
     /** Puts a question on the bottom rung of the revision ladder: it comes back tomorrow. */
     public void addToRevision(String id, long now) {
         revision.put(id, Ladder.next(revision.get(id), Rating.AGAIN, epochDay(now)));

@@ -173,4 +173,21 @@ public class ProgressCodecTest {
         p.dayAt(TODAY - 1).done = 0;
         assertEquals(1, p.streakIfTodayMet(TODAY));
     }
+
+    @Test
+    public void recordMockCountsOnlyBubbledLetters() {
+        Progress p = fresh();
+        List<Question> qs = Arrays.asList(q("m1", 0), q("m2", 0), q("m3", 0), q("m4", 0));
+        MockSession s = new MockSession(1, 4, MockSession.MODE_APP);
+        s.answers[0] = 0;
+        s.answers[1] = 2;
+        s.answers[2] = com.cetabhyas.exam.Scoring.LEFT_E;
+        s.secs[0] = 40;
+        p.recordMock(qs, s, NOW);
+        assertEquals(2, p.attempts.size());
+        assertTrue(p.revision.containsKey("m2"));
+        assertFalse(p.attempts.containsKey("m3"));
+        assertEquals(2, p.today(NOW).answered());
+        assertEquals(40, p.today(NOW).secs);
+    }
 }

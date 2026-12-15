@@ -18,12 +18,15 @@ public class MockSessionTest {
         s.answers[0] = 2;
         s.answers[149] = Scoring.LEFT_E;
         s.marked[5] = true;
+        s.secs[0] = 45;
+        s.secs[149] = 12;
         s.pause(1000 + 7 * MIN);
         MockSession d = MockSession.decode(s.encode());
         assertEquals(3, d.paper);
         assertEquals(MockSession.MODE_OMR, d.mode);
         assertArrayEquals(s.answers, d.answers);
         assertArrayEquals(s.marked, d.marked);
+        assertArrayEquals(s.secs, d.secs);
         assertEquals(7 * MIN, d.elapsed(0));
         assertFalse(d.submitted);
     }
@@ -60,5 +63,13 @@ public class MockSessionTest {
         MockSession s = new MockSession(1, 150, MockSession.MODE_APP);
         for (int a : s.answers) assertEquals(Scoring.NONE, a);
         assertEquals(150, s.unbubbledCount());
+    }
+
+    @Test
+    public void olderSevenFieldTextStillDecodes() {
+        MockSession d = MockSession.decode("2|app|0|60000|0|1,4,-1|010");
+        assertEquals(3, d.answers.length);
+        assertEquals(0, d.secs[1]);
+        assertTrue(d.marked[1]);
     }
 }

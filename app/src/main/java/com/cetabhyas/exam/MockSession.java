@@ -16,6 +16,8 @@ public final class MockSession {
     public final String mode;
     public final int[] answers;
     public final boolean[] marked;
+    /** Seconds the learner spent with each question on screen. */
+    public final int[] secs;
     public boolean submitted;
     /** Time already spent in closed stretches. */
     private long elapsedMs;
@@ -31,6 +33,7 @@ public final class MockSession {
         answers = new int[count];
         Arrays.fill(answers, Scoring.NONE);
         marked = new boolean[count];
+        secs = new int[count];
     }
 
     public void resume(long now) {
@@ -77,23 +80,28 @@ public final class MockSession {
         return running;
     }
 
-    /** paper|mode|submitted|elapsed|submittedAt|answers(csv)|marked(0/1 string). Pause before encoding. */
+    /** paper|mode|submitted|elapsed|submittedAt|answers(csv)|marked(0/1 string)|secs(csv). Pause before encoding. */
     public String encode() {
         StringBuilder a = new StringBuilder();
         StringBuilder m = new StringBuilder();
+        StringBuilder t = new StringBuilder();
         for (int i = 0; i < answers.length; i++) {
-            if (i > 0) a.append(',');
+            if (i > 0) {
+                a.append(',');
+                t.append(',');
+            }
             a.append(answers[i]);
             m.append(marked[i] ? '1' : '0');
+            t.append(secs[i]);
         }
-        return paper + "|" + mode + "|" + (submitted ? 1 : 0) + "|" + elapsedMs + "|" + submittedAt + "|" + a + "|" + m;
+        return paper + "|" + mode + "|" + (submitted ? 1 : 0) + "|" + elapsedMs + "|" + submittedAt + "|" + a + "|" + m + "|" + t;
     }
 
     /** Returns null for text that is not a valid encoding. The decoded session is paused. */
     public static MockSession decode(String s) {
         if (s == null) return null;
         String[] p = s.split("\\|", -1);
-        if (p.length != 7) return null;
+        if (p.length != 7 && p.length != 8) return null;
         try {
             String[] a = p[5].split(",");
             MockSession m = new MockSession(Integer.parseInt(p[0]), a.length, p[1]);
@@ -102,6 +110,10 @@ public final class MockSession {
             m.submittedAt = Long.parseLong(p[4]);
             for (int i = 0; i < a.length; i++) m.answers[i] = Integer.parseInt(a[i]);
             for (int i = 0; i < a.length && i < p[6].length(); i++) m.marked[i] = p[6].charAt(i) == '1';
+            if (p.length == 8 && !p[7].isEmpty()) {
+                String[] t = p[7].split(",");
+                for (int i = 0; i < a.length && i < t.length; i++) m.secs[i] = Integer.parseInt(t[i]);
+            }
             return m;
         } catch (NumberFormatException e) {
             return null;

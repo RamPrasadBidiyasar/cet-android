@@ -23,8 +23,13 @@ public final class Scoring {
         public int right, wrong, leftE, unbubbled;
         public double marks;
         public boolean disqualified;
-        /** subject code -> {right, wrong, left (E or no bubble)}, in paper order. */
+        /** subject code -> {right, wrong, E, no bubble}, in paper order. */
         public final LinkedHashMap<String, int[]> perSubject = new LinkedHashMap<>();
+    }
+
+    /** Marks for one subject's {right, wrong, E, no bubble} counts. */
+    public static double subjectMarks(int[] c) {
+        return c[0] * RIGHT_MARKS + (c[1] + c[3]) * WRONG_MARKS;
     }
 
     public static Result score(List<Question> qs, int[] answers) {
@@ -33,10 +38,10 @@ public final class Scoring {
             Question q = qs.get(i);
             int a = i < answers.length ? answers[i] : NONE;
             int[] s = r.perSubject.get(q.subjectCode);
-            if (s == null) r.perSubject.put(q.subjectCode, s = new int[3]);
+            if (s == null) r.perSubject.put(q.subjectCode, s = new int[4]);
             if (a == NONE) {
                 r.unbubbled++;
-                s[2]++;
+                s[3]++;
             } else if (a == LEFT_E) {
                 r.leftE++;
                 s[2]++;
