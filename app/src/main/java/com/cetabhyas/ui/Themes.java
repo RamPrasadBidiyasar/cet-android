@@ -25,10 +25,10 @@ public final class Themes {
     /** The first is the default and is the original design, left untouched. */
     public static final Theme[] ALL = {
             new Theme(INDIGO, "नील", 0, 1, 0, 1, 1),
-            new Theme("teal", "सागर", 175, .55f, 187, .95f, .45f),
-            new Theme("plum", "जामुन", 325, .45f, 312, .62f, .62f),
-            new Theme("slate", "स्लेट", 215, .45f, 213, .55f, .55f),
-            new Theme("clay", "मिट्टी", 28, 1.15f, 22, .55f, .55f),
+            new Theme("teal", "सागर", 175, .55f, 187, 1.5f, .45f),
+            new Theme("plum", "जामुन", 325, .45f, 312, .95f, .62f),
+            new Theme("slate", "स्लेट", 215, .45f, 213, 1f, .55f),
+            new Theme("clay", "मिट्टी", 28, 1.15f, 22, 1.15f, .55f),
     };
 
     public static Theme of(String id) {

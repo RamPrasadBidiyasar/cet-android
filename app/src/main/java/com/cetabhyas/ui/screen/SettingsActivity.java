@@ -24,7 +24,6 @@ import com.cetabhyas.ui.BaseActivity;
 import com.cetabhyas.ui.Shade;
 import com.cetabhyas.ui.Themes;
 import com.cetabhyas.ui.UI;
-import java.util.Locale;
 
 /** Settings, reached from the Progress header: daily goal, light or dark look, reminder, and resetting progress. */
 public class SettingsActivity extends BaseActivity {
@@ -85,7 +84,7 @@ public class SettingsActivity extends BaseActivity {
         UI.add(body, look, 16);
 
         // Reminder
-        LinearLayout rem = card("रोज़ याद दिलाएँ", "लक्ष्य पूरा हो चुका हो तो सूचना नहीं आती।");
+        LinearLayout rem = card("रोज़ याद दिलाएँ", "दिन में 4 बार तक। लक्ष्य पूरा हो चुका हो तो बाकी सूचनाएँ नहीं आतीं।");
         LinearLayout row = UI.row(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.addView(UI.text(this, "सूचना चालू", 15, UI.INK, UI.SEMI), UI.lpW(1));
@@ -94,36 +93,18 @@ public class SettingsActivity extends BaseActivity {
         sw.setContentDescription("रोज़ की सूचना");
         row.addView(sw);
         UI.add(rem, row, 12);
-        final TextView time = UI.text(this, "", 15, UI.INDIGO, UI.BOLD);
-        time.setGravity(Gravity.CENTER_VERTICAL);
-        time.setMinHeight(UI.dp(this, 44));
-        time.setBackground(UI.press(this, UI.outline(this, UI.CARD, 12, UI.BTN_LINE, 1.5f), 12));
-        UI.pad(time, 14, 0, 14, 0);
-        paintTime(time, p);
-        time.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                new TimePickerDialog(SettingsActivity.this, new TimePickerDialog.OnTimeSetListener() {
-                    @Override
-                    public void onTimeSet(TimePicker view, int h, int m) {
-                        p.remindHour = h;
-                        p.remindMin = m;
-                        changed();
-                        paintTime(time, p);
-                    }
-                }, p.remindHour, p.remindMin, false).show();
-            }
-        });
+        final LinearLayout times = UI.col(this);
+        paintTimes(times, p);
         sw.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(android.widget.CompoundButton b, boolean on) {
                 p.remind = on;
                 changed();
                 paintBlocked();
-                paintTime(time, p);
+                paintTimes(times, p);
             }
         });
-        UI.add(rem, time, 10);
+        UI.add(rem, times, 4);
         blocked = UI.lines(UI.text(this, "", 13, UI.WRONG_INK, UI.SEMI), 1.3f);
         blocked.setBackground(UI.press(this, UI.rr(this, UI.WRONG_BG, 10), 10));
         UI.pad(blocked, 12, 8, 12, 8);
@@ -181,12 +162,91 @@ public class SettingsActivity extends BaseActivity {
         return b;
     }
 
-    private void paintTime(TextView t, Progress p) {
-        int h12 = p.remindHour % 12 == 0 ? 12 : p.remindHour % 12;
-        String part = p.remindHour < 12 ? "सुबह" : p.remindHour < 17 ? "दोपहर" : "शाम";
-        t.setText(String.format(Locale.US, "समय: %s %d:%02d", part, h12, p.remindMin));
-        t.setEnabled(p.remind);
-        t.setAlpha(p.remind ? 1f : .45f);
+    /** One row per reminder time (tap to change, × to remove), then "+ समय जोड़ें" while fewer than four. */
+    private void paintTimes(final LinearLayout box, final Progress p) {
+        box.removeAllViews();
+        for (int k = 0; k < p.remindAt.length; k++) {
+            final int index = k;
+            LinearLayout row = UI.row(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            TextView time = UI.text(this, Reminder.label(p.remindAt[k]), 15, UI.INDIGO, UI.BOLD);
+            time.setGravity(Gravity.CENTER_VERTICAL);
+            time.setMinHeight(UI.dp(this, 44));
+            time.setBackground(UI.press(this, UI.outline(this, UI.CARD, 12, UI.BTN_LINE, 1.5f), 12));
+            UI.pad(time, 14, 0, 14, 0);
+            time.setContentDescription("सूचना का समय " + Reminder.label(p.remindAt[k]) + ", बदलने के लिए टैप करें");
+            time.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    pickTime(box, p, index, p.remindAt[index]);
+                }
+            });
+            row.addView(time, UI.lpW(1));
+            if (p.remindAt.length > 1) {
+                ImageView remove = new ImageView(this);
+                remove.setImageResource(R.drawable.ic_close);
+                remove.setColorFilter(UI.MUTED);
+                remove.setScaleType(ImageView.ScaleType.CENTER);
+                remove.setContentDescription(Reminder.label(p.remindAt[k]) + " की सूचना हटाएँ");
+                remove.setBackground(UI.press(this, null, 12));
+                remove.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        int[] left = new int[p.remindAt.length - 1];
+                        for (int i = 0, j = 0; i < p.remindAt.length; i++) if (i != index) left[j++] = p.remindAt[i];
+                        p.remindAt = Progress.cleanTimes(left);
+                        changed();
+                        paintTimes(box, p);
+                    }
+                });
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(UI.dp(this, 44), UI.dp(this, 44));
+                rl.leftMargin = UI.dp(this, 6);
+                row.addView(remove, rl);
+            }
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.topMargin = UI.dp(this, 8);
+            box.addView(row, lp);
+        }
+        if (p.remindAt.length < Progress.MAX_REMINDERS) {
+            TextView add = UI.text(this, "+ समय जोड़ें", 15, UI.INDIGO, UI.SEMI);
+            add.setGravity(Gravity.CENTER_VERTICAL);
+            add.setMinHeight(UI.dp(this, 44));
+            UI.pad(add, 14, 0, 14, 0);
+            add.setBackground(UI.press(this, null, 12));
+            add.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    pickTime(box, p, -1, 12 * 60);
+                }
+            });
+            LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, -2);
+            al.topMargin = UI.dp(this, 4);
+            box.addView(add, al);
+        }
+        box.setAlpha(p.remind ? 1f : .45f);
+        setEnabledDeep(box, p.remind);
+    }
+
+    /** Changes reminder time {@code index}, or adds one when index is -1. */
+    private void pickTime(final LinearLayout box, final Progress p, final int index, int start) {
+        new TimePickerDialog(SettingsActivity.this, new TimePickerDialog.OnTimeSetListener() {
+            @Override
+            public void onTimeSet(TimePicker view, int h, int m) {
+                int[] next = index < 0 ? java.util.Arrays.copyOf(p.remindAt, p.remindAt.length + 1) : p.remindAt.clone();
+                next[index < 0 ? next.length - 1 : index] = h * 60 + m;
+                p.remindAt = Progress.cleanTimes(next);
+                changed();
+                paintTimes(box, p);
+            }
+        }, start / 60, start % 60, false).show();
+    }
+
+    private static void setEnabledDeep(View v, boolean on) {
+        v.setEnabled(on);
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) setEnabledDeep(g.getChildAt(i), on);
+        }
     }
 
     @Override

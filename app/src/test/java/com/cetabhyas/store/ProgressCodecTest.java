@@ -53,8 +53,7 @@ public class ProgressCodecTest {
         p.noteSize = 2;
         p.goal = 80;
         p.remind = false;
-        p.remindHour = 20;
-        p.remindMin = 30;
+        p.remindAt = new int[] {8 * 60, 20 * 60 + 30};
         p.lastSubject = "sci";
         p.lastTopic = "भौतिकी";
         p.rate("f1", Rating.GOOD, NOW);
@@ -81,8 +80,7 @@ public class ProgressCodecTest {
         assertEquals(2, d.noteSize);
         assertEquals(80, d.goal);
         assertFalse(d.remind);
-        assertEquals(20, d.remindHour);
-        assertEquals(30, d.remindMin);
+        assertArrayEquals(new int[] {8 * 60, 20 * 60 + 30}, d.remindAt);
         assertEquals("sci", d.lastSubject);
         assertEquals("भौतिकी", d.lastTopic);
     }
@@ -103,7 +101,8 @@ public class ProgressCodecTest {
         Progress d = ProgressCodec.decode("");
         assertEquals(60, d.goal);
         assertTrue(d.remind);
-        assertEquals(19, d.remindHour);
+        assertArrayEquals(new int[] {9 * 60, 13 * 60, 16 * 60, 19 * 60}, d.remindAt);
+        assertEquals("light", d.theme);
         assertTrue(d.attempts.isEmpty());
         assertEquals("indigo", d.colours);
     }
@@ -205,11 +204,18 @@ public class ProgressCodecTest {
     }
 
     @Test
-    public void outOfRangeReminderTimeIsClamped() {
-        Progress d = ProgressCodec.decode("s\tremindHour\t25\ns\tremindMin\t-3\n");
-        assertEquals(23, d.remindHour);
-        assertEquals(0, d.remindMin);
-        Progress e = ProgressCodec.decode("s\tremindMin\t75\n");
-        assertEquals(59, e.remindMin);
+    public void reminderTimesAreSortedDeduplicatedClampedAndAtMostFour() {
+        Progress d = ProgressCodec.decode("s\tremindAt\t1200,540,540,-5,2000,780,960\n");
+        assertArrayEquals(new int[] {0, 540, 780, 960}, d.remindAt);
+        Progress e = ProgressCodec.decode("s\tremindAt\t\n");
+        assertArrayEquals(new int[] {9 * 60, 13 * 60, 16 * 60, 19 * 60}, e.remindAt);
+    }
+
+    @Test
+    public void anOldSingleReminderTimeIsKeptAlongsideTheNewDaytimeOnes() {
+        Progress d = ProgressCodec.decode("s\tremindHour\t20\ns\tremindMin\t30\n");
+        assertArrayEquals(new int[] {9 * 60, 13 * 60, 16 * 60, 20 * 60 + 30}, d.remindAt);
+        Progress e = ProgressCodec.decode("s\tremindHour\t25\ns\tremindMin\t-3\n");
+        assertArrayEquals(new int[] {9 * 60, 13 * 60, 16 * 60, 23 * 60}, e.remindAt);
     }
 }

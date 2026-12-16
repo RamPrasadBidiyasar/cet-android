@@ -82,8 +82,9 @@ public final class Store {
         if (progress != null) {
             fresh.goal = progress.goal;
             fresh.remind = progress.remind;
-            fresh.remindHour = progress.remindHour;
-            fresh.remindMin = progress.remindMin;
+            fresh.remindAt = progress.remindAt.clone();
+            fresh.theme = progress.theme;
+            fresh.colours = progress.colours;
         }
         progress = fresh;
         save(c);

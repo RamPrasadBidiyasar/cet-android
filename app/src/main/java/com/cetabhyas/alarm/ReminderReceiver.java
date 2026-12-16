@@ -10,13 +10,15 @@ import com.cetabhyas.R;
 import com.cetabhyas.store.Store;
 import com.cetabhyas.ui.screen.HomeActivity;
 
-/** Shows the daily reminder unless today's goal is already met, then arms tomorrow's. */
+/** Shows a reminder unless today's goal is already met, then arms the next one. */
 public class ReminderReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         // Arm tomorrow first so a failure below can never end the chain.
         Reminder.schedule(context);
-        String text = Reminder.message(Store.get(context), System.currentTimeMillis());
+        com.cetabhyas.store.Progress p = Store.get(context);
+        long now = System.currentTimeMillis();
+        String text = Reminder.message(p, now);
         if (text == null) return;
         NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
@@ -26,7 +28,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         Notification n = new Notification.Builder(context, Reminder.CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_tick)
                 .setContentTitle(text)
-                .setContentText("10 मिनट का अभ्यास स्ट्रीक बचाए रखेगा।")
+                .setContentText(Reminder.subtext(p.remindAt, now, p.zone))
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build();

@@ -12,7 +12,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
-/** One daily "questions left" notification, scheduled as a single inexact alarm at a time. */
+/** Up to four "questions left" notifications a day, at the learner's times; one inexact alarm is armed at a time. */
 public final class Reminder {
     private Reminder() {}
 
@@ -46,15 +46,32 @@ public final class Reminder {
         Progress p = Store.get(app);
         if (!p.remind) return;
         am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,
-                nextTrigger(p.remindHour, p.remindMin, System.currentTimeMillis(), p.zone), pi);
+                nextTrigger(p.remindAt, System.currentTimeMillis(), p.zone), pi);
     }
 
-    /** Next time the clock shows hour:minute, today if still ahead, otherwise tomorrow. */
-    static long nextTrigger(int hour, int minute, long now, ZoneId zone) {
+    /** The next of the reminder times (minutes after midnight, sorted) still ahead today, else the first tomorrow. */
+    static long nextTrigger(int[] times, long now, ZoneId zone) {
         ZonedDateTime n = Instant.ofEpochMilli(now).atZone(zone);
-        ZonedDateTime t = n.with(LocalTime.of(hour, minute));
-        if (!t.isAfter(n)) t = t.plusDays(1);
-        return t.toInstant().toEpochMilli();
+        for (int m : times) {
+            ZonedDateTime t = n.with(LocalTime.of(m / 60, m % 60));
+            if (t.isAfter(n)) return t.toInstant().toEpochMilli();
+        }
+        return n.with(LocalTime.of(times[0] / 60, times[0] % 60)).plusDays(1).toInstant().toEpochMilli();
+    }
+
+    /** "सुबह 9:00", "दोपहर 1:30", "शाम 7:00", "रात 9:15" for minutes after midnight. */
+    public static String label(int minutes) {
+        int h = minutes / 60, m = minutes % 60, h12 = h % 12 == 0 ? 12 : h % 12;
+        String part = h < 4 ? "रात" : h < 12 ? "सुबह" : h < 16 ? "दोपहर" : h < 20 ? "शाम" : "रात";
+        return String.format(java.util.Locale.US, "%s %d:%02d", part, h12, m);
+    }
+
+    /** The line under the title: a nudge, or on the day's last reminder (or any later firing) a last call. */
+    static String subtext(int[] times, long now, ZoneId zone) {
+        LocalTime n = Instant.ofEpochMilli(now).atZone(zone).toLocalTime();
+        int last = times[times.length - 1];
+        boolean isLast = n.getHour() * 60 + n.getMinute() >= last;
+        return isLast ? "आज की आख़िरी याद — स्ट्रीक बचाने के लिए अभी 10 मिनट दें।" : "10 मिनट का अभ्यास स्ट्रीक बचाए रखेगा।";
     }
 
     /** "आज के N प्रश्न बाकी हैं", or null once today's goal is met. */

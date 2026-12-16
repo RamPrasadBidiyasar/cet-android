@@ -27,8 +27,9 @@ public final class ProgressCodec {
         for (Map.Entry<String, Integer> e : p.noteRead.entrySet()) line(b, "p", e.getKey(), String.valueOf(e.getValue()));
         line(b, "s", "goal", String.valueOf(p.goal));
         line(b, "s", "remind", p.remind ? "1" : "0");
-        line(b, "s", "remindHour", String.valueOf(p.remindHour));
-        line(b, "s", "remindMin", String.valueOf(p.remindMin));
+        StringBuilder at = new StringBuilder();
+        for (int t : p.remindAt) at.append(at.length() > 0 ? "," : "").append(t);
+        line(b, "s", "remindAt", at.toString());
         line(b, "s", "lastSubject", p.lastSubject);
         line(b, "s", "lastTopic", p.lastTopic);
         line(b, "s", "lastNote", p.lastNote);
@@ -52,14 +53,23 @@ public final class ProgressCodec {
     public static Progress decode(String text) {
         Progress p = new Progress();
         if (text == null) return p;
+        int[] legacy = {-1, 0}; // hour, minute of the one reminder files before remindAt kept
+        boolean hasTimes = false;
         for (String line : text.split("\n")) {
             String[] f = line.split("\t", -1);
             if (f.length != 3) continue;
             try {
+                if ("s".equals(f[0]) && "remindHour".equals(f[1])) legacy[0] = Math.max(0, Math.min(23, Integer.parseInt(f[2])));
+                else if ("s".equals(f[0]) && "remindMin".equals(f[1])) legacy[1] = Math.max(0, Math.min(59, Integer.parseInt(f[2])));
+                if ("s".equals(f[0]) && "remindAt".equals(f[1])) hasTimes = true;
                 read(p, f[0], f[1], f[2]);
             } catch (RuntimeException ignored) {
                 // A broken record is dropped; the rest of the file still loads.
             }
+        }
+        if (!hasTimes && legacy[0] >= 0) {
+            // That single (evening) time stays, now joined by the daytime defaults.
+            p.remindAt = Progress.cleanTimes(new int[] {9 * 60, 13 * 60, 16 * 60, legacy[0] * 60 + legacy[1]});
         }
         return p;
     }
@@ -113,8 +123,14 @@ public final class ProgressCodec {
         switch (key) {
             case "goal": p.goal = Integer.parseInt(v); break;
             case "remind": p.remind = "1".equals(v); break;
-            case "remindHour": p.remindHour = Math.max(0, Math.min(23, Integer.parseInt(v))); break;
-            case "remindMin": p.remindMin = Math.max(0, Math.min(59, Integer.parseInt(v))); break;
+            case "remindAt": {
+                java.util.List<Integer> ts = new java.util.ArrayList<>();
+                for (String x : v.split(",")) if (!x.trim().isEmpty()) ts.add(Integer.parseInt(x.trim()));
+                int[] arr = new int[ts.size()];
+                for (int i = 0; i < arr.length; i++) arr[i] = ts.get(i);
+                p.remindAt = Progress.cleanTimes(arr);
+                break;
+            }
             case "lastSubject": p.lastSubject = v; break;
             case "lastTopic": p.lastTopic = v; break;
             case "lastNote": p.lastNote = v; break;

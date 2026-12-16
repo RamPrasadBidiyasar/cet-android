@@ -52,4 +52,14 @@ public class ThemesTest {
             assertTrue(t.id + " chroma " + chroma, chroma <= 0x52);
         }
     }
+
+    @Test
+    public void mainColourStandsApartFromTheGreysInLightMode() {
+        for (Themes.Theme t : Themes.ALL) {
+            int c = Themes.brand(t.id, 0xFF3B3FB6);
+            int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+            int chroma = Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b));
+            assertTrue(t.id + " chroma " + chroma, chroma >= 0x50); // greys are under 0x20; the old muted teal was 0x3E
+        }
+    }
 }

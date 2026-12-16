@@ -55,7 +55,25 @@ public final class Progress {
     public final Map<String, Integer> noteRead = new HashMap<>();
     public int goal = Plan.GOAL_DEFAULT;
     public boolean remind = true;
-    public int remindHour = 19, remindMin = 0;
+    /** Reminder times, minutes after midnight, sorted, 1 to {@link #MAX_REMINDERS}; each is skipped once the goal is met. */
+    public int[] remindAt = DEFAULT_REMINDERS.clone();
+    public static final int MAX_REMINDERS = 4;
+    /** 9:00, 13:00, 16:00, 19:00. */
+    public static final int[] DEFAULT_REMINDERS = {9 * 60, 13 * 60, 16 * 60, 19 * 60};
+
+    /** Times kept within a day, sorted, without repeats, at most {@link #MAX_REMINDERS}; the defaults if none. */
+    public static int[] cleanTimes(int[] times) {
+        java.util.TreeSet<Integer> set = new java.util.TreeSet<>();
+        for (int t : times) set.add(Math.max(0, Math.min(24 * 60 - 1, t)));
+        if (set.isEmpty()) return DEFAULT_REMINDERS.clone();
+        int[] out = new int[Math.min(MAX_REMINDERS, set.size())];
+        int i = 0;
+        for (int t : set) {
+            if (i == out.length) break;
+            out[i++] = t;
+        }
+        return out;
+    }
     public String lastSubject = "", lastTopic = "";
     /** The notes chapter last opened ("ind_pol/06"), for "पढ़ना जारी रखें". */
     public String lastNote = "";
@@ -63,8 +81,8 @@ public final class Progress {
     public float lastNoteAt;
     /** Whether the last thing opened was a notes chapter (else a practice set), for "जारी रखें". */
     public boolean lastWasNote;
-    /** Light or dark look: "system" (follow the phone), "light" or "dark". */
-    public String theme = "system";
+    /** Light or dark look: "light" (the default), "dark" or "system" (follow the phone). */
+    public String theme = "light";
     /** Colour theme id from ui.Themes: "indigo" (the original), "teal", "plum", "slate" or "clay". */
     public String colours = "indigo";
     /** Notes reader text size step: 0 small, 1 normal, 2 large. */
