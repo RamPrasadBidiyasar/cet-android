@@ -173,10 +173,10 @@ public class ProgressActivity extends BaseActivity {
         return Scoring.score(bank.mock(m.paper), m.answers).marks;
     }
 
-    /** "📚 विषय-वार तैयारी": every subject, biggest exam share first, with how much is done and how well. */
+    /** "विषय-वार तैयारी": every subject, biggest exam share first, with how much is done and how well. */
     private View subjects(Progress p, Bank bank) {
         LinearLayout c = card();
-        c.addView(UI.text(this, "📚 विषय-वार तैयारी", 17, UI.INK, UI.BOLD));
+        c.addView(UI.text(this, "विषय-वार तैयारी", 17, UI.INK, UI.BOLD));
         TextView hint = UI.lines(UI.text(this, "परीक्षा में जितने ज़्यादा प्रश्न, उतना ऊपर · टैप करके अभ्यास करें", 13, UI.MUTED, UI.REG), 1.2f);
         LinearLayout.LayoutParams hl = UI.matchWrap();
         hl.bottomMargin = UI.dp(this, 6);

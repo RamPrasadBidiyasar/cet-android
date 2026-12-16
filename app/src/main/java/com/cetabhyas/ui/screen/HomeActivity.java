@@ -65,9 +65,14 @@ public class HomeActivity extends BaseActivity {
         LinearLayout head = UI.row(this);
         LinearLayout hl = UI.col(this);
         hl.addView(UI.text(this, UI.hindiDate(today), 13, UI.MUTED, UI.SEMI));
-        hl.addView(UI.lines(UI.text(this, "नमस्ते 👋", 26, UI.INK, UI.BOLD), 1.05f));
+        hl.addView(UI.lines(UI.text(this, "नमस्ते, चलो शुरू करें", 26, UI.INK, UI.BOLD), 1.05f));
         head.addView(hl, UI.lpW(1));
-        TextView badge = UI.text(this, "🔥 " + streak, 16, UI.SAFFRON_INK, UI.BOLD);
+        TextView badge = UI.text(this, String.valueOf(streak), 16, UI.SAFFRON_INK, UI.BOLD);
+        android.graphics.drawable.Drawable flame = getDrawable(R.drawable.ic_flame).mutate();
+        flame.setTint(UI.SAFFRON);
+        flame.setBounds(0, 0, UI.dp(this, 18), UI.dp(this, 18));
+        badge.setCompoundDrawables(flame, null, null, null);
+        badge.setCompoundDrawablePadding(UI.dp(this, 4));
         badge.setGravity(Gravity.CENTER_VERTICAL);
         badge.setBackground(UI.rr(this, UI.SAFFRON_BG, 999));
         UI.pad(badge, 9, 6, 12, 6);
@@ -79,7 +84,7 @@ public class HomeActivity extends BaseActivity {
         LinearLayout exam = UI.col(this);
         exam.setBackground(UI.rr(this, UI.NAVY, 18));
         UI.pad(exam, 18, 14, 18, 12);
-        exam.addView(UI.text(this, "🎓 CET स्नातक स्तर · 16–18 जनवरी 2027", 13, UI.NAVY_SOFT, UI.SEMI));
+        exam.addView(UI.text(this, "CET स्नातक स्तर · 16–18 जनवरी 2027", 13, UI.NAVY_SOFT, UI.SEMI));
         int left = Plan.daysLeft(today);
         String big = left > 0 ? left + " दिन बाकी" : today.isAfter(Plan.EXAM.plusDays(2)) ? "परीक्षा हो चुकी" : "परीक्षा का समय — शुभकामनाएँ!";
         exam.addView(UI.lines(UI.text(this, big, 22, UI.CARD, UI.BOLD), 1.1f));
@@ -110,16 +115,16 @@ public class HomeActivity extends BaseActivity {
         gr.addView(ringBox, new LinearLayout.LayoutParams(UI.dp(this, 84), UI.dp(this, 84)));
         ring.setProgress(day.done / (float) goal, true);
         LinearLayout gt = UI.col(this);
-        gt.addView(UI.text(this, "🎯 आज का लक्ष्य", 17, UI.INK, UI.BOLD));
+        gt.addView(UI.text(this, "आज का लक्ष्य", 17, UI.INK, UI.BOLD));
         int need = goal - day.done;
         String line = need > 0
                 ? need + " प्रश्न और, फिर स्ट्रीक " + p.streakIfTodayMet(today.toEpochDay()) + " दिन की हो जाएगी।"
                 : "आज का लक्ष्य पूरा! स्ट्रीक " + streak + " दिन की।";
         gt.addView(UI.lines(UI.text(this, line, 14, UI.INK2, UI.REG), 1.2f));
         LinearLayout stats = UI.row(this);
-        stats.addView(stat("⭐ +" + day.xp, " XP"));
-        UI.add(stats, stat("✅ " + Stats.accuracy(day.right, day.answered()), " सही"), 10);
-        UI.add(stats, stat("⏱️ " + day.minutes(), " मिनट"), 10);
+        stats.addView(stat("+" + day.xp, " XP"));
+        UI.add(stats, stat(Stats.accuracy(day.right, day.answered()), " सही"), 12);
+        UI.add(stats, stat(String.valueOf(day.minutes()), " मिनट"), 12);
         LinearLayout.LayoutParams sl = UI.matchWrap();
         sl.topMargin = UI.dp(this, 4);
         gt.addView(stats, sl);
@@ -138,7 +143,7 @@ public class HomeActivity extends BaseActivity {
         plan.addView(ph);
         int cards = RevisionDeck.today(bank, p, now).size() + RevisionDeck.wrongMcqsDue(bank, p, now);
         if (cards > 0) {
-            plan.addView(task("🔁", UI.SAFFRON_BG, cards + " प्रश्न दोहराने हैं",
+            plan.addView(task(R.drawable.ic_redo, UI.SAFFRON_BG, UI.SAFFRON_ICON, cards + " प्रश्न दोहराने हैं",
                     "पिछली ग़लतियाँ और PYQ कार्ड · ~" + Math.max(1, Math.round(cards * .4f)) + " मिनट", "पहले", new Runnable() {
                         @Override
                         public void run() {
@@ -146,12 +151,12 @@ public class HomeActivity extends BaseActivity {
                         }
                     }));
         } else {
-            plan.addView(task("🔁", UI.SAFFRON_BG, "आज दोहराने को कुछ नहीं",
+            plan.addView(task(R.drawable.ic_redo, UI.SAFFRON_BG, UI.SAFFRON_ICON, "आज दोहराने को कुछ नहीं",
                     "ग़लत उत्तर अगले दिन यहाँ लौटते हैं", null, null));
         }
         final String[] weak = Weakest.topic(bank, p, 5);
         if (weak != null) {
-            plan.addView(task("⚠️", UI.WRONG_BG, "कमज़ोर टॉपिक: " + weak[1],
+            plan.addView(task(R.drawable.ic_warn, UI.WRONG_BG, UI.WRONG, "कमज़ोर टॉपिक: " + weak[1],
                     Subjects.label(weak[0]) + " · " + weak[2] + " सही · " + weak[3] + " प्रश्न", null, new Runnable() {
                         @Override
                         public void run() {
@@ -159,7 +164,7 @@ public class HomeActivity extends BaseActivity {
                         }
                     }));
         } else {
-            plan.addView(task("⚠️", UI.WRONG_BG, "कमज़ोर टॉपिक",
+            plan.addView(task(R.drawable.ic_warn, UI.WRONG_BG, UI.WRONG, "कमज़ोर टॉपिक",
                     "किसी टॉपिक में 5 प्रश्न करने पर यहाँ दिखेगा", null, new Runnable() {
                         @Override
                         public void run() {
@@ -172,7 +177,7 @@ public class HomeActivity extends BaseActivity {
         Plan.MockDay next = Plan.nextMock(done);
         if (next != null) {
             String mode = "omr".equals(p.mockMode) ? "OMR मोड" : "ऐप मोड";
-            plan.addView(task("📝", UI.INDIGO_SOFT, String.format(java.util.Locale.US, "मॉक टेस्ट %02d", next.paper),
+            plan.addView(task(R.drawable.ic_clock, UI.INDIGO_SOFT, UI.INDIGO, String.format(java.util.Locale.US, "मॉक टेस्ट %02d", next.paper),
                     UI.hindiDate(next.date) + " · " + mode + " · 3 घंटे + 10 मिनट", null, new Runnable() {
                         @Override
                         public void run() {
@@ -180,7 +185,7 @@ public class HomeActivity extends BaseActivity {
                         }
                     }));
         }
-        plan.addView(task("📊", UI.CORRECT_BG, "सभी विषयों की तैयारी", "हर विषय कितना हुआ, कहाँ कमज़ोर हैं", null, new Runnable() {
+        plan.addView(task(R.drawable.ic_bars, UI.CORRECT_BG, UI.CORRECT, "सभी विषयों की तैयारी", "हर विषय कितना हुआ, कहाँ कमज़ोर हैं", null, new Runnable() {
             @Override
             public void run() {
                 Nav.open(HomeActivity.this, "ProgressActivity");
@@ -269,18 +274,18 @@ public class HomeActivity extends BaseActivity {
     private View nextStep(Bank bank, Progress p) {
         LinearLayout card = UI.card(this, 18);
         UI.pad(card, 16, 14, 16, 12);
-        card.addView(UI.text(this, "🧭 अब क्या पढ़ें", 17, UI.INK, UI.BOLD));
+        card.addView(UI.text(this, "अब क्या पढ़ें", 17, UI.INK, UI.BOLD));
         card.addView(UI.lines(UI.text(this, "परीक्षा में ज़्यादा प्रश्नों वाले और कम तैयार विषय पहले", 13, UI.MUTED, UI.REG), 1.2f));
         List<StudyGuide.Step> steps = StudyGuide.next(bank, p, NotesIndex.get(this), 3);
         if (steps.isEmpty()) {
-            UI.add(card, UI.lines(UI.text(this, "सब विषयों के सभी प्रश्न हो चुके — अब मॉक और रिवीजन पर ध्यान दें। 🎉", 15, UI.INK2, UI.REG), 1.3f), 10);
+            UI.add(card, UI.lines(UI.text(this, "सब विषयों के सभी प्रश्न हो चुके — अब मॉक और रिवीजन पर ध्यान दें।", 15, UI.INK2, UI.REG), 1.3f), 10);
             return card;
         }
         UI.add(card, mainStep(steps.get(0)), 12);
         for (int k = 1; k < steps.size(); k++) UI.add(card, smallStep(steps.get(k)), k == 1 ? 8 : 0);
         if (!p.lastSubject.isEmpty()) {
             final String subject = p.lastSubject, topic = p.lastTopic;
-            View cont = task("↩️", UI.HOVER, "जारी रखें", Subjects.label(subject) + (topic.isEmpty() ? "" : " · " + topic), null, new Runnable() {
+            View cont = task(R.drawable.ic_play, UI.HOVER, UI.INK2, "जारी रखें", Subjects.label(subject) + (topic.isEmpty() ? "" : " · " + topic), null, new Runnable() {
                 @Override
                 public void run() {
                     Nav.practice(HomeActivity.this, subject, topic.isEmpty() ? null : topic, PracticeSet.Mode.NEW_FIRST.name(), null, null);
@@ -293,7 +298,7 @@ public class HomeActivity extends BaseActivity {
     }
 
     private static String what(StudyGuide.Step s) {
-        return s.chapter != null ? "📖 पढ़ें" : "✍️ अभ्यास";
+        return s.chapter != null ? "पहले पढ़ें" : "अभ्यास करें";
     }
 
     private static String title(StudyGuide.Step s) {
@@ -318,11 +323,14 @@ public class HomeActivity extends BaseActivity {
         b.setBackground(UI.press(this, UI.rr(this, UI.INDIGO, 14), 14));
         UI.pad(b, 16, 12, 14, 12);
         b.setMinimumHeight(UI.dp(this, 56));
+        b.addView(UI.iconTile(this, s.chapter != null ? R.drawable.ic_book : R.drawable.ic_pen, 0x33FFFFFF, UI.CARD));
         LinearLayout tx = UI.col(this);
         tx.addView(UI.text(this, what(s) + " · सुझाव", 12, UI.INDIGO_ON, UI.SEMI));
         tx.addView(UI.ellipsize(UI.lines(UI.text(this, title(s), 16, UI.CARD, UI.BOLD), 1.2f), 2));
         tx.addView(UI.ellipsize(UI.text(this, why(s), 12, UI.INDIGO_ON, UI.REG), 1));
-        b.addView(tx, UI.lpW(1));
+        LinearLayout.LayoutParams txl = UI.lpW(1);
+        txl.leftMargin = UI.dp(this, 12);
+        b.addView(tx, txl);
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(UI.dp(this, 22), UI.dp(this, 22));
         al.leftMargin = UI.dp(this, 10);
         b.addView(UI.icon(this, R.drawable.ic_arrow, UI.CARD, 22), al);
@@ -336,7 +344,8 @@ public class HomeActivity extends BaseActivity {
     }
 
     private View smallStep(final StudyGuide.Step s) {
-        View r = task(s.chapter != null ? "📖" : "✍️", s.chapter != null ? UI.INDIGO_SOFT : UI.CORRECT_BG, title(s), why(s), null, new Runnable() {
+        View r = task(s.chapter != null ? R.drawable.ic_book : R.drawable.ic_pen, s.chapter != null ? UI.INDIGO_SOFT : UI.CORRECT_BG,
+                s.chapter != null ? UI.INDIGO : UI.CORRECT, title(s), why(s), null, new Runnable() {
             @Override
             public void run() {
                 go(s);
@@ -346,11 +355,11 @@ public class HomeActivity extends BaseActivity {
         return r;
     }
 
-    private View task(String emoji, int bg, String title, String sub, String pill, final Runnable go) {
+    private View task(int icon, int bg, int fg, String title, String sub, String pill, final Runnable go) {
         LinearLayout r = UI.row(this);
         UI.pad(r, 14, 12, 14, 12);
         r.setMinimumHeight(UI.dp(this, 44));
-        r.addView(UI.emojiTile(this, emoji, bg));
+        r.addView(UI.iconTile(this, icon, bg, fg));
         LinearLayout t = UI.col(this);
         t.addView(UI.ellipsize(UI.lines(UI.text(this, title, 15, UI.INK, UI.BOLD), 1.2f), 2));
         t.addView(UI.ellipsize(UI.lines(UI.text(this, sub, 13, UI.MUTED, UI.REG), 1.15f), 2));

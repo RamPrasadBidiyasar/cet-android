@@ -195,21 +195,6 @@ public final class UI {
         return f;
     }
 
-    /** A 40dp rounded tile with an emoji in the middle, on {@code bg}. */
-    public static FrameLayout emojiTile(Context c, String emoji, int bg) {
-        FrameLayout f = new FrameLayout(c);
-        f.setBackground(rr(c, bg, 12));
-        TextView t = new TextView(c);
-        t.setText(emoji);
-        t.setTextSize(19);
-        t.setIncludeFontPadding(false);
-        t.setGravity(Gravity.CENTER);
-        f.addView(t, new FrameLayout.LayoutParams(-1, -1));
-        f.setLayoutParams(new LinearLayout.LayoutParams(dp(c, 40), dp(c, 40)));
-        f.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        return f;
-    }
-
     /** Small rounded label (6dp radius), e.g. the format tag above a question. */
     public static TextView tag(Context c, CharSequence s, int bg, int fg) {
         TextView t = text(c, s, 12, fg, BOLD);
