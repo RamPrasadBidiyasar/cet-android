@@ -43,6 +43,8 @@ public class HomeActivity extends BaseActivity {
         UI.pad(body, 20, 14, 20, 16);
         setScreen(body, TabBar.HOME, true);
         com.cetabhyas.alarm.Reminder.ensureChannel(this);
+        // First open (or first after the colour-theme update): let the learner pick a colour once.
+        if (state == null && !progress().themeAsked) startActivity(new android.content.Intent(this, ThemePickActivity.class));
     }
 
     @Override

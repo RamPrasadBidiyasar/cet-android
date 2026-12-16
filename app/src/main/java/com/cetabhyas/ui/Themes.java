@@ -50,6 +50,10 @@ public final class Themes {
     /** A shade of the main colour from the light or dark palette, in the theme's hue. */
     public static int brand(String id, int argb, boolean dark) {
         Theme t = of(id);
-        return t == ALL[0] ? argb : Shade.rehue(argb, t.brandHue, dark ? t.brandSatDark : t.brandSat);
+        if (t == ALL[0]) return argb;
+        float sat = dark ? t.brandSatDark : t.brandSat;
+        // Extra saturation only for the deep shades (buttons, tabs, cards); pale tints keep the original softness.
+        if (Shade.luminance(argb) > .35) sat = Math.min(sat, .6f);
+        return Shade.rehue(argb, t.brandHue, sat);
     }
 }

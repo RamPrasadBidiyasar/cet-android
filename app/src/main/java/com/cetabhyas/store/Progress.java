@@ -85,6 +85,8 @@ public final class Progress {
     public String theme = "light";
     /** Colour theme id from ui.Themes: "indigo" (the original), "teal", "plum", "slate" or "clay". */
     public String colours = "indigo";
+    /** Whether the first-open "अपना रंग चुनें" screen has been shown (answered or skipped); it shows only once. */
+    public boolean themeAsked;
     /** Notes reader text size step: 0 small, 1 normal, 2 large. */
     public int noteSize = 1;
     /** How the learner takes mocks: "omr" (bubble sheet) or "app" (one question at a time). */

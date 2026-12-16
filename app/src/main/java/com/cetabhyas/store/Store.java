@@ -85,6 +85,7 @@ public final class Store {
             fresh.remindAt = progress.remindAt.clone();
             fresh.theme = progress.theme;
             fresh.colours = progress.colours;
+            fresh.themeAsked = progress.themeAsked;
         }
         progress = fresh;
         save(c);

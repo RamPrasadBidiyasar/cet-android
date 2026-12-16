@@ -62,4 +62,18 @@ public class ThemesTest {
             assertTrue(t.id + " chroma " + chroma, chroma >= 0x50); // greys are under 0x20; the old muted teal was 0x3E
         }
     }
+
+    @Test
+    public void paleTintsStayAsSoftAsTheOriginalLavender() {
+        for (Themes.Theme t : Themes.ALL) {
+            for (int pale : new int[] {0xFFF3F2FD, 0xFFECE8F9, 0xFFC9CBF2}) {
+                int c = Themes.brand(t.id, pale);
+                int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+                int chroma = Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b));
+                int r0 = (pale >> 16) & 0xFF, g0 = (pale >> 8) & 0xFF, b0 = pale & 0xFF;
+                int chroma0 = Math.max(r0, Math.max(g0, b0)) - Math.min(r0, Math.min(g0, b0));
+                assertTrue(t.id + " " + Integer.toHexString(pale) + " chroma " + chroma, chroma <= chroma0 + 4);
+            }
+        }
+    }
 }

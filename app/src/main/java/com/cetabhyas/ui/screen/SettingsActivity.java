@@ -8,7 +8,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Switch;
@@ -21,8 +20,7 @@ import com.cetabhyas.exam.Plan;
 import com.cetabhyas.store.Progress;
 import com.cetabhyas.store.Store;
 import com.cetabhyas.ui.BaseActivity;
-import com.cetabhyas.ui.Shade;
-import com.cetabhyas.ui.Themes;
+import com.cetabhyas.ui.ThemeChoice;
 import com.cetabhyas.ui.UI;
 
 /** Settings, reached from the Progress header: daily goal, light or dark look, reminder, and resetting progress. */
@@ -59,28 +57,15 @@ public class SettingsActivity extends BaseActivity {
 
         // Look
         LinearLayout look = card("रूप और रंग", "गहरा रूप रात में आँखों पर कम ज़ोर डालता है। रंग बदलने पर पूरा ऐप उसी रंग में ढल जाता है।");
-        LinearLayout modes = UI.row(this);
-        String[][] options = {{Shade.SYSTEM, "फ़ोन जैसा"}, {Shade.LIGHT, "हल्का"}, {Shade.DARK, "गहरा"}};
-        for (int k = 0; k < options.length; k++) {
-            final String mode = options[k][0];
-            TextView chip = UI.chip(this, options[k][1], mode.equals(p.theme));
-            chip.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    progress().theme = mode;
-                    if (UI.applyTheme(SettingsActivity.this, mode, progress().colours)) recreate();
-                    else render();
-                }
-            });
-            LinearLayout.LayoutParams cl = UI.lpW(1);
-            if (k > 0) cl.leftMargin = UI.dp(this, 8);
-            modes.addView(chip, cl);
-        }
+        LinearLayout modes = ThemeChoice.modes(this, new Runnable() {
+            @Override
+            public void run() {
+                render();
+            }
+        });
         UI.add(look, modes, 12);
         UI.add(look, UI.text(this, "रंग", 14, UI.INK2, UI.SEMI), 16);
-        LinearLayout swatches = UI.row(this);
-        for (final Themes.Theme t : Themes.ALL) swatches.addView(swatch(t, t.id.equals(UI.colours)), UI.lpW(1));
-        UI.add(look, swatches, 8);
+        UI.add(look, ThemeChoice.swatches(this), 8);
         UI.add(body, look, 16);
 
         // Reminder
@@ -261,43 +246,6 @@ public class SettingsActivity extends BaseActivity {
         String note = Reminder.blockedNote(progress().remind, nm == null || nm.areNotificationsEnabled());
         blocked.setText(note == null ? "" : note);
         blocked.setVisibility(note == null ? View.GONE : View.VISIBLE);
-    }
-
-    /** One colour theme: its main colour as a dot on its own paper, named below; ticked when in use. */
-    private View swatch(final Themes.Theme t, boolean on) {
-        int[] c = UI.swatch(t.id);
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setGravity(Gravity.CENTER_HORIZONTAL);
-        UI.pad(col, 0, 6, 0, 6);
-        FrameLayout ring = new FrameLayout(this);
-        ring.setBackground(UI.outline(this, c[0], 999, on ? UI.INK : UI.LINE, on ? 2 : 1));
-        View dot = new View(this);
-        dot.setBackground(UI.rr(this, c[1], 999));
-        FrameLayout.LayoutParams dl = new FrameLayout.LayoutParams(UI.dp(this, 26), UI.dp(this, 26), Gravity.CENTER);
-        ring.addView(dot, dl);
-        if (on) {
-            ImageView tick = new ImageView(this);
-            tick.setImageResource(R.drawable.ic_tick);
-            tick.setColorFilter(UI.dark ? c[0] : 0xFFFFFFFF);
-            ring.addView(tick, new FrameLayout.LayoutParams(UI.dp(this, 16), UI.dp(this, 16), Gravity.CENTER));
-        }
-        col.addView(ring, new LinearLayout.LayoutParams(UI.dp(this, 44), UI.dp(this, 44)));
-        TextView name = UI.text(this, t.name, 13, on ? UI.INK : UI.MUTED, on ? UI.SEMI : UI.REG);
-        name.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2);
-        nl.topMargin = UI.dp(this, 4);
-        col.addView(name, nl);
-        col.setContentDescription(t.name + " रंग" + (on ? ", चुना हुआ" : ""));
-        col.setBackground(UI.press(this, null, 12));
-        col.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                progress().colours = t.id;
-                if (UI.applyTheme(SettingsActivity.this, progress().theme, t.id)) recreate();
-            }
-        });
-        return col;
     }
 
     private void changed() {

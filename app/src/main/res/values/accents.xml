@@ -24,8 +24,8 @@
         <item name="android:colorPrimary">#FF832D71</item>
     </style>
     <style name="Accent.plum.Dark">
-        <item name="android:colorAccent">#FFDD98CF</item>
-        <item name="android:colorPrimary">#FFDD98CF</item>
+        <item name="android:colorAccent">#FFDC98CF</item>
+        <item name="android:colorPrimary">#FFDC98CF</item>
     </style>
     <style name="Accent.slate">
         <item name="android:colorAccent">#FF2A5180</item>
