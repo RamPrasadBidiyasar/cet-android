@@ -65,6 +65,8 @@ public final class Progress {
     public boolean lastWasNote;
     /** Light or dark look: "system" (follow the phone), "light" or "dark". */
     public String theme = "system";
+    /** Colour theme id from ui.Themes: "indigo" (the original), "teal", "plum", "slate" or "clay". */
+    public String colours = "indigo";
     /** Notes reader text size step: 0 small, 1 normal, 2 large. */
     public int noteSize = 1;
     /** How the learner takes mocks: "omr" (bubble sheet) or "app" (one question at a time). */

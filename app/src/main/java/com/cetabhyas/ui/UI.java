@@ -37,27 +37,64 @@ public final class UI {
     public static final int ON_NAVY = 0xFFFFFFFF;
     /** Whether the dark palette is in use. */
     public static boolean dark;
+    /** The colour theme in use, an id from {@link Themes}. */
+    public static String colours = Themes.INDIGO;
 
     static {
-        palette(false);
+        palette(false, Themes.INDIGO);
     }
 
-    /** Picks light or dark from Progress.theme and the phone's night mode; true if that changed the palette. */
-    public static boolean applyTheme(Context c, String mode) {
+    /**
+     * Picks light or dark from Progress.theme and the phone's night mode, and the colour theme from Progress.colours;
+     * true if that changed the palette.
+     */
+    public static boolean applyTheme(Context c, String mode, String colourTheme) {
         int night = c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
         boolean d = Shade.dark(mode, night == android.content.res.Configuration.UI_MODE_NIGHT_YES);
-        if (d == dark) return false;
-        palette(d);
+        String id = Themes.of(colourTheme).id;
+        if (d == dark && id.equals(colours)) return false;
+        palette(d, id);
         return true;
     }
 
-    /** A colour written for the light theme, as it should look in the current theme. */
+    /** A colour written for the light theme, as it should look in light or dark. For green, red and saffron. */
     public static int dk(int light) {
         return dark ? Shade.flip(light) : light;
     }
 
-    private static void palette(boolean d) {
+    /** A paper, line or text grey written for the light theme, in the current mode and colour theme. */
+    public static int nt(int light) {
+        return Themes.neutral(colours, dk(light));
+    }
+
+    /** A shade of the main colour written for the light theme, in the current mode and colour theme. */
+    public static int br(int light) {
+        return Themes.brand(colours, dk(light), dark);
+    }
+
+    private static void palette(boolean d, String id) {
         dark = d;
+        colours = id;
+        base(d);
+        PAPER = Themes.neutral(id, PAPER); CARD = Themes.neutral(id, CARD); LINE = Themes.neutral(id, LINE);
+        LINE_OPT = Themes.neutral(id, LINE_OPT); LINE_SOFT = Themes.neutral(id, LINE_SOFT);
+        DIVIDER = Themes.neutral(id, DIVIDER); BTN_LINE = Themes.neutral(id, BTN_LINE); HOVER = Themes.neutral(id, HOVER);
+        CHIP_BG = Themes.neutral(id, CHIP_BG); INK = Themes.neutral(id, INK); INK2 = Themes.neutral(id, INK2);
+        MUTED = Themes.neutral(id, MUTED); BODY = Themes.neutral(id, BODY); DISABLED_BG = Themes.neutral(id, DISABLED_BG);
+        DISABLED_INK = Themes.neutral(id, DISABLED_INK); SKIPPED = Themes.neutral(id, SKIPPED);
+        INDIGO = Themes.brand(id, INDIGO, d); INDIGO_DARK = Themes.brand(id, INDIGO_DARK, d);
+        INDIGO_SOFT = Themes.brand(id, INDIGO_SOFT, d); INDIGO_BG = Themes.brand(id, INDIGO_BG, d);
+        INDIGO_ON = Themes.brand(id, INDIGO_ON, d); NAVY = Themes.brand(id, NAVY, d); NAVY_TRACK = Themes.brand(id, NAVY_TRACK, d);
+        NAVY_SOFT = Themes.brand(id, NAVY_SOFT, d);
+    }
+
+    /** A colour theme's paper and main colour in the current light or dark mode, for its swatch in Settings. */
+    public static int[] swatch(String id) {
+        return new int[] {Themes.neutral(id, dark ? 0xFF141311 : 0xFFF7F4EE), Themes.brand(id, dark ? 0xFFA4A7F6 : 0xFF3B3FB6, dark)};
+    }
+
+    /** The original indigo palette, light or dark; {@link #palette} then tints it to the colour theme. */
+    private static void base(boolean d) {
         if (!d) {
             PAPER = 0xFFF7F4EE; CARD = 0xFFFFFFFF; LINE = 0xFFE7E1D6; LINE_OPT = 0xFFE2DBCE; LINE_SOFT = 0xFFEFEAE1;
             DIVIDER = 0xFFECE6DA; BTN_LINE = 0xFFD9D2C4; HOVER = 0xFFF4F0E8; CHIP_BG = 0xFFEFEAE1;
@@ -260,10 +297,10 @@ public final class UI {
 
     /** Filter chip (.chip on the Subjects and Notes boards): 13px 600, 34 tall, ink when on. */
     public static TextView chip(Context c, CharSequence s, boolean on) {
-        TextView t = text(c, s, 13, on ? CARD : dk(0xFF3E3A34), SEMI);
+        TextView t = text(c, s, 13, on ? CARD : nt(0xFF3E3A34), SEMI);
         t.setGravity(Gravity.CENTER);
         t.setMinHeight(dp(c, 34));
-        t.setBackground(press(c, on ? rr(c, INK, 999) : outline(c, CARD, 999, dk(0xFFE0D9CC), 1), 999));
+        t.setBackground(press(c, on ? rr(c, INK, 999) : outline(c, CARD, 999, nt(0xFFE0D9CC), 1), 999));
         pad(t, 12, 0, 12, 0);
         return t;
     }

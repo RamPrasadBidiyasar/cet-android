@@ -215,7 +215,7 @@ public class TopicActivity extends BaseActivity {
             dots.setContentDescription("स्तर " + level + " / 5");
             for (int d = 0; d < 5; d++) {
                 View dot = new View(this);
-                dot.setBackground(UI.rr(this, d < level ? UI.INDIGO : UI.dk(0xFFE4DFF5), 4));
+                dot.setBackground(UI.rr(this, d < level ? UI.INDIGO : UI.br(0xFFE4DFF5), 4));
                 LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(UI.dp(this, 8), UI.dp(this, 8));
                 if (d > 0) dl.leftMargin = UI.dp(this, 3);
                 dots.addView(dot, dl);

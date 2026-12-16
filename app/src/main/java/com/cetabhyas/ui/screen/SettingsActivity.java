@@ -8,17 +8,21 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.TimePicker;
 import android.widget.Toast;
+import com.cetabhyas.R;
 import com.cetabhyas.alarm.Reminder;
 import com.cetabhyas.exam.Plan;
 import com.cetabhyas.store.Progress;
 import com.cetabhyas.store.Store;
 import com.cetabhyas.ui.BaseActivity;
 import com.cetabhyas.ui.Shade;
+import com.cetabhyas.ui.Themes;
 import com.cetabhyas.ui.UI;
 import java.util.Locale;
 
@@ -55,7 +59,7 @@ public class SettingsActivity extends BaseActivity {
         UI.add(body, goal, 16);
 
         // Look
-        LinearLayout look = card("रूप", "गहरा रूप रात में आँखों पर कम ज़ोर डालता है। ‘फ़ोन जैसा’ फ़ोन की सेटिंग मानता है।");
+        LinearLayout look = card("रूप और रंग", "गहरा रूप रात में आँखों पर कम ज़ोर डालता है। रंग बदलने पर पूरा ऐप उसी रंग में ढल जाता है।");
         LinearLayout modes = UI.row(this);
         String[][] options = {{Shade.SYSTEM, "फ़ोन जैसा"}, {Shade.LIGHT, "हल्का"}, {Shade.DARK, "गहरा"}};
         for (int k = 0; k < options.length; k++) {
@@ -65,7 +69,7 @@ public class SettingsActivity extends BaseActivity {
                 @Override
                 public void onClick(View v) {
                     progress().theme = mode;
-                    if (UI.applyTheme(SettingsActivity.this, mode)) recreate();
+                    if (UI.applyTheme(SettingsActivity.this, mode, progress().colours)) recreate();
                     else render();
                 }
             });
@@ -74,6 +78,10 @@ public class SettingsActivity extends BaseActivity {
             modes.addView(chip, cl);
         }
         UI.add(look, modes, 12);
+        UI.add(look, UI.text(this, "रंग", 14, UI.INK2, UI.SEMI), 16);
+        LinearLayout swatches = UI.row(this);
+        for (final Themes.Theme t : Themes.ALL) swatches.addView(swatch(t, t.id.equals(UI.colours)), UI.lpW(1));
+        UI.add(look, swatches, 8);
         UI.add(body, look, 16);
 
         // Reminder
@@ -195,13 +203,50 @@ public class SettingsActivity extends BaseActivity {
         blocked.setVisibility(note == null ? View.GONE : View.VISIBLE);
     }
 
+    /** One colour theme: its main colour as a dot on its own paper, named below; ticked when in use. */
+    private View swatch(final Themes.Theme t, boolean on) {
+        int[] c = UI.swatch(t.id);
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER_HORIZONTAL);
+        UI.pad(col, 0, 6, 0, 6);
+        FrameLayout ring = new FrameLayout(this);
+        ring.setBackground(UI.outline(this, c[0], 999, on ? UI.INK : UI.LINE, on ? 2 : 1));
+        View dot = new View(this);
+        dot.setBackground(UI.rr(this, c[1], 999));
+        FrameLayout.LayoutParams dl = new FrameLayout.LayoutParams(UI.dp(this, 26), UI.dp(this, 26), Gravity.CENTER);
+        ring.addView(dot, dl);
+        if (on) {
+            ImageView tick = new ImageView(this);
+            tick.setImageResource(R.drawable.ic_tick);
+            tick.setColorFilter(UI.dark ? c[0] : 0xFFFFFFFF);
+            ring.addView(tick, new FrameLayout.LayoutParams(UI.dp(this, 16), UI.dp(this, 16), Gravity.CENTER));
+        }
+        col.addView(ring, new LinearLayout.LayoutParams(UI.dp(this, 44), UI.dp(this, 44)));
+        TextView name = UI.text(this, t.name, 13, on ? UI.INK : UI.MUTED, on ? UI.SEMI : UI.REG);
+        name.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2);
+        nl.topMargin = UI.dp(this, 4);
+        col.addView(name, nl);
+        col.setContentDescription(t.name + " रंग" + (on ? ", चुना हुआ" : ""));
+        col.setBackground(UI.press(this, null, 12));
+        col.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                progress().colours = t.id;
+                if (UI.applyTheme(SettingsActivity.this, progress().theme, t.id)) recreate();
+            }
+        });
+        return col;
+    }
+
     private void changed() {
         Store.save(this);
         Reminder.schedule(this);
     }
 
     private void confirmReset() {
-        new AlertDialog.Builder(this, UI.dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert)
+        AlertDialog dialog = new AlertDialog.Builder(this, UI.dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert)
                 .setTitle("सारी प्रगति मिटाएँ?")
                 .setMessage("यह वापस नहीं होगा। सभी उत्तर, रिवीजन कार्ड, मॉक और स्ट्रीक हट जाएँगे।")
                 .setNegativeButton("रहने दें", null)
@@ -215,5 +260,7 @@ public class SettingsActivity extends BaseActivity {
                     }
                 })
                 .show();
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setTextColor(UI.WRONG);
+        dialog.getButton(DialogInterface.BUTTON_NEGATIVE).setTextColor(UI.INDIGO);
     }
 }

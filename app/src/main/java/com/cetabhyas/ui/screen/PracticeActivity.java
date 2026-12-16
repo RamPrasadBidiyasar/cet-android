@@ -204,7 +204,7 @@ public class PracticeActivity extends BaseActivity {
         for (int k = 0; k < segs.getChildCount(); k++) {
             char r = results[k];
             if (timed && (r == 'r' || r == 'w')) r = 'a';
-            int c = r == 'a' ? UI.dk(0xFF9A9DE6) : r == 'r' ? UI.CORRECT : r == 'w' ? UI.WRONG_SEG : r == 's' ? UI.SKIPPED : k == i ? UI.INDIGO : UI.DISABLED_BG;
+            int c = r == 'a' ? UI.br(0xFF9A9DE6) : r == 'r' ? UI.CORRECT : r == 'w' ? UI.WRONG_SEG : r == 's' ? UI.SKIPPED : k == i ? UI.INDIGO : UI.DISABLED_BG;
             segs.getChildAt(k).setBackground(UI.rr(this, c, 4));
         }
     }
@@ -340,7 +340,7 @@ public class PracticeActivity extends BaseActivity {
         });
         links.addView(notes);
         if (!ok) {
-            TextView added = UI.text(this, "रिवीजन में जुड़ा · कल फिर आएगा", 13, UI.dk(0xFF4A4640), UI.SEMI);
+            TextView added = UI.text(this, "रिवीजन में जुड़ा · कल फिर आएगा", 13, UI.nt(0xFF4A4640), UI.SEMI);
             added.setBackground(UI.rr(this, UI.CARD, 8));
             UI.pad(added, 10, 4, 10, 4);
             links.addView(added);
@@ -463,7 +463,7 @@ public class PracticeActivity extends BaseActivity {
                 : wrong + " प्रश्न रिवीजन में जोड़े गए। ये कल, फिर 3, 7 और 21 दिन बाद दोबारा आएँगे — हर बार सही होने पर अगली सीढ़ी।";
         LinearLayout noteCard = UI.card(this, 14);
         UI.pad(noteCard, 14, 12, 14, 12);
-        noteCard.addView(UI.lines(UI.text(this, note, 14, UI.dk(0xFF3E3A34), UI.REG), 1.3f));
+        noteCard.addView(UI.lines(UI.text(this, note, 14, UI.nt(0xFF3E3A34), UI.REG), 1.3f));
         UI.add(body, noteCard, 18);
         if (timed) UI.add(body, review(), 18);
 

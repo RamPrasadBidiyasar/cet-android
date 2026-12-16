@@ -84,14 +84,14 @@ public class MocksActivity extends BaseActivity {
                 seg.addView(segment("ऐप में टैप करें", "app"), UI.lpW(1));
                 seg.addView(segment("OMR शीट पर", "omr"), UI.lpW(1));
                 UI.add(card, seg, 12);
-                TextView note = UI.lines(UI.text(this, "omr".equals(p.mockMode) ? NOTE_OMR : NOTE_APP, 13, UI.dk(0xFF3E3A34), UI.REG), 1.3f);
+                TextView note = UI.lines(UI.text(this, "omr".equals(p.mockMode) ? NOTE_OMR : NOTE_APP, 13, UI.nt(0xFF3E3A34), UI.REG), 1.3f);
                 note.setBackground(UI.rr(this, UI.PAPER, 10));
                 UI.pad(note, 10, 8, 10, 8);
                 UI.add(card, note, 12);
             } else {
                 long left = running.remainingMs(System.currentTimeMillis()) / 60000;
                 TextView note = UI.lines(UI.text(this, "यह मॉक अधूरा है (" + ("omr".equals(running.mode) ? "OMR" : "ऐप") + " मोड) · लगभग " + left
-                        + " मिनट बचे · " + running.answeredCount() + " उत्तर भरे", 13, UI.dk(0xFF3E3A34), UI.REG), 1.3f);
+                        + " मिनट बचे · " + running.answeredCount() + " उत्तर भरे", 13, UI.nt(0xFF3E3A34), UI.REG), 1.3f);
                 note.setBackground(UI.rr(this, UI.PAPER, 10));
                 UI.pad(note, 10, 8, 10, 8);
                 UI.add(card, note, 12);
@@ -164,7 +164,7 @@ public class MocksActivity extends BaseActivity {
         boolean scored = false;
         final MockSession s = d.paper > 0 ? p.mocks.get(d.paper) : null;
         if (isExam) {
-            dot = UI.INK; bg = UI.dk(0xFFE9E9FB); ink = UI.dark ? UI.INDIGO : UI.NAVY; bold = true; right = "";
+            dot = UI.INK; bg = UI.br(0xFFE9E9FB); ink = UI.dark ? UI.INDIGO : UI.NAVY; bold = true; right = "";
         } else if (d.paper == 0) {
             dot = UI.SAFFRON; bg = UI.dk(0xFFFFF8EE); ink = UI.dk(0xFF8A4A06); right = "";
         } else if (done.contains(d.paper)) {
@@ -178,11 +178,11 @@ public class MocksActivity extends BaseActivity {
             dot = UI.INDIGO; bg = UI.INDIGO_BG; ink = UI.INDIGO; bold = true;
             right = s != null && !s.untouched() ? "जारी" : "अगला";
         } else {
-            dot = UI.CARD; bg = UI.CARD; ink = UI.MUTED; ring = UI.dk(0xFFB9B1A3);
+            dot = UI.CARD; bg = UI.CARD; ink = UI.MUTED; ring = UI.nt(0xFFB9B1A3);
             right = s != null && !s.untouched() ? "अधूरा" : "—";
         }
         LinearLayout col = UI.col(this);
-        col.addView(UI.divider(this, UI.dk(0xFFF1ECE3)));
+        col.addView(UI.divider(this, UI.nt(0xFFF1ECE3)));
         LinearLayout r = UI.row(this);
         UI.pad(r, 14, 7, 14, 7);
         r.setMinimumHeight(UI.dp(this, 42));

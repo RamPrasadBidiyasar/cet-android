@@ -19,6 +19,46 @@ public final class Shade {
      * tinted backgrounds do not glow.
      */
     public static int flip(int argb) {
+        float[] hsl = toHsl(argb);
+        float nl = .10f + .80f * (1 - hsl[2]);
+        float ns = hsl[1] * .85f;
+        return (argb & 0xFF000000) | hsl(hsl[0], ns, nl);
+    }
+
+    /**
+     * The same colour in another hue: hue set to {@code hueDeg}, saturation times {@code satScale}, and lightness
+     * chosen so its brightness (relative luminance) stays as it was. Text and backgrounds tuned for contrast in one
+     * hue therefore keep that contrast in any other.
+     */
+    public static int rehue(int argb, float hueDeg, float satScale) {
+        float[] hsl = toHsl(argb);
+        float h = ((hueDeg % 360) + 360) % 360 / 360f, s = Math.min(1f, hsl[1] * satScale);
+        double target = luminance(argb);
+        float lo = 0, hi = 1;
+        for (int i = 0; i < 24; i++) {
+            float mid = (lo + hi) / 2;
+            if (luminance(hsl(h, s, mid)) < target) lo = mid; else hi = mid;
+        }
+        int a = hsl(h, s, lo), b = hsl(h, s, hi);
+        return (argb & 0xFF000000) | (Math.abs(luminance(a) - target) <= Math.abs(luminance(b) - target) ? a : b);
+    }
+
+    /** Relative luminance (WCAG), 0–1, ignoring alpha. */
+    public static double luminance(int argb) {
+        return .2126 * lin((argb >> 16) & 0xFF) + .7152 * lin((argb >> 8) & 0xFF) + .0722 * lin(argb & 0xFF);
+    }
+
+    /** Hue in degrees, 0–360. */
+    public static float hue(int argb) {
+        return toHsl(argb)[0] * 360;
+    }
+
+    private static double lin(int v) {
+        double c = v / 255.0;
+        return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
+    }
+
+    private static float[] toHsl(int argb) {
         float r = ((argb >> 16) & 0xFF) / 255f, g = ((argb >> 8) & 0xFF) / 255f, b = (argb & 0xFF) / 255f;
         float max = Math.max(r, Math.max(g, b)), min = Math.min(r, Math.min(g, b));
         float l = (max + min) / 2, h = 0, s = 0;
@@ -30,9 +70,7 @@ public final class Shade {
             else h = (r - g) / d + 4;
             h /= 6;
         }
-        float nl = .10f + .80f * (1 - l);
-        float ns = s * .85f;
-        return (argb & 0xFF000000) | hsl(h, ns, nl);
+        return new float[] {h, s, l};
     }
 
     /** HSL lightness, 0–1. */

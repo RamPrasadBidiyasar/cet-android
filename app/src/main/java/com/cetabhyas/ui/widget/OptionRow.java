@@ -58,7 +58,7 @@ public class OptionRow extends LinearLayout {
         setBackground(UI.press(c, UI.outline(c, bg, 14, border, 1.5f), 14));
         boolean filled = state == RIGHT || state == WRONG;
         circle.setBackground(filled ? UI.rr(c, state == RIGHT ? UI.CORRECT : UI.WRONG, 14)
-                : state == SELECTED ? UI.rr(c, UI.INDIGO, 14) : UI.outline(c, 0, 14, UI.dk(0xFFCFC7B8), 1.5f));
+                : state == SELECTED ? UI.rr(c, UI.INDIGO, 14) : UI.outline(c, 0, 14, UI.nt(0xFFCFC7B8), 1.5f));
         letter.setVisibility(filled ? GONE : VISIBLE);
         letter.setTextColor(state == SELECTED ? UI.CARD : UI.INK);
         tick.setVisibility(state == RIGHT ? VISIBLE : GONE);

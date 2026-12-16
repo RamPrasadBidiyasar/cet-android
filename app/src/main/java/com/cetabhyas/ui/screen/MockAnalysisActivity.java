@@ -33,7 +33,7 @@ import java.util.Map;
 
 /** A submitted mock's result (board 8): score, trend, three lessons, subject table, format accuracy, next steps. */
 public class MockAnalysisActivity extends BaseActivity {
-    private static final int ROW_WEAK_BG = 0xFFFDF1EC, SLOW = 0xFF9A4A06, ON_NAVY = 0xFFC9CBF2;
+    private static final int ROW_WEAK_BG = 0xFFFDF1EC, SLOW = 0xFF9A4A06;
     private LinearLayout body;
     private List<Question> qs;
     private MockSession s;
@@ -142,12 +142,12 @@ public class MockAnalysisActivity extends BaseActivity {
         LinearLayout top = UI.row(this);
         top.setGravity(Gravity.BOTTOM);
         LinearLayout left = UI.col(this);
-        left.addView(UI.text(this, "कुल अंक (नेगेटिव काटकर)", 13, ON_NAVY, UI.REG));
+        left.addView(UI.text(this, "कुल अंक (नेगेटिव काटकर)", 13, UI.NAVY_SOFT, UI.REG));
         SpannableStringBuilder big = new SpannableStringBuilder(Stats.marks(r.marks));
         int end = big.length();
         big.append(" / ").append(String.valueOf(qs.size() * 2));
         big.setSpan(new android.text.style.AbsoluteSizeSpan(18, true), end, big.length(), 0);
-        big.setSpan(new android.text.style.ForegroundColorSpan(ON_NAVY), end, big.length(), 0);
+        big.setSpan(new android.text.style.ForegroundColorSpan(UI.NAVY_SOFT), end, big.length(), 0);
         TextView score = UI.text(this, big, 44, UI.ON_NAVY, UI.BOLD);
         score.setIncludeFontPadding(false);
         left.addView(score);
@@ -158,7 +158,7 @@ public class MockAnalysisActivity extends BaseActivity {
             top.addView(UI.pill(this, delta, 13, up ? 0xFF2F8A5C : 0xFFB83A1E, UI.ON_NAVY));
         }
         c.addView(top);
-        BarView bar = new BarView(this, 0xFF34377A, UI.ON_NAVY);
+        BarView bar = new BarView(this, UI.NAVY_TRACK, UI.ON_NAVY);
         bar.set(Math.max(0, (float) (r.marks / (qs.size() * 2))), UI.ON_NAVY);
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, UI.dp(this, 8));
         bl.topMargin = UI.dp(this, 10);
@@ -174,7 +174,7 @@ public class MockAnalysisActivity extends BaseActivity {
             TextView u = UI.lines(UI.text(this, r.disqualified
                     ? r.unbubbled + " प्रश्नों में कोई गोला नहीं — असली परीक्षा में यह अयोग्यता होती। हर प्रश्न में कम-से-कम E भरें।"
                     : r.unbubbled + " प्रश्नों में कोई गोला नहीं — हर एक पर ⅔ अंक कटे। अगली बार E भरें।", 13, UI.ON_NAVY, UI.REG), 1.3f);
-            u.setBackground(UI.rr(this, r.disqualified ? 0xFFB83A1E : 0xFF34377A, 10));
+            u.setBackground(UI.rr(this, r.disqualified ? 0xFFB83A1E : UI.NAVY_TRACK, 10));
             UI.pad(u, 10, 8, 10, 8);
             UI.add(c, u, 10);
         }
@@ -185,7 +185,7 @@ public class MockAnalysisActivity extends BaseActivity {
         LinearLayout t = UI.col(this);
         t.setGravity(Gravity.CENTER_HORIZONTAL);
         t.addView(UI.text(this, value, 20, color, UI.BOLD));
-        t.addView(UI.text(this, label, 12, ON_NAVY, UI.REG));
+        t.addView(UI.text(this, label, 12, UI.NAVY_SOFT, UI.REG));
         return t;
     }
 
@@ -319,7 +319,7 @@ public class MockAnalysisActivity extends BaseActivity {
             boolean isWeak = weak.contains(e.getKey());
             Integer m = minutes.get(e.getKey());
             int min = m == null ? 0 : m;
-            c.addView(UI.divider(this, UI.dk(0xFFF1ECE3)));
+            c.addView(UI.divider(this, UI.nt(0xFFF1ECE3)));
             c.addView(tableRow(Subjects.rowName(e.getKey()), v[0] + "/" + v[1] + "/" + (v[2] + v[3]),
                     Stats.marks(Scoring.subjectMarks(v)), min + "m",
                     isWeak ? UI.WRONG_INK : UI.INK, isWeak ? UI.WRONG_INK : UI.INK, e.getKey().equals(slow) ? UI.dk(SLOW) : UI.INK,
@@ -413,7 +413,7 @@ public class MockAnalysisActivity extends BaseActivity {
                 fg = UI.WRONG_INK;
             } else if (a == Scoring.LEFT_E) {
                 mine = "E";
-                bg = UI.dk(0xFFF1ECE3);
+                bg = UI.nt(0xFFF1ECE3);
                 fg = UI.INK2;
             } else if (a == q.answerIndex) {
                 mine = "सही · " + letters.charAt(a);

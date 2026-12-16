@@ -59,7 +59,7 @@ public class RevisionActivity extends BaseActivity {
         UI.pad(dark, 12, 10, 12, 10);
         cardsLeft = UI.text(this, "", 20, UI.CARD, UI.BOLD);
         dark.addView(cardsLeft);
-        dark.addView(UI.text(this, "फ़्लैशकार्ड (PYQ)", 12, UI.dk(0xFFD8D3CA), UI.REG));
+        dark.addView(UI.text(this, "फ़्लैशकार्ड (PYQ)", 12, UI.nt(0xFFD8D3CA), UI.REG));
         tiles.addView(dark, UI.lpW(1));
         LinearLayout wrong = UI.col(this);
         wrong.setBackground(UI.press(this, UI.outline(this, UI.CARD, 14, UI.LINE, 1), 14));
@@ -317,7 +317,7 @@ public class RevisionActivity extends BaseActivity {
     }
 
     private View arrow() {
-        TextView a = UI.text(this, "→", 13, UI.dk(0xFFB0A898), UI.BOLD);
+        TextView a = UI.text(this, "→", 13, UI.nt(0xFFB0A898), UI.BOLD);
         UI.pad(a, 4, 0, 4, 0);
         return a;
     }

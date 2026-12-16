@@ -49,6 +49,7 @@ public class ProgressCodecTest {
         p.lastNoteAt = 0.37f;
         p.lastWasNote = true;
         p.theme = "dark";
+        p.colours = "teal";
         p.noteSize = 2;
         p.goal = 80;
         p.remind = false;
@@ -76,6 +77,7 @@ public class ProgressCodecTest {
         assertEquals(0.37f, d.lastNoteAt, 0.0001f);
         assertEquals(true, d.lastWasNote);
         assertEquals("dark", d.theme);
+        assertEquals("teal", d.colours);
         assertEquals(2, d.noteSize);
         assertEquals(80, d.goal);
         assertFalse(d.remind);
@@ -103,6 +105,7 @@ public class ProgressCodecTest {
         assertTrue(d.remind);
         assertEquals(19, d.remindHour);
         assertTrue(d.attempts.isEmpty());
+        assertEquals("indigo", d.colours);
     }
 
     @Test

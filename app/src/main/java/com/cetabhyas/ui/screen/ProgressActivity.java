@@ -268,9 +268,9 @@ public class ProgressActivity extends BaseActivity {
                 int bg, ink;
                 switch (cells[i]) {
                     case ProgressStats.MET: bg = UI.INDIGO; ink = UI.CARD; break;
-                    case ProgressStats.SOME: bg = UI.dk(SOFT_BAR); ink = UI.INK; break;
-                    case ProgressStats.FUTURE: bg = 0; ink = UI.dk(0xFF8A8478); break;
-                    default: bg = UI.dk(0xFFF1ECE3); ink = UI.dk(0xFF8A8478);
+                    case ProgressStats.SOME: bg = UI.br(SOFT_BAR); ink = UI.INK; break;
+                    case ProgressStats.FUTURE: bg = 0; ink = UI.nt(0xFF8A8478); break;
+                    default: bg = UI.nt(0xFFF1ECE3); ink = UI.nt(0xFF8A8478);
                 }
                 if (day == today && cells[i] != ProgressStats.MET) {
                     cell.setBackground(UI.outline(this, bg == 0 ? UI.CARD : bg, 7, UI.SAFFRON, 2));
@@ -371,7 +371,7 @@ public class ProgressActivity extends BaseActivity {
             View bar = new View(this);
             float top = UI.dp(this, 6), bottom = UI.dp(this, 3);
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-            g.setColor(k == v.length - 1 ? UI.INDIGO : UI.dk(SOFT_BAR));
+            g.setColor(k == v.length - 1 ? UI.INDIGO : UI.br(SOFT_BAR));
             g.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});
             bar.setBackground(g);
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, Math.max(UI.dp(this, 2), Math.round(UI.dp(this, 82) * v[k] / (float) max)));

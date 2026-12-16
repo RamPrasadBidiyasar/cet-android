@@ -35,6 +35,7 @@ public final class ProgressCodec {
         line(b, "s", "lastNoteAt", String.valueOf(p.lastNoteAt));
         line(b, "s", "lastWasNote", p.lastWasNote ? "1" : "0");
         line(b, "s", "theme", p.theme);
+        line(b, "s", "colours", p.colours);
         line(b, "s", "noteSize", String.valueOf(p.noteSize));
         line(b, "s", "mockMode", p.mockMode);
         return b.toString();
@@ -118,6 +119,7 @@ public final class ProgressCodec {
             case "lastTopic": p.lastTopic = v; break;
             case "lastNote": p.lastNote = v; break;
             case "theme": p.theme = v; break;
+            case "colours": p.colours = v; break;
             case "lastWasNote": p.lastWasNote = "1".equals(v); break;
             case "lastNoteAt": p.lastNoteAt = Math.max(0f, Math.min(1f, Float.parseFloat(v))); break;
             case "noteSize": p.noteSize = Math.max(0, Math.min(2, Integer.parseInt(v))); break;
