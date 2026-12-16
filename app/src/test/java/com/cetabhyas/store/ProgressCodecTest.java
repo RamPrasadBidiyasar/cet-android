@@ -47,6 +47,8 @@ public class ProgressCodecTest {
         p.noteRead.put("ind_pol/06", 42);
         p.lastNote = "ind_pol/06";
         p.lastNoteAt = 0.37f;
+        p.lastWasNote = true;
+        p.theme = "dark";
         p.noteSize = 2;
         p.goal = 80;
         p.remind = false;
@@ -72,6 +74,8 @@ public class ProgressCodecTest {
         assertEquals(Integer.valueOf(42), d.noteRead.get("ind_pol/06"));
         assertEquals("ind_pol/06", d.lastNote);
         assertEquals(0.37f, d.lastNoteAt, 0.0001f);
+        assertEquals(true, d.lastWasNote);
+        assertEquals("dark", d.theme);
         assertEquals(2, d.noteSize);
         assertEquals(80, d.goal);
         assertFalse(d.remind);

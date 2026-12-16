@@ -165,9 +165,9 @@ public class NotesActivity extends BaseActivity {
     /** The board's little page drawing: heading line, text lines, one highlighted line. */
     private View thumb() {
         LinearLayout th = UI.col(this);
-        th.setBackground(UI.outline(this, 0xFFF1ECE3, 6, 0xFFE0D9CC, 1));
+        th.setBackground(UI.outline(this, UI.dk(0xFFF1ECE3), 6, UI.dk(0xFFE0D9CC), 1));
         UI.pad(th, 7, 8, 7, 8);
-        int[][] lines = {{0xFF3B3FB6, 70, 4}, {0xFFCFC7B8, 100, 3}, {0xFFCFC7B8, 100, 3}, {0xFFF2D38A, 80, 3}, {0xFFCFC7B8, 100, 3}};
+        int[][] lines = {{UI.dk(0xFF3B3FB6), 70, 4}, {UI.dk(0xFFCFC7B8), 100, 3}, {UI.dk(0xFFCFC7B8), 100, 3}, {UI.dk(0xFFF2D38A), 80, 3}, {UI.dk(0xFFCFC7B8), 100, 3}};
         for (int[] l : lines) {
             View v = new View(this);
             v.setBackground(UI.rr(this, l[0], 2));
@@ -270,7 +270,7 @@ public class NotesActivity extends BaseActivity {
     private View row(String dotText, int dotBg, int dotFg, String title, String meta, int count, String what,
                      View.OnClickListener onPill, View.OnClickListener onRow) {
         LinearLayout col = UI.col(this);
-        col.addView(UI.divider(this, 0xFFF1ECE3));
+        col.addView(UI.divider(this, UI.dk(0xFFF1ECE3)));
         LinearLayout r = UI.row(this);
         UI.pad(r, 14, 8, 14, 8);
         r.setMinimumHeight(UI.dp(this, 44));

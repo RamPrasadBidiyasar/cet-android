@@ -61,6 +61,10 @@ public final class Progress {
     public String lastNote = "";
     /** Scroll position in {@link #lastNote}, 0–1. */
     public float lastNoteAt;
+    /** Whether the last thing opened was a notes chapter (else a practice set), for "जारी रखें". */
+    public boolean lastWasNote;
+    /** Light or dark look: "system" (follow the phone), "light" or "dark". */
+    public String theme = "system";
     /** Notes reader text size step: 0 small, 1 normal, 2 large. */
     public int noteSize = 1;
     /** How the learner takes mocks: "omr" (bubble sheet) or "app" (one question at a time). */

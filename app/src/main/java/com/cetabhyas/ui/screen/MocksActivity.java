@@ -84,14 +84,14 @@ public class MocksActivity extends BaseActivity {
                 seg.addView(segment("ऐप में टैप करें", "app"), UI.lpW(1));
                 seg.addView(segment("OMR शीट पर", "omr"), UI.lpW(1));
                 UI.add(card, seg, 12);
-                TextView note = UI.lines(UI.text(this, "omr".equals(p.mockMode) ? NOTE_OMR : NOTE_APP, 13, 0xFF3E3A34, UI.REG), 1.3f);
+                TextView note = UI.lines(UI.text(this, "omr".equals(p.mockMode) ? NOTE_OMR : NOTE_APP, 13, UI.dk(0xFF3E3A34), UI.REG), 1.3f);
                 note.setBackground(UI.rr(this, UI.PAPER, 10));
                 UI.pad(note, 10, 8, 10, 8);
                 UI.add(card, note, 12);
             } else {
                 long left = running.remainingMs(System.currentTimeMillis()) / 60000;
                 TextView note = UI.lines(UI.text(this, "यह मॉक अधूरा है (" + ("omr".equals(running.mode) ? "OMR" : "ऐप") + " मोड) · लगभग " + left
-                        + " मिनट बचे · " + running.answeredCount() + " उत्तर भरे", 13, 0xFF3E3A34, UI.REG), 1.3f);
+                        + " मिनट बचे · " + running.answeredCount() + " उत्तर भरे", 13, UI.dk(0xFF3E3A34), UI.REG), 1.3f);
                 note.setBackground(UI.rr(this, UI.PAPER, 10));
                 UI.pad(note, 10, 8, 10, 8);
                 UI.add(card, note, 12);
@@ -154,27 +154,35 @@ public class MocksActivity extends BaseActivity {
         return t;
     }
 
+    /** 40% of 300: the general qualifying mark. */
+    private static final double PASS_MARKS = 120;
+
     private View planRow(final Plan.MockDay d, boolean isExam, Progress p, Bank bank, Set<Integer> done, LocalDate today) {
         int dot, bg, ink, ring = 0;
         boolean bold = false;
         String right;
+        boolean scored = false;
         final MockSession s = d.paper > 0 ? p.mocks.get(d.paper) : null;
         if (isExam) {
-            dot = UI.INK; bg = 0xFFE9E9FB; ink = UI.NAVY; bold = true; right = "";
+            dot = UI.INK; bg = UI.dk(0xFFE9E9FB); ink = UI.dark ? UI.INDIGO : UI.NAVY; bold = true; right = "";
         } else if (d.paper == 0) {
-            dot = UI.SAFFRON; bg = 0xFFFFF8EE; ink = 0xFF8A4A06; right = "";
+            dot = UI.SAFFRON; bg = UI.dk(0xFFFFF8EE); ink = UI.dk(0xFF8A4A06); right = "";
         } else if (done.contains(d.paper)) {
-            dot = UI.CORRECT; bg = UI.CARD; ink = UI.INK;
-            right = Stats.marks(Scoring.score(bank.mock(d.paper), s.answers).marks);
+            double marks = Scoring.score(bank.mock(d.paper), s.answers).marks;
+            dot = UI.CORRECT; bg = UI.CARD;
+            // Red below zero, saffron under the 40% (120) qualifying line, green above it.
+            ink = marks < 0 ? UI.WRONG : marks < PASS_MARKS ? UI.SAFFRON_INK : UI.CORRECT;
+            right = Stats.marks(marks);
+            scored = true;
         } else if (d.paper == selected) {
             dot = UI.INDIGO; bg = UI.INDIGO_BG; ink = UI.INDIGO; bold = true;
             right = s != null && !s.untouched() ? "जारी" : "अगला";
         } else {
-            dot = UI.CARD; bg = UI.CARD; ink = UI.MUTED; ring = 0xFFB9B1A3;
+            dot = UI.CARD; bg = UI.CARD; ink = UI.MUTED; ring = UI.dk(0xFFB9B1A3);
             right = s != null && !s.untouched() ? "अधूरा" : "—";
         }
         LinearLayout col = UI.col(this);
-        col.addView(UI.divider(this, 0xFFF1ECE3));
+        col.addView(UI.divider(this, UI.dk(0xFFF1ECE3)));
         LinearLayout r = UI.row(this);
         UI.pad(r, 14, 7, 14, 7);
         r.setMinimumHeight(UI.dp(this, 42));
@@ -182,15 +190,16 @@ public class MocksActivity extends BaseActivity {
         View dv = new View(this);
         dv.setBackground(ring != 0 ? UI.outline(this, dot, 5, ring, 1.5f) : UI.rr(this, dot, 5));
         r.addView(dv, new LinearLayout.LayoutParams(UI.dp(this, 10), UI.dp(this, 10)));
-        TextView date = UI.text(this, d.dateLabel, 13, isExam ? UI.NAVY : UI.INK2, UI.REG);
+        TextView date = UI.text(this, d.dateLabel, 13, isExam ? (UI.dark ? UI.INDIGO : UI.NAVY) : UI.INK2, UI.REG);
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(UI.dp(this, 70), ViewGroup.LayoutParams.WRAP_CONTENT);
         dl.leftMargin = UI.dp(this, 10);
         r.addView(date, dl);
-        TextView name = UI.lines(UI.text(this, d.label, 15, isExam ? UI.NAVY : UI.INK, bold ? UI.BOLD : UI.SEMI), 1.1f);
+        TextView name = UI.lines(UI.text(this, d.label, 15, isExam ? (UI.dark ? UI.INDIGO : UI.NAVY) : UI.INK, bold ? UI.BOLD : UI.SEMI), 1.1f);
         LinearLayout.LayoutParams nl = UI.lpW(1);
         nl.leftMargin = UI.dp(this, 10);
         r.addView(name, nl);
         if (!right.isEmpty()) r.addView(UI.text(this, right, 14, ink, UI.BOLD));
+        if (scored) r.addView(UI.text(this, " /300", 12, UI.MUTED, UI.REG));
         if (d.paper > 0) {
             r.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -221,14 +230,14 @@ public class MocksActivity extends BaseActivity {
             LinearLayout r = UI.row(this);
             for (int j = k; j < k + 2; j++) {
                 android.text.SpannableStringBuilder s = new android.text.SpannableStringBuilder(cells[j][0]);
-                s.setSpan(new android.text.style.ForegroundColorSpan(0xFF000000 | Integer.parseInt(cells[j][2], 16)), 0, s.length(), 0);
+                s.setSpan(new android.text.style.ForegroundColorSpan(UI.dk(0xFF000000 | Integer.parseInt(cells[j][2], 16))), 0, s.length(), 0);
                 s.setSpan(com.cetabhyas.ui.UI.boldSpan(), 0, s.length(), 0);
                 s.append(cells[j][1]);
                 r.addView(UI.text(this, s, 13, UI.INK, UI.REG), UI.lpW(1));
             }
             UI.add(box, r, 8);
         }
-        TextView warn = UI.lines(UI.text(this, "15 (10%) से ज़्यादा प्रश्नों में कोई गोला नहीं = अयोग्य", 13, 0xFF7E2612, UI.REG), 1.2f);
+        TextView warn = UI.lines(UI.text(this, "15 (10%) से ज़्यादा प्रश्नों में कोई गोला नहीं = अयोग्य", 13, UI.dk(0xFF7E2612), UI.REG), 1.2f);
         warn.setBackground(UI.rr(this, UI.WRONG_BG, 8));
         UI.pad(warn, 8, 6, 8, 6);
         UI.add(box, warn, 8);

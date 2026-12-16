@@ -21,20 +21,67 @@ import com.cetabhyas.R;
 public final class UI {
     private UI() {}
 
+    // The palette below is the light theme; applyTheme() swaps in the dark one. In the dark theme the brand and
+    // feedback colours turn light and CARD (the surface) is also the text colour on them, as in Material's dark scheme.
+    // NAVY cards stay dark in both, so text on them uses ON_NAVY, never CARD.
     // Surfaces and lines
-    public static final int PAPER = 0xFFF7F4EE, CARD = 0xFFFFFFFF, LINE = 0xFFE7E1D6, LINE_OPT = 0xFFE2DBCE,
-            LINE_SOFT = 0xFFEFEAE1, DIVIDER = 0xFFECE6DA, BTN_LINE = 0xFFD9D2C4, HOVER = 0xFFF4F0E8, CHIP_BG = 0xFFEFEAE1;
+    public static int PAPER, CARD, LINE, LINE_OPT, LINE_SOFT, DIVIDER, BTN_LINE, HOVER, CHIP_BG;
     // Text
-    public static final int INK = 0xFF1C1B19, INK2 = 0xFF5C574F, MUTED = 0xFF6B655C, BODY = 0xFF2E2B27,
-            DISABLED_BG = 0xFFE4DFD4, DISABLED_INK = 0xFF8A8478;
+    public static int INK, INK2, MUTED, BODY, DISABLED_BG, DISABLED_INK;
     // Brand
-    public static final int INDIGO = 0xFF3B3FB6, INDIGO_DARK = 0xFF2A2E8F, INDIGO_SOFT = 0xFFECE8F9, INDIGO_BG = 0xFFF3F2FD,
-            INDIGO_ON = 0xFFD6D8FA, NAVY = 0xFF1F2156, NAVY_TRACK = 0xFF34377A, NAVY_SOFT = 0xFFC9CBF2;
+    public static int INDIGO, INDIGO_DARK, INDIGO_SOFT, INDIGO_BG, INDIGO_ON, NAVY, NAVY_TRACK, NAVY_SOFT;
     // Feedback
-    public static final int CORRECT = 0xFF1F7A4D, CORRECT_BG = 0xFFE3F3EA, CORRECT_INK = 0xFF17603C,
-            WRONG = 0xFFB83A1E, WRONG_BG = 0xFFFBE8E2, WRONG_INK = 0xFF9A2F17, WRONG_SEG = 0xFFC2502C,
-            SAFFRON = 0xFFE8860C, SAFFRON_BG = 0xFFFFF4E5, SAFFRON_INK = 0xFF9A4A06, SAFFRON_ICON = 0xFFB45309,
-            WEAK = 0xFFD0612F, SKIPPED = 0xFFB8B0A2;
+    public static int CORRECT, CORRECT_BG, CORRECT_INK, WRONG, WRONG_BG, WRONG_INK, WRONG_SEG, SAFFRON, SAFFRON_BG,
+            SAFFRON_INK, SAFFRON_ICON, WEAK, SKIPPED;
+    /** Text on a NAVY card, in both themes. */
+    public static final int ON_NAVY = 0xFFFFFFFF;
+    /** Whether the dark palette is in use. */
+    public static boolean dark;
+
+    static {
+        palette(false);
+    }
+
+    /** Picks light or dark from Progress.theme and the phone's night mode; true if that changed the palette. */
+    public static boolean applyTheme(Context c, String mode) {
+        int night = c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        boolean d = Shade.dark(mode, night == android.content.res.Configuration.UI_MODE_NIGHT_YES);
+        if (d == dark) return false;
+        palette(d);
+        return true;
+    }
+
+    /** A colour written for the light theme, as it should look in the current theme. */
+    public static int dk(int light) {
+        return dark ? Shade.flip(light) : light;
+    }
+
+    private static void palette(boolean d) {
+        dark = d;
+        if (!d) {
+            PAPER = 0xFFF7F4EE; CARD = 0xFFFFFFFF; LINE = 0xFFE7E1D6; LINE_OPT = 0xFFE2DBCE; LINE_SOFT = 0xFFEFEAE1;
+            DIVIDER = 0xFFECE6DA; BTN_LINE = 0xFFD9D2C4; HOVER = 0xFFF4F0E8; CHIP_BG = 0xFFEFEAE1;
+            INK = 0xFF1C1B19; INK2 = 0xFF5C574F; MUTED = 0xFF6B655C; BODY = 0xFF2E2B27; DISABLED_BG = 0xFFE4DFD4;
+            DISABLED_INK = 0xFF8A8478;
+            INDIGO = 0xFF3B3FB6; INDIGO_DARK = 0xFF2A2E8F; INDIGO_SOFT = 0xFFECE8F9; INDIGO_BG = 0xFFF3F2FD;
+            INDIGO_ON = 0xFFD6D8FA; NAVY = 0xFF1F2156; NAVY_TRACK = 0xFF34377A; NAVY_SOFT = 0xFFC9CBF2;
+            CORRECT = 0xFF1F7A4D; CORRECT_BG = 0xFFE3F3EA; CORRECT_INK = 0xFF17603C;
+            WRONG = 0xFFB83A1E; WRONG_BG = 0xFFFBE8E2; WRONG_INK = 0xFF9A2F17; WRONG_SEG = 0xFFC2502C;
+            SAFFRON = 0xFFE8860C; SAFFRON_BG = 0xFFFFF4E5; SAFFRON_INK = 0xFF9A4A06; SAFFRON_ICON = 0xFFB45309;
+            WEAK = 0xFFD0612F; SKIPPED = 0xFFB8B0A2;
+        } else {
+            PAPER = 0xFF141311; CARD = 0xFF1F1D1A; LINE = 0xFF34302B; LINE_OPT = 0xFF3B3731; LINE_SOFT = 0xFF2B2824;
+            DIVIDER = 0xFF2D2A26; BTN_LINE = 0xFF48433C; HOVER = 0xFF292622; CHIP_BG = 0xFF2B2824;
+            INK = 0xFFEEEAE3; INK2 = 0xFFBDB6AA; MUTED = 0xFFA39C90; BODY = 0xFFDDD8CF; DISABLED_BG = 0xFF2F2C28;
+            DISABLED_INK = 0xFF7D776D;
+            INDIGO = 0xFFA4A7F6; INDIGO_DARK = 0xFFBDC0F9; INDIGO_SOFT = 0xFF2C2B54; INDIGO_BG = 0xFF23223F;
+            INDIGO_ON = 0xFF2E3178; NAVY = 0xFF252860; NAVY_TRACK = 0xFF3B3F88; NAVY_SOFT = 0xFFC9CBF2;
+            CORRECT = 0xFF74CF9F; CORRECT_BG = 0xFF17301F; CORRECT_INK = 0xFF95DCB4;
+            WRONG = 0xFFF28E72; WRONG_BG = 0xFF3B1E16; WRONG_INK = 0xFFF6A991; WRONG_SEG = 0xFFE2764F;
+            SAFFRON = 0xFFF5A63F; SAFFRON_BG = 0xFF3A2A12; SAFFRON_INK = 0xFFF6BD6E; SAFFRON_ICON = 0xFFF2A447;
+            WEAK = 0xFFE88A5C; SKIPPED = 0xFF6F695F;
+        }
+    }
 
     public static Typeface REG = Typeface.DEFAULT, SEMI = Typeface.DEFAULT_BOLD, BOLD = Typeface.DEFAULT_BOLD;
     private static boolean loaded;
@@ -113,7 +160,7 @@ public final class UI {
 
     /** Ripple on top of a background, for anything tappable. */
     public static Drawable press(Context c, Drawable bg, float radiusDp) {
-        return new RippleDrawable(ColorStateList.valueOf(0x14000000), bg, rr(c, 0xFF000000, radiusDp));
+        return new RippleDrawable(ColorStateList.valueOf(dark ? 0x22FFFFFF : 0x14000000), bg, rr(c, 0xFF000000, radiusDp));
     }
 
     public static void pressable(View v, float radiusDp) {
@@ -213,10 +260,10 @@ public final class UI {
 
     /** Filter chip (.chip on the Subjects and Notes boards): 13px 600, 34 tall, ink when on. */
     public static TextView chip(Context c, CharSequence s, boolean on) {
-        TextView t = text(c, s, 13, on ? CARD : 0xFF3E3A34, SEMI);
+        TextView t = text(c, s, 13, on ? CARD : dk(0xFF3E3A34), SEMI);
         t.setGravity(Gravity.CENTER);
         t.setMinHeight(dp(c, 34));
-        t.setBackground(press(c, on ? rr(c, INK, 999) : outline(c, CARD, 999, 0xFFE0D9CC, 1), 999));
+        t.setBackground(press(c, on ? rr(c, INK, 999) : outline(c, CARD, 999, dk(0xFFE0D9CC), 1), 999));
         pad(t, 12, 0, 12, 0);
         return t;
     }

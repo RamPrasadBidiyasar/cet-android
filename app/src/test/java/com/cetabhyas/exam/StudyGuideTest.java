@@ -102,11 +102,68 @@ public class StudyGuideTest {
     }
 
     @Test
-    public void practiceGoesToTheLeastCoveredTopic() throws Exception {
+    public void startedTopicStaysTheSuggestionUntilItsQuestionsAreDone() throws Exception {
+        Bank b = bank();
+        Progress p = new Progress();
+        answer(p, b, "rh-b0", true);
+        assertEquals("मेले", StudyGuide.next(b, p, notes(), 1).get(0).topic);
+        answer(p, b, "rh-b1", false);
+        answer(p, b, "rh-b2", true);
+        assertEquals("मेले", StudyGuide.next(b, p, notes(), 1).get(0).topic);
+        answer(p, b, "rh-b3", true);
+        assertEquals("दुर्ग", step(StudyGuide.next(b, p, notes(), 3), "raj_his").topic);
+    }
+
+    @Test
+    public void theTopicBeingPractisedWinsOverOtherStartedTopics() throws Exception {
         Bank b = bank();
         Progress p = new Progress();
         answer(p, b, "rh-a0", true);
+        answer(p, b, "rh-a1", true);
+        answer(p, b, "rh-b0", true);
+        assertEquals("दुर्ग", StudyGuide.next(b, p, notes(), 1).get(0).topic);
+        p.lastSubject = "raj_his";
+        p.lastTopic = "मेले";
         assertEquals("मेले", StudyGuide.next(b, p, notes(), 1).get(0).topic);
+    }
+
+    @Test
+    public void resumeOffersTheLastThingOpened() throws Exception {
+        Bank b = bank();
+        Progress p = new Progress();
+        assertNull(StudyGuide.resume(b, p, notes(), Collections.<StudyGuide.Step>emptyList()));
+        p.lastSubject = "math";
+        p.lastTopic = "प्रतिशत";
+        p.lastNote = "ind_pol/02";
+        p.noteRead.put("ind_pol/02", 40);
+        StudyGuide.Resume r = StudyGuide.resume(b, p, notes(), Collections.<StudyGuide.Step>emptyList());
+        assertNull(r.chapter);
+        assertEquals("math", r.subject);
+        assertEquals("प्रतिशत", r.topic);
+        assertEquals(4, r.left);
+        p.lastWasNote = true;
+        r = StudyGuide.resume(b, p, notes(), Collections.<StudyGuide.Step>emptyList());
+        assertEquals("ind_pol/02", r.chapter.key);
+        assertEquals(40, r.left);
+    }
+
+    @Test
+    public void resumeSkipsWhatIsAlreadySuggestedOrFinished() throws Exception {
+        Bank b = bank();
+        Progress p = new Progress();
+        p.lastSubject = "raj_his";
+        p.lastTopic = "दुर्ग";
+        answer(p, b, "rh-a0", true);
+        List<StudyGuide.Step> shown = StudyGuide.next(b, p, notes(), 3);
+        assertEquals("दुर्ग", shown.get(0).topic);
+        assertNull(StudyGuide.resume(b, p, notes(), shown));
+        p.lastNote = "ind_pol/01";
+        p.noteRead.put("ind_pol/01", 95);
+        assertNull(StudyGuide.resume(b, p, notes(), shown));
+        p.lastSubject = "math";
+        p.lastTopic = "प्रतिशत";
+        for (Question q : b.bySubject("math")) answer(p, b, q.id, true);
+        assertNull(StudyGuide.resume(b, p, notes(), Collections.<StudyGuide.Step>emptyList()));
     }
 
     @Test

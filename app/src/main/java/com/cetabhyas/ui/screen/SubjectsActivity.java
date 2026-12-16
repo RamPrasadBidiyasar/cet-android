@@ -51,7 +51,7 @@ public class SubjectsActivity extends BaseActivity {
         search.addView(UI.icon(this, R.drawable.ic_search, UI.MUTED, 18));
         EditText input = new EditText(this);
         input.setHint("टॉपिक खोजें — जैसे ‘संधि’, ‘मौलिक अधिकार’");
-        input.setHintTextColor(0xFF9A948A);
+        input.setHintTextColor(UI.dk(0xFF9A948A));
         input.setTextColor(UI.INK);
         input.setTypeface(UI.REG);
         input.setTextSize(15);
@@ -89,7 +89,7 @@ public class SubjectsActivity extends BaseActivity {
         quick.addView(tile, new LinearLayout.LayoutParams(UI.dp(this, 40), UI.dp(this, 40)));
         LinearLayout qt = UI.col(this);
         qt.addView(UI.text(this, "क्विक 10 — मिला-जुला", 16, UI.INK, UI.BOLD));
-        qt.addView(UI.text(this, "सभी विषयों से, आपके कमज़ोर टॉपिक ज़्यादा", 13, 0xFF4A4640, UI.REG));
+        qt.addView(UI.text(this, "सभी विषयों से, आपके कमज़ोर टॉपिक ज़्यादा", 13, UI.dk(0xFF4A4640), UI.REG));
         LinearLayout.LayoutParams ql = UI.lpW(1);
         ql.leftMargin = ql.rightMargin = UI.dp(this, 12);
         quick.addView(qt, ql);

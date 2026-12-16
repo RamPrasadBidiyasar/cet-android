@@ -97,6 +97,7 @@ public class PracticeActivity extends BaseActivity {
         if (subject != null && ids == null) {
             p.lastSubject = subject;
             p.lastTopic = topic == null ? "" : topic;
+            p.lastWasNote = false;
         }
         startSet();
     }
@@ -203,7 +204,7 @@ public class PracticeActivity extends BaseActivity {
         for (int k = 0; k < segs.getChildCount(); k++) {
             char r = results[k];
             if (timed && (r == 'r' || r == 'w')) r = 'a';
-            int c = r == 'a' ? 0xFF9A9DE6 : r == 'r' ? UI.CORRECT : r == 'w' ? UI.WRONG_SEG : r == 's' ? UI.SKIPPED : k == i ? UI.INDIGO : UI.DISABLED_BG;
+            int c = r == 'a' ? UI.dk(0xFF9A9DE6) : r == 'r' ? UI.CORRECT : r == 'w' ? UI.WRONG_SEG : r == 's' ? UI.SKIPPED : k == i ? UI.INDIGO : UI.DISABLED_BG;
             segs.getChildAt(k).setBackground(UI.rr(this, c, 4));
         }
     }
@@ -339,7 +340,7 @@ public class PracticeActivity extends BaseActivity {
         });
         links.addView(notes);
         if (!ok) {
-            TextView added = UI.text(this, "रिवीजन में जुड़ा · कल फिर आएगा", 13, 0xFF4A4640, UI.SEMI);
+            TextView added = UI.text(this, "रिवीजन में जुड़ा · कल फिर आएगा", 13, UI.dk(0xFF4A4640), UI.SEMI);
             added.setBackground(UI.rr(this, UI.CARD, 8));
             UI.pad(added, 10, 4, 10, 4);
             links.addView(added);
@@ -434,7 +435,7 @@ public class PracticeActivity extends BaseActivity {
 
         LinearLayout tiles = UI.row(this);
         TextView xp = tile(tiles, "+0", "XP", UI.CARD, UI.INDIGO, UI.MUTED, true);
-        tile(tiles, String.valueOf(p.streak(p.epochDay(now))), "दिन की स्ट्रीक", UI.SAFFRON_BG, UI.SAFFRON_INK, 0xFF7A4A12, false);
+        tile(tiles, String.valueOf(p.streak(p.epochDay(now))), "दिन की स्ट्रीक", UI.SAFFRON_BG, UI.SAFFRON_INK, UI.dk(0xFF7A4A12), false);
         tile(tiles, p.today(now).done + "/" + Plan.todayGoal(p.goal), "आज का लक्ष्य", UI.CARD, UI.INK, UI.MUTED, true);
         UI.add(body, tiles, 18);
         Anim.countUp(xp, "+", xpEarned, "");
@@ -462,7 +463,7 @@ public class PracticeActivity extends BaseActivity {
                 : wrong + " प्रश्न रिवीजन में जोड़े गए। ये कल, फिर 3, 7 और 21 दिन बाद दोबारा आएँगे — हर बार सही होने पर अगली सीढ़ी।";
         LinearLayout noteCard = UI.card(this, 14);
         UI.pad(noteCard, 14, 12, 14, 12);
-        noteCard.addView(UI.lines(UI.text(this, note, 14, 0xFF3E3A34, UI.REG), 1.3f));
+        noteCard.addView(UI.lines(UI.text(this, note, 14, UI.dk(0xFF3E3A34), UI.REG), 1.3f));
         UI.add(body, noteCard, 18);
         if (timed) UI.add(body, review(), 18);
 

@@ -52,7 +52,7 @@ public class NoteReaderActivity extends BaseActivity {
         next = index.next(chapter);
 
         LinearLayout root = UI.col(this);
-        root.setBackgroundColor(Color.WHITE);
+        root.setBackgroundColor(UI.CARD);
         root.addView(NotesWeb.topBar(this, progress(), Subjects.label(chapter.subject), chapterLabel(chapter), new NotesWeb.SizeChange() {
             @Override
             public void changed(int zoom) {
@@ -96,7 +96,7 @@ public class NoteReaderActivity extends BaseActivity {
         });
         root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         setScreen(root, -1, false);
-        getWindow().setStatusBarColor(Color.WHITE);
+        getWindow().setStatusBarColor(UI.CARD);
 
         Progress p = progress();
         resumeAt = state != null ? state.getFloat("at", 0) : chapter.key.equals(p.lastNote) ? p.lastNoteAt : 0;
@@ -189,6 +189,7 @@ public class NoteReaderActivity extends BaseActivity {
         if (before == null || pct > before) p.noteRead.put(chapter.key, pct);
         p.lastNote = chapter.key;
         p.lastNoteAt = position();
+        p.lastWasNote = true;
         Integer best = p.noteRead.get(chapter.key);
         readBar.set(best == null ? 0 : best / 100f, UI.INDIGO);
     }

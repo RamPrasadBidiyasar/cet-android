@@ -87,7 +87,7 @@ public class HomeActivity extends BaseActivity {
         exam.addView(UI.text(this, "CET स्नातक स्तर · 16–18 जनवरी 2027", 13, UI.NAVY_SOFT, UI.SEMI));
         int left = Plan.daysLeft(today);
         String big = left > 0 ? left + " दिन बाकी" : today.isAfter(Plan.EXAM.plusDays(2)) ? "परीक्षा हो चुकी" : "परीक्षा का समय — शुभकामनाएँ!";
-        exam.addView(UI.lines(UI.text(this, big, 22, UI.CARD, UI.BOLD), 1.1f));
+        exam.addView(UI.lines(UI.text(this, big, 22, UI.ON_NAVY, UI.BOLD), 1.1f));
         exam.addView(UI.text(this, "सिलेबस कवर: " + Weakest.coverage(bank, p) + "% · मॉक दिए: " + p.mocksDone() + " / 10", 13, UI.NAVY_SOFT, UI.REG));
         exam.addView(phaseStrip(today), phaseLp(12));
         exam.addView(phaseLabels(today), phaseLp(5));
@@ -224,7 +224,7 @@ public class HomeActivity extends BaseActivity {
             float fill = k < current ? 1f : k == current ? frac : 0f;
             if (fill > 0) {
                 View f = new View(this);
-                f.setBackgroundColor(UI.CARD);
+                f.setBackgroundColor(UI.ON_NAVY);
                 seg.addView(f, new FrameLayout.LayoutParams(0, -1));
                 final View fv = f;
                 final float ff = fill;
@@ -258,7 +258,7 @@ public class HomeActivity extends BaseActivity {
         for (int k = 1; k <= 3; k++) {
             boolean on = k == current;
             TextView t = UI.lines(UI.text(this, Plan.PHASES[k - 1][0] + "\n" + Plan.PHASES[k - 1][1], 11,
-                    on ? UI.CARD : UI.NAVY_SOFT, on ? UI.BOLD : UI.REG), 1.0f);
+                    on ? UI.ON_NAVY : UI.NAVY_SOFT, on ? UI.BOLD : UI.REG), 1.0f);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, PHASE_WEIGHTS[k - 1]);
             if (k > 1) lp.leftMargin = UI.dp(this, 4);
             labels.addView(t, lp);
@@ -269,7 +269,7 @@ public class HomeActivity extends BaseActivity {
     /**
      * "अब क्या पढ़ें": the study guide's first step as the main button (read the next chapter, or practise the
      * least-done topic of the subject with the most exam questions left), two more as small rows, and "जारी रखें" for
-     * the last practised topic.
+     * the chapter or topic opened last, unless it is already one of those.
      */
     private View nextStep(Bank bank, Progress p) {
         LinearLayout card = UI.card(this, 18);
@@ -283,12 +283,16 @@ public class HomeActivity extends BaseActivity {
         }
         UI.add(card, mainStep(steps.get(0)), 12);
         for (int k = 1; k < steps.size(); k++) UI.add(card, smallStep(steps.get(k)), k == 1 ? 8 : 0);
-        if (!p.lastSubject.isEmpty()) {
-            final String subject = p.lastSubject, topic = p.lastTopic;
-            View cont = task(R.drawable.ic_play, UI.HOVER, UI.INK2, "जारी रखें", Subjects.label(subject) + (topic.isEmpty() ? "" : " · " + topic), null, new Runnable() {
+        final StudyGuide.Resume r = StudyGuide.resume(bank, p, NotesIndex.get(this), steps);
+        if (r != null) {
+            String sub = r.chapter != null
+                    ? Subjects.label(r.subject) + " · अध्याय " + r.chapter.no + ": " + r.chapter.title + " · " + r.left + "% पढ़ा"
+                    : Subjects.label(r.subject) + (r.topic.isEmpty() ? "" : " · " + r.topic) + " · " + r.left + " प्रश्न बाकी";
+            View cont = task(R.drawable.ic_play, UI.HOVER, UI.INK2, r.chapter != null ? "पढ़ना जारी रखें" : "अभ्यास जारी रखें", sub, null, new Runnable() {
                 @Override
                 public void run() {
-                    Nav.practice(HomeActivity.this, subject, topic.isEmpty() ? null : topic, PracticeSet.Mode.NEW_FIRST.name(), null, null);
+                    if (r.chapter != null) Nav.chapter(HomeActivity.this, r.chapter.key);
+                    else Nav.practice(HomeActivity.this, r.subject, r.topic.isEmpty() ? null : r.topic, PracticeSet.Mode.NEW_FIRST.name(), null, null);
                 }
             });
             UI.pad(cont, 0, 10, 0, 6);
@@ -323,7 +327,7 @@ public class HomeActivity extends BaseActivity {
         b.setBackground(UI.press(this, UI.rr(this, UI.INDIGO, 14), 14));
         UI.pad(b, 16, 12, 14, 12);
         b.setMinimumHeight(UI.dp(this, 56));
-        b.addView(UI.iconTile(this, s.chapter != null ? R.drawable.ic_book : R.drawable.ic_pen, 0x33FFFFFF, UI.CARD));
+        b.addView(UI.iconTile(this, s.chapter != null ? R.drawable.ic_book : R.drawable.ic_pen, UI.dark ? 0x1F000000 : 0x33FFFFFF, UI.CARD));
         LinearLayout tx = UI.col(this);
         tx.addView(UI.text(this, what(s) + " · सुझाव", 12, UI.INDIGO_ON, UI.SEMI));
         tx.addView(UI.ellipsize(UI.lines(UI.text(this, title(s), 16, UI.CARD, UI.BOLD), 1.2f), 2));

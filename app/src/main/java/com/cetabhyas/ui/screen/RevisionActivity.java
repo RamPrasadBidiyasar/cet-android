@@ -59,7 +59,7 @@ public class RevisionActivity extends BaseActivity {
         UI.pad(dark, 12, 10, 12, 10);
         cardsLeft = UI.text(this, "", 20, UI.CARD, UI.BOLD);
         dark.addView(cardsLeft);
-        dark.addView(UI.text(this, "फ़्लैशकार्ड (PYQ)", 12, 0xFFD8D3CA, UI.REG));
+        dark.addView(UI.text(this, "फ़्लैशकार्ड (PYQ)", 12, UI.dk(0xFFD8D3CA), UI.REG));
         tiles.addView(dark, UI.lpW(1));
         LinearLayout wrong = UI.col(this);
         wrong.setBackground(UI.press(this, UI.outline(this, UI.CARD, 14, UI.LINE, 1), 14));
@@ -168,8 +168,8 @@ public class RevisionActivity extends BaseActivity {
             f.addView(UI.text(this, "उत्तर", 12, UI.NAVY_SOFT, UI.BOLD));
             LinearLayout mid = UI.col(this);
             mid.setGravity(Gravity.CENTER_VERTICAL);
-            mid.addView(UI.lines(UI.text(this, q.answerText, 24, UI.CARD, UI.BOLD), 1.25f));
-            TextView qq = UI.lines(UI.text(this, q.question, 14, UI.INDIGO_ON, UI.REG), 1.35f);
+            mid.addView(UI.lines(UI.text(this, q.answerText, 24, UI.ON_NAVY, UI.BOLD), 1.25f));
+            TextView qq = UI.lines(UI.text(this, q.question, 14, UI.NAVY_SOFT, UI.REG), 1.35f);
             LinearLayout.LayoutParams ql = UI.matchWrap();
             ql.topMargin = UI.dp(this, 10);
             mid.addView(qq, ql);
@@ -205,9 +205,9 @@ public class RevisionActivity extends BaseActivity {
         rateRow.removeAllViews();
         Ladder.Card c = progress().revision.get(deck.get(i).id);
         int g = Ladder.gapDays(c, Rating.GOOD);
-        rateRow.addView(rate("😕 भूल गया", "कल फिर", 0xFFE3B3A4, UI.WRONG_INK, Rating.AGAIN), UI.lpW(1));
-        rateRow.addView(rate("🤔 मुश्किल से", Ladder.HARD_DAYS + " दिन बाद", 0xFFEBC78E, 0xFF8A4A06, Rating.HARD), gapLp());
-        rateRow.addView(rate("😊 याद था", g == 0 ? "पक्का" : g + " दिन बाद", 0xFF9ECDB2, UI.CORRECT_INK, Rating.GOOD), gapLp());
+        rateRow.addView(rate("😕 भूल गया", "कल फिर", UI.dk(0xFFE3B3A4), UI.WRONG_INK, Rating.AGAIN), UI.lpW(1));
+        rateRow.addView(rate("🤔 मुश्किल से", Ladder.HARD_DAYS + " दिन बाद", UI.dk(0xFFEBC78E), UI.dk(0xFF8A4A06), Rating.HARD), gapLp());
+        rateRow.addView(rate("😊 याद था", g == 0 ? "पक्का" : g + " दिन बाद", UI.dk(0xFF9ECDB2), UI.CORRECT_INK, Rating.GOOD), gapLp());
         Anim.rise(rateRow, 0);
     }
 
@@ -304,7 +304,7 @@ public class RevisionActivity extends BaseActivity {
         box.addView(UI.text(this, "हर ग़लती कब लौटती है", 12, UI.MUTED, UI.BOLD));
         LinearLayout r = UI.row(this);
         String[] steps = {"1 दिन", "3", "7", "21"};
-        int[][] colors = {{UI.WRONG_BG, UI.WRONG_INK}, {UI.SAFFRON_BG, 0xFF8A4A06}, {UI.INDIGO_SOFT, UI.INDIGO}, {UI.CORRECT_BG, UI.CORRECT_INK}};
+        int[][] colors = {{UI.WRONG_BG, UI.WRONG_INK}, {UI.SAFFRON_BG, UI.dk(0xFF8A4A06)}, {UI.INDIGO_SOFT, UI.INDIGO}, {UI.CORRECT_BG, UI.CORRECT_INK}};
         for (int k = 0; k < steps.length; k++) {
             r.addView(UI.tag(this, steps[k], colors[k][0], colors[k][1]));
             r.addView(arrow());
@@ -317,7 +317,7 @@ public class RevisionActivity extends BaseActivity {
     }
 
     private View arrow() {
-        TextView a = UI.text(this, "→", 13, 0xFFB0A898, UI.BOLD);
+        TextView a = UI.text(this, "→", 13, UI.dk(0xFFB0A898), UI.BOLD);
         UI.pad(a, 4, 0, 4, 0);
         return a;
     }

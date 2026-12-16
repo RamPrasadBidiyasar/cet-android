@@ -174,6 +174,9 @@ public class ProgressActivity extends BaseActivity {
     }
 
     /** "विषय-वार तैयारी": every subject, biggest exam share first, with how much is done and how well. */
+    /** Subjects listed before "सभी विषय देखें". */
+    private static final int SUBJECTS_SHOWN = 5;
+
     private View subjects(Progress p, Bank bank) {
         LinearLayout c = card();
         c.addView(UI.text(this, "विषय-वार तैयारी", 17, UI.INK, UI.BOLD));
@@ -181,7 +184,9 @@ public class ProgressActivity extends BaseActivity {
         LinearLayout.LayoutParams hl = UI.matchWrap();
         hl.bottomMargin = UI.dp(this, 6);
         c.addView(hint, hl);
-        for (final StudyGuide.SubjectState s : StudyGuide.subjects(bank, p, NotesIndex.get(this))) {
+        List<StudyGuide.SubjectState> all = StudyGuide.subjects(bank, p, NotesIndex.get(this));
+        final List<View> more = new ArrayList<>();
+        for (final StudyGuide.SubjectState s : all) {
             LinearLayout row = UI.col(this);
             UI.pad(row, 0, 7, 0, 7);
             row.setBackground(UI.press(this, UI.rr(this, 0, 10), 10));
@@ -209,6 +214,26 @@ public class ProgressActivity extends BaseActivity {
                 }
             });
             UI.add(c, row, 0);
+            if (all.indexOf(s) >= SUBJECTS_SHOWN) {
+                row.setVisibility(View.GONE);
+                more.add(row);
+            }
+        }
+        if (!more.isEmpty()) {
+            final String open = "सभी " + all.size() + " विषय देखें", close = "कम दिखाएँ";
+            final TextView toggle = UI.text(this, open, 14, UI.INDIGO, UI.BOLD);
+            toggle.setGravity(Gravity.CENTER);
+            UI.pad(toggle, 0, 10, 0, 4);
+            toggle.setBackground(UI.press(this, UI.rr(this, 0, 10), 10));
+            toggle.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    boolean show = more.get(0).getVisibility() != View.VISIBLE;
+                    for (View r : more) r.setVisibility(show ? View.VISIBLE : View.GONE);
+                    toggle.setText(show ? close : open);
+                }
+            });
+            UI.add(c, toggle, 4);
         }
         return c;
     }
@@ -243,9 +268,9 @@ public class ProgressActivity extends BaseActivity {
                 int bg, ink;
                 switch (cells[i]) {
                     case ProgressStats.MET: bg = UI.INDIGO; ink = UI.CARD; break;
-                    case ProgressStats.SOME: bg = SOFT_BAR; ink = UI.INK; break;
-                    case ProgressStats.FUTURE: bg = 0; ink = 0xFF8A8478; break;
-                    default: bg = 0xFFF1ECE3; ink = 0xFF8A8478;
+                    case ProgressStats.SOME: bg = UI.dk(SOFT_BAR); ink = UI.INK; break;
+                    case ProgressStats.FUTURE: bg = 0; ink = UI.dk(0xFF8A8478); break;
+                    default: bg = UI.dk(0xFFF1ECE3); ink = UI.dk(0xFF8A8478);
                 }
                 if (day == today && cells[i] != ProgressStats.MET) {
                     cell.setBackground(UI.outline(this, bg == 0 ? UI.CARD : bg, 7, UI.SAFFRON, 2));
@@ -346,7 +371,7 @@ public class ProgressActivity extends BaseActivity {
             View bar = new View(this);
             float top = UI.dp(this, 6), bottom = UI.dp(this, 3);
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-            g.setColor(k == v.length - 1 ? UI.INDIGO : SOFT_BAR);
+            g.setColor(k == v.length - 1 ? UI.INDIGO : UI.dk(SOFT_BAR));
             g.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});
             bar.setBackground(g);
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, Math.max(UI.dp(this, 2), Math.round(UI.dp(this, 82) * v[k] / (float) max)));

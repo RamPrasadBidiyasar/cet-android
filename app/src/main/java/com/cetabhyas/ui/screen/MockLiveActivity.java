@@ -251,8 +251,8 @@ public class MockLiveActivity extends BaseActivity {
     private void paintMark() {
         boolean m = s.marked[cur];
         markBtn.setText(m ? "चिह्नित" : "बाद में देखें");
-        markBtn.setBackground(UI.press(this, UI.outline(this, m ? MARK_BG : UI.CARD, 12, m ? MARK : UI.BTN_LINE, 1.5f), 12));
-        markBtn.getCompoundDrawables()[0].setTint(m ? 0xFFF2B45A : UI.INK);
+        markBtn.setBackground(UI.press(this, UI.outline(this, m ? UI.dk(MARK_BG) : UI.CARD, 12, m ? UI.dk(MARK) : UI.BTN_LINE, 1.5f), 12));
+        markBtn.getCompoundDrawables()[0].setTint(m ? UI.dk(0xFFF2B45A) : UI.INK);
     }
 
     // ---- Question -----------------------------------------------------------------------------------------------
@@ -284,7 +284,7 @@ public class MockLiveActivity extends BaseActivity {
         TextView note = UI.lines(UI.text(this, omr
                 ? "उत्तर OMR शीट में भरें (नीचे “OMR शीट”)। उत्तर नहीं देना है तो E भरें: कोई अंक नहीं कटेगा। कोई भी गोला न भरने पर " + Scoring.PENALTY + " अंक कटेगा।"
                 : "E — उत्तर नहीं देना है तो E चुनें: कोई अंक नहीं कटेगा। कोई भी गोला न भरने पर " + Scoring.PENALTY + " अंक कटेगा।", 12, UI.MUTED, UI.REG), 1.3f);
-        note.setBackground(UI.rr(this, 0xFFF1ECE3, 10));
+        note.setBackground(UI.rr(this, UI.dk(0xFFF1ECE3), 10));
         UI.pad(note, 10, 8, 10, 8);
         UI.add(content, note, 12);
         paintMark();
@@ -309,12 +309,12 @@ public class MockLiveActivity extends BaseActivity {
             UI.pad(row, 13, 11, 13, 11);
             row.setMinimumHeight(UI.dp(this, 44));
             GradientDrawable bg = UI.outline(this, on ? (isE ? UI.CHIP_BG : UI.INDIGO_BG) : UI.CARD, 12,
-                    on ? (isE ? E_INK : UI.INDIGO) : UI.LINE_OPT, 1.5f);
+                    on ? (isE ? UI.dk(E_INK) : UI.INDIGO) : UI.LINE_OPT, 1.5f);
             if (isE && !on) bg.setStroke(UI.dp(this, 1.5f), UI.LINE_OPT, UI.dp(this, 5), UI.dp(this, 3));
             row.setBackground(omr ? bg : UI.press(this, bg, 12));
             TextView bub = UI.text(this, letter, 13, on ? UI.CARD : UI.INK, UI.BOLD);
             bub.setGravity(Gravity.CENTER);
-            bub.setBackground(on ? UI.rr(this, isE ? E_INK : UI.INDIGO, 13) : UI.outline(this, 0, 13, BUBBLE_LINE, 1.5f));
+            bub.setBackground(on ? UI.rr(this, isE ? UI.dk(E_INK) : UI.INDIGO, 13) : UI.outline(this, 0, 13, UI.dk(BUBBLE_LINE), 1.5f));
             row.addView(bub, new LinearLayout.LayoutParams(UI.dp(this, 26), UI.dp(this, 26)));
             TextView t = UI.lines(UI.text(this, text, 15, UI.INK, UI.REG), 1.25f);
             LinearLayout.LayoutParams lp = UI.lpW(1);
@@ -442,8 +442,8 @@ public class MockLiveActivity extends BaseActivity {
         LinearLayout legend = UI.row(this);
         legend.addView(legendItem(UI.INDIGO, 0, "उत्तर " + c[0]));
         legend.addView(legendItem(E_INK, 0, "E " + c[1]));
-        legend.addView(legendItem(MARK_BG, MARK, "चिह्नित " + c[2]));
-        legend.addView(legendItem(UI.CARD, 0xFFCFC7B8, "बिना गोला " + c[3]));
+        legend.addView(legendItem(MARK_BG, UI.dk(MARK), "चिह्नित " + c[2]));
+        legend.addView(legendItem(UI.CARD, UI.dk(0xFFCFC7B8), "बिना गोला " + c[3]));
         UI.add(sh, legend, 12);
         LinearLayout grid = UI.col(this);
         for (int r = 0; r * 10 < qs.size(); r++) {
@@ -461,13 +461,13 @@ public class MockLiveActivity extends BaseActivity {
                 if (i == cur) {
                     bg = UI.CARD; ink = UI.INDIGO; border = UI.INDIGO; bw = 2;
                 } else if (s.marked[i]) {
-                    bg = MARK_BG; ink = 0xFF7A3E06; border = MARK;
+                    bg = UI.dk(MARK_BG); ink = UI.dk(0xFF7A3E06); border = UI.dk(MARK);
                 } else if (s.answers[i] == Scoring.LEFT_E) {
-                    bg = E_INK; ink = UI.CARD;
+                    bg = UI.dk(E_INK); ink = UI.CARD;
                 } else if (s.answers[i] != Scoring.NONE) {
                     bg = UI.INDIGO; ink = UI.CARD;
                 } else {
-                    bg = UI.CARD; ink = UI.INK2; border = 0xFFCFC7B8;
+                    bg = UI.CARD; ink = UI.INK2; border = UI.dk(0xFFCFC7B8);
                 }
                 cell.setTextColor(ink);
                 cell.setBackground(border != 0 ? UI.outline(this, bg, 6, border, bw) : UI.rr(this, bg, 6));
@@ -502,7 +502,7 @@ public class MockLiveActivity extends BaseActivity {
         View sw = new View(this);
         sw.setBackground(border != 0 ? UI.outline(this, fill, 3, border, 1.5f) : UI.rr(this, fill, 3));
         r.addView(sw, new LinearLayout.LayoutParams(UI.dp(this, 12), UI.dp(this, 12)));
-        TextView t = UI.text(this, label, 12, 0xFF3E3A34, UI.REG);
+        TextView t = UI.text(this, label, 12, UI.dk(0xFF3E3A34), UI.REG);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
         tl.leftMargin = UI.dp(this, 4);
         tl.rightMargin = UI.dp(this, 12);
@@ -547,7 +547,7 @@ public class MockLiveActivity extends BaseActivity {
             boolean on = s.answers[i] == value;
             TextView b = UI.text(this, String.valueOf(LETTERS.charAt(k)), 12, on ? UI.CARD : UI.INK2, UI.BOLD);
             b.setGravity(Gravity.CENTER);
-            b.setBackground(on ? UI.rr(this, value == Scoring.LEFT_E ? E_INK : UI.INK, 14) : UI.outline(this, UI.CARD, 14, BUBBLE_LINE, 1.5f));
+            b.setBackground(on ? UI.rr(this, value == Scoring.LEFT_E ? UI.dk(E_INK) : UI.INK, 14) : UI.outline(this, UI.CARD, 14, UI.dk(BUBBLE_LINE), 1.5f));
             b.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -574,20 +574,20 @@ public class MockLiveActivity extends BaseActivity {
         int[] c = counts();
         LinearLayout tiles = UI.row(this);
         tiles.addView(tile(c[0], "उत्तर दिए", UI.INDIGO_BG, UI.INDIGO), UI.lpW(1));
-        tiles.addView(tile(c[1], "E चुना", 0xFFF1ECE3, UI.INK), gapW());
+        tiles.addView(tile(c[1], "E चुना", UI.dk(0xFFF1ECE3), UI.INK), gapW());
         boolean many = c[3] > qs.size() / 10;
-        tiles.addView(tile(c[3], "बिना गोला", many ? UI.WRONG_BG : 0xFFF1ECE3, many ? UI.WRONG : UI.INK), gapW());
+        tiles.addView(tile(c[3], "बिना गोला", many ? UI.WRONG_BG : UI.dk(0xFFF1ECE3), many ? UI.WRONG : UI.INK), gapW());
         UI.add(sh, tiles, 14);
         if (c[3] > 0) {
             android.text.SpannableStringBuilder w = new android.text.SpannableStringBuilder("अयोग्य होने का खतरा: ");
             w.setSpan(com.cetabhyas.ui.UI.boldSpan(), 0, w.length(), 0);
             w.append(c[3] + " प्रश्नों में कोई गोला नहीं है। असली परीक्षा में 15 (10%) से ज़्यादा ऐसे प्रश्न होने पर अभ्यर्थी अयोग्य हो जाता है।");
-            TextView warn = UI.lines(UI.text(this, w, 14, 0xFF7E2612, UI.REG), 1.3f);
+            TextView warn = UI.lines(UI.text(this, w, 14, UI.dk(0xFF7E2612), UI.REG), 1.3f);
             warn.setBackground(UI.rr(this, UI.WRONG_BG, 12));
             UI.pad(warn, 12, 10, 12, 10);
             UI.add(sh, warn, 14);
             TextView fill = btn("सभी बिना-गोला प्रश्नों में E भरें", 0);
-            fill.setBackground(UI.press(this, UI.outline(this, UI.CARD, 12, E_INK, 1.5f), 12));
+            fill.setBackground(UI.press(this, UI.outline(this, UI.CARD, 12, UI.dk(E_INK), 1.5f), 12));
             fill.setLayoutParams(new LinearLayout.LayoutParams(-1, UI.dp(this, 48)));
             fill.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -641,7 +641,7 @@ public class MockLiveActivity extends BaseActivity {
         t.setBackground(UI.rr(this, bg, 12));
         UI.pad(t, 8, 8, 8, 8);
         t.addView(UI.text(this, String.valueOf(n), 22, ink, UI.BOLD));
-        t.addView(UI.text(this, label, 12, 0xFF4A4640, UI.REG));
+        t.addView(UI.text(this, label, 12, UI.dk(0xFF4A4640), UI.REG));
         return t;
     }
 

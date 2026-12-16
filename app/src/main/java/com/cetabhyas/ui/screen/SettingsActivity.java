@@ -18,10 +18,11 @@ import com.cetabhyas.exam.Plan;
 import com.cetabhyas.store.Progress;
 import com.cetabhyas.store.Store;
 import com.cetabhyas.ui.BaseActivity;
+import com.cetabhyas.ui.Shade;
 import com.cetabhyas.ui.UI;
 import java.util.Locale;
 
-/** Settings, reached from the Progress header: daily goal, reminder, and resetting progress. */
+/** Settings, reached from the Progress header: daily goal, light or dark look, reminder, and resetting progress. */
 public class SettingsActivity extends BaseActivity {
     private LinearLayout body;
     private TextView blocked;
@@ -52,6 +53,28 @@ public class SettingsActivity extends BaseActivity {
         stepper.addView(step("+", 10, value), new LinearLayout.LayoutParams(UI.dp(this, 52), UI.dp(this, 48)));
         UI.add(goal, stepper, 12);
         UI.add(body, goal, 16);
+
+        // Look
+        LinearLayout look = card("रूप", "गहरा रूप रात में आँखों पर कम ज़ोर डालता है। ‘फ़ोन जैसा’ फ़ोन की सेटिंग मानता है।");
+        LinearLayout modes = UI.row(this);
+        String[][] options = {{Shade.SYSTEM, "फ़ोन जैसा"}, {Shade.LIGHT, "हल्का"}, {Shade.DARK, "गहरा"}};
+        for (int k = 0; k < options.length; k++) {
+            final String mode = options[k][0];
+            TextView chip = UI.chip(this, options[k][1], mode.equals(p.theme));
+            chip.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    progress().theme = mode;
+                    if (UI.applyTheme(SettingsActivity.this, mode)) recreate();
+                    else render();
+                }
+            });
+            LinearLayout.LayoutParams cl = UI.lpW(1);
+            if (k > 0) cl.leftMargin = UI.dp(this, 8);
+            modes.addView(chip, cl);
+        }
+        UI.add(look, modes, 12);
+        UI.add(body, look, 16);
 
         // Reminder
         LinearLayout rem = card("रोज़ याद दिलाएँ", "लक्ष्य पूरा हो चुका हो तो सूचना नहीं आती।");
@@ -114,7 +137,7 @@ public class SettingsActivity extends BaseActivity {
         // Reset
         LinearLayout reset = card("प्रगति रीसेट", "सभी उत्तर, रिवीजन, मॉक और स्ट्रीक मिट जाएँगे। लक्ष्य और सूचना की सेटिंग बनी रहेगी।");
         TextView btn = UI.outlineButton(this, "प्रगति रीसेट करें", UI.WRONG_INK);
-        btn.setBackground(UI.press(this, UI.outline(this, UI.CARD, 14, 0xFFE3B3A4, 1.5f), 14));
+        btn.setBackground(UI.press(this, UI.outline(this, UI.CARD, 14, UI.dk(0xFFE3B3A4), 1.5f), 14));
         btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -178,7 +201,7 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void confirmReset() {
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, UI.dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert)
                 .setTitle("सारी प्रगति मिटाएँ?")
                 .setMessage("यह वापस नहीं होगा। सभी उत्तर, रिवीजन कार्ड, मॉक और स्ट्रीक हट जाएँगे।")
                 .setNegativeButton("रहने दें", null)

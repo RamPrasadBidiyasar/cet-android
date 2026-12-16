@@ -148,32 +148,32 @@ public class MockAnalysisActivity extends BaseActivity {
         big.append(" / ").append(String.valueOf(qs.size() * 2));
         big.setSpan(new android.text.style.AbsoluteSizeSpan(18, true), end, big.length(), 0);
         big.setSpan(new android.text.style.ForegroundColorSpan(ON_NAVY), end, big.length(), 0);
-        TextView score = UI.text(this, big, 44, UI.CARD, UI.BOLD);
+        TextView score = UI.text(this, big, 44, UI.ON_NAVY, UI.BOLD);
         score.setIncludeFontPadding(false);
         left.addView(score);
         top.addView(left, UI.lpW(1));
         String delta = MockInsights.delta(r.marks, previousMarks(p, paper));
         if (delta != null) {
             boolean up = delta.startsWith("▲");
-            top.addView(UI.pill(this, delta, 13, up ? 0xFF2F8A5C : 0xFFB83A1E, UI.CARD));
+            top.addView(UI.pill(this, delta, 13, up ? 0xFF2F8A5C : 0xFFB83A1E, UI.ON_NAVY));
         }
         c.addView(top);
-        BarView bar = new BarView(this, 0xFF34377A, UI.CARD);
-        bar.set(Math.max(0, (float) (r.marks / (qs.size() * 2))), UI.CARD);
+        BarView bar = new BarView(this, 0xFF34377A, UI.ON_NAVY);
+        bar.set(Math.max(0, (float) (r.marks / (qs.size() * 2))), UI.ON_NAVY);
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, UI.dp(this, 8));
         bl.topMargin = UI.dp(this, 10);
         c.addView(bar, bl);
         bar.grow(0, 200, 1000);
         LinearLayout stats = UI.row(this);
-        stats.addView(stat(String.valueOf(r.right), "सही", UI.CARD), UI.lpW(1));
+        stats.addView(stat(String.valueOf(r.right), "सही", UI.ON_NAVY), UI.lpW(1));
         stats.addView(stat(String.valueOf(r.wrong), "ग़लत", 0xFFFFB59E), UI.lpW(1));
-        stats.addView(stat(String.valueOf(r.leftE), "E चुना", UI.CARD), UI.lpW(1));
-        stats.addView(stat(Stats.accuracy(r.right, r.right + r.wrong), "सटीकता", UI.CARD), UI.lpW(1));
+        stats.addView(stat(String.valueOf(r.leftE), "E चुना", UI.ON_NAVY), UI.lpW(1));
+        stats.addView(stat(Stats.accuracy(r.right, r.right + r.wrong), "सटीकता", UI.ON_NAVY), UI.lpW(1));
         UI.add(c, stats, 10);
         if (r.unbubbled > 0) {
             TextView u = UI.lines(UI.text(this, r.disqualified
                     ? r.unbubbled + " प्रश्नों में कोई गोला नहीं — असली परीक्षा में यह अयोग्यता होती। हर प्रश्न में कम-से-कम E भरें।"
-                    : r.unbubbled + " प्रश्नों में कोई गोला नहीं — हर एक पर ⅔ अंक कटे। अगली बार E भरें।", 13, UI.CARD, UI.REG), 1.3f);
+                    : r.unbubbled + " प्रश्नों में कोई गोला नहीं — हर एक पर ⅔ अंक कटे। अगली बार E भरें।", 13, UI.ON_NAVY, UI.REG), 1.3f);
             u.setBackground(UI.rr(this, r.disqualified ? 0xFFB83A1E : 0xFF34377A, 10));
             UI.pad(u, 10, 8, 10, 8);
             UI.add(c, u, 10);
@@ -245,7 +245,7 @@ public class MockAnalysisActivity extends BaseActivity {
         String l1 = quick[0] > 0 && quick[1] > 0
                 ? " 30 सेकंड से कम में दिए " + quick[0] + " उत्तरों में से " + quick[1] + " ग़लत थे — अंदाज़े की जगह E बेहतर था।"
                 : " ग़लत उत्तर " + r.wrong + ", बिना गोला " + r.unbubbled + "। जिस प्रश्न पर भरोसा न हो, वहाँ E भरें।";
-        UI.add(c, lesson(1, UI.WRONG_BG, 0xFFB83A1E, l1b, l1), 10);
+        UI.add(c, lesson(1, UI.WRONG_BG, UI.dk(0xFFB83A1E), l1b, l1), 10);
         // 2. Time
         String slow = MockInsights.slowestSubject(qs, s);
         if (slow != null) {
@@ -264,7 +264,7 @@ public class MockAnalysisActivity extends BaseActivity {
                     + (per >= avg * 1.5f
                     ? String.format(Locale.US, " — औसत (%.1f) से %.1f गुना। अगले मॉक में %d मिनट की सीमा रखें।", avg, per / avg, Math.max(1, Math.round(n * avg * 1.3f)))
                     : " — सबसे ज़्यादा समय यहीं लगा, पर औसत के आसपास।");
-            UI.add(c, lesson(2, UI.SAFFRON_BG, SLOW, l2b, l2), 10);
+            UI.add(c, lesson(2, UI.SAFFRON_BG, UI.dk(SLOW), l2b, l2), 10);
         }
         // 3. Weakest subjects
         List<String> weak = MockInsights.weakestSubjects(r, 2);
@@ -319,11 +319,11 @@ public class MockAnalysisActivity extends BaseActivity {
             boolean isWeak = weak.contains(e.getKey());
             Integer m = minutes.get(e.getKey());
             int min = m == null ? 0 : m;
-            c.addView(UI.divider(this, 0xFFF1ECE3));
+            c.addView(UI.divider(this, UI.dk(0xFFF1ECE3)));
             c.addView(tableRow(Subjects.rowName(e.getKey()), v[0] + "/" + v[1] + "/" + (v[2] + v[3]),
                     Stats.marks(Scoring.subjectMarks(v)), min + "m",
-                    isWeak ? UI.WRONG_INK : UI.INK, isWeak ? UI.WRONG_INK : UI.INK, e.getKey().equals(slow) ? SLOW : UI.INK,
-                    isWeak ? ROW_WEAK_BG : 0, false, e.getKey().equals(slow)));
+                    isWeak ? UI.WRONG_INK : UI.INK, isWeak ? UI.WRONG_INK : UI.INK, e.getKey().equals(slow) ? UI.dk(SLOW) : UI.INK,
+                    isWeak ? UI.dk(ROW_WEAK_BG) : 0, false, e.getKey().equals(slow)));
             tr += v[0];
             tw += v[1];
             te += v[2] + v[3];
@@ -371,7 +371,7 @@ public class MockAnalysisActivity extends BaseActivity {
                 worstAcc = acc;
                 worst = e.getKey();
             }
-            int color = acc < .6f ? 0xFFD0612F : UI.INDIGO;
+            int color = acc < .6f ? UI.dk(0xFFD0612F) : UI.INDIGO;
             LinearLayout r = UI.row(this);
             r.addView(UI.text(this, QuestionView.formatLabel(e.getKey()), 13, UI.INK, UI.SEMI), new LinearLayout.LayoutParams(UI.dp(this, 104), -2));
             BarView b = new BarView(this, UI.LINE_SOFT, color);
@@ -413,7 +413,7 @@ public class MockAnalysisActivity extends BaseActivity {
                 fg = UI.WRONG_INK;
             } else if (a == Scoring.LEFT_E) {
                 mine = "E";
-                bg = 0xFFF1ECE3;
+                bg = UI.dk(0xFFF1ECE3);
                 fg = UI.INK2;
             } else if (a == q.answerIndex) {
                 mine = "सही · " + letters.charAt(a);

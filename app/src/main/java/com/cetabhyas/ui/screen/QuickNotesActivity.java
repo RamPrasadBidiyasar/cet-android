@@ -42,7 +42,7 @@ public class QuickNotesActivity extends BaseActivity {
         }
 
         LinearLayout root = UI.col(this);
-        root.setBackgroundColor(Color.WHITE);
+        root.setBackgroundColor(UI.CARD);
         root.addView(NotesWeb.topBar(this, progress(), "त्वरित नोट्स", Subjects.label(subject), new NotesWeb.SizeChange() {
             @Override
             public void changed(int zoom) {
@@ -63,7 +63,7 @@ public class QuickNotesActivity extends BaseActivity {
         });
         root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         setScreen(root, -1, false);
-        getWindow().setStatusBarColor(Color.WHITE);
+        getWindow().setStatusBarColor(UI.CARD);
 
         String kicker = only != null ? Subjects.label(subject) + " · त्वरित नोट्स" : "राजस्थान · त्वरित नोट्स";
         String title = only != null ? only : Subjects.rowName(subject);
