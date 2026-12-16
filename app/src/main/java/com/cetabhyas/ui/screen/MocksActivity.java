@@ -36,7 +36,7 @@ public class MocksActivity extends BaseActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         body = UI.col(this);
-        UI.pad(body, 20, 22, 20, 16);
+        UI.pad(body, 20, 14, 20, 16);
         setScreen(body, TabBar.MOCKS, true);
     }
 

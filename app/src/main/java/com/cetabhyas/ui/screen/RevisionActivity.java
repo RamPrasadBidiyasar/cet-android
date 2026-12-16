@@ -43,7 +43,7 @@ public class RevisionActivity extends BaseActivity {
         super.onCreate(state);
         bank = BankStore.get(this);
         body = UI.col(this);
-        UI.pad(body, 20, 22, 20, 16);
+        UI.pad(body, 20, 14, 20, 16);
         setScreen(body, TabBar.REVISION, true);
 
         LinearLayout title = UI.row(this);
@@ -112,6 +112,8 @@ public class RevisionActivity extends BaseActivity {
         final Question q = deck.get(i);
         flipped = false;
         flip = new FrameLayout(this);
+        flip.setMeasureAllChildren(true); // same height on both sides, so the card does not jump when it turns
+        flip.setMinimumHeight(UI.dp(this, 280));
         flip.setCameraDistance(UI.dp(this, 1200) * getResources().getDisplayMetrics().density);
         front = face(q, false);
         back = face(q, true);
@@ -125,7 +127,7 @@ public class RevisionActivity extends BaseActivity {
             }
         });
         flip.setContentDescription("उत्तर देखें");
-        stage.addView(flip, new LinearLayout.LayoutParams(-1, UI.dp(this, 330)));
+        stage.addView(flip, UI.matchWrap());
         Anim.cardIn(flip);
 
         rateRow = UI.row(this);
@@ -150,8 +152,11 @@ public class RevisionActivity extends BaseActivity {
             f.addView(top);
             LinearLayout mid = UI.col(this);
             mid.setGravity(Gravity.CENTER_VERTICAL);
-            mid.addView(UI.ellipsize(UI.lines(UI.text(this, q.question, 22, UI.INK, UI.BOLD), 1.25f), 6));
-            f.addView(mid, new LinearLayout.LayoutParams(-1, 0, 1));
+            mid.addView(UI.lines(UI.text(this, q.question, 21, UI.INK, UI.BOLD), 1.3f));
+            LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-1, 0, 1);
+            ml.topMargin = UI.dp(this, 14);
+            ml.bottomMargin = UI.dp(this, 14);
+            f.addView(mid, ml);
             f.addView(UI.ellipsize(UI.text(this, QuestionView.sourceLabel(q), 12, UI.MUTED, UI.REG), 1));
             TextView tap = UI.text(this, "टैप करें — उत्तर देखें", 14, UI.INDIGO, UI.BOLD);
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
@@ -163,8 +168,8 @@ public class RevisionActivity extends BaseActivity {
             f.addView(UI.text(this, "उत्तर", 12, UI.NAVY_SOFT, UI.BOLD));
             LinearLayout mid = UI.col(this);
             mid.setGravity(Gravity.CENTER_VERTICAL);
-            mid.addView(UI.ellipsize(UI.lines(UI.text(this, q.answerText, 26, UI.CARD, UI.BOLD), 1.2f), 4));
-            TextView qq = UI.ellipsize(UI.lines(UI.text(this, q.question, 14, UI.INDIGO_ON, UI.REG), 1.3f), 4);
+            mid.addView(UI.lines(UI.text(this, q.answerText, 24, UI.CARD, UI.BOLD), 1.25f));
+            TextView qq = UI.lines(UI.text(this, q.question, 14, UI.INDIGO_ON, UI.REG), 1.35f);
             LinearLayout.LayoutParams ql = UI.matchWrap();
             ql.topMargin = UI.dp(this, 10);
             mid.addView(qq, ql);
@@ -200,9 +205,9 @@ public class RevisionActivity extends BaseActivity {
         rateRow.removeAllViews();
         Ladder.Card c = progress().revision.get(deck.get(i).id);
         int g = Ladder.gapDays(c, Rating.GOOD);
-        rateRow.addView(rate("भूल गया", "कल फिर", 0xFFE3B3A4, UI.WRONG_INK, Rating.AGAIN), UI.lpW(1));
-        rateRow.addView(rate("मुश्किल से", Ladder.HARD_DAYS + " दिन बाद", 0xFFEBC78E, 0xFF8A4A06, Rating.HARD), gapLp());
-        rateRow.addView(rate("याद था", g == 0 ? "पक्का" : g + " दिन बाद", 0xFF9ECDB2, UI.CORRECT_INK, Rating.GOOD), gapLp());
+        rateRow.addView(rate("😕 भूल गया", "कल फिर", 0xFFE3B3A4, UI.WRONG_INK, Rating.AGAIN), UI.lpW(1));
+        rateRow.addView(rate("🤔 मुश्किल से", Ladder.HARD_DAYS + " दिन बाद", 0xFFEBC78E, 0xFF8A4A06, Rating.HARD), gapLp());
+        rateRow.addView(rate("😊 याद था", g == 0 ? "पक्का" : g + " दिन बाद", 0xFF9ECDB2, UI.CORRECT_INK, Rating.GOOD), gapLp());
         Anim.rise(rateRow, 0);
     }
 
@@ -216,9 +221,15 @@ public class RevisionActivity extends BaseActivity {
         LinearLayout b = UI.col(this);
         b.setGravity(Gravity.CENTER);
         b.setBackground(UI.press(this, UI.outline(this, UI.CARD, 14, border, 1.5f), 14));
-        b.setMinimumHeight(UI.dp(this, 58));
-        b.addView(UI.text(this, label, 15, color, UI.BOLD));
-        b.addView(UI.text(this, sub, 12, UI.MUTED, UI.SEMI));
+        b.setMinimumHeight(UI.dp(this, 62));
+        UI.pad(b, 4, 8, 4, 8);
+        TextView l = UI.text(this, label, 14, color, UI.BOLD);
+        l.setGravity(Gravity.CENTER);
+        l.setSingleLine(true);
+        b.addView(l, new LinearLayout.LayoutParams(-2, -2));
+        TextView sb = UI.text(this, sub, 12, UI.MUTED, UI.SEMI);
+        sb.setGravity(Gravity.CENTER);
+        b.addView(sb, new LinearLayout.LayoutParams(-2, -2));
         b.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

@@ -8,6 +8,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.cetabhyas.R;
 import com.cetabhyas.data.Bank;
+import com.cetabhyas.exam.StudyGuide;
+import com.cetabhyas.data.Subjects;
+import com.cetabhyas.data.NotesIndex;
 import com.cetabhyas.data.BankStore;
 import com.cetabhyas.data.Format;
 import com.cetabhyas.data.Question;
@@ -44,7 +47,7 @@ public class ProgressActivity extends BaseActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         body = UI.col(this);
-        UI.pad(body, 20, 22, 20, 16);
+        UI.pad(body, 20, 14, 20, 16);
         setScreen(body, TabBar.PROGRESS, true);
     }
 
@@ -78,6 +81,7 @@ public class ProgressActivity extends BaseActivity {
 
         List<View> cards = new ArrayList<>();
         cards.add(readiness(p, bank));
+        cards.add(subjects(p, bank));
         cards.add(streak(p, today));
         cards.add(xp(p, today));
         cards.add(totals(p, bank));
@@ -167,6 +171,46 @@ public class ProgressActivity extends BaseActivity {
 
     private static double marks(Bank bank, MockSession m) {
         return Scoring.score(bank.mock(m.paper), m.answers).marks;
+    }
+
+    /** "📚 विषय-वार तैयारी": every subject, biggest exam share first, with how much is done and how well. */
+    private View subjects(Progress p, Bank bank) {
+        LinearLayout c = card();
+        c.addView(UI.text(this, "📚 विषय-वार तैयारी", 17, UI.INK, UI.BOLD));
+        TextView hint = UI.lines(UI.text(this, "परीक्षा में जितने ज़्यादा प्रश्न, उतना ऊपर · टैप करके अभ्यास करें", 13, UI.MUTED, UI.REG), 1.2f);
+        LinearLayout.LayoutParams hl = UI.matchWrap();
+        hl.bottomMargin = UI.dp(this, 6);
+        c.addView(hint, hl);
+        for (final StudyGuide.SubjectState s : StudyGuide.subjects(bank, p, NotesIndex.get(this))) {
+            LinearLayout row = UI.col(this);
+            UI.pad(row, 0, 7, 0, 7);
+            row.setBackground(UI.press(this, UI.rr(this, 0, 10), 10));
+            LinearLayout top = UI.row(this);
+            top.addView(UI.ellipsize(UI.lines(UI.text(this, Subjects.label(s.code), 15, UI.INK, UI.BOLD), 1.3f), 1), UI.lpW(1));
+            top.addView(UI.lines(UI.text(this, s.seenPercent() + "% हुआ", 13, s.seen == 0 ? UI.MUTED : UI.INK, UI.BOLD), 1.3f));
+            row.addView(top);
+            BarView bar = new BarView(this, UI.LINE_SOFT, UI.INDIGO);
+            float acc = Stats.ratio(s.right, s.tries);
+            bar.set(s.seenPercent() / 100f, acc < 0 ? UI.INDIGO : acc >= .7f ? UI.CORRECT : acc >= .5f ? UI.SAFFRON : UI.WRONG);
+            LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, UI.dp(this, 6));
+            bl.topMargin = UI.dp(this, 4);
+            row.addView(bar, bl);
+            String meta = "परीक्षा में ~" + s.share + " प्रश्न · सही " + s.accuracy();
+            if (s.chapters > 0) meta += " · अध्याय " + s.chaptersRead + "/" + s.chapters + " पढ़े";
+            TextView m = UI.lines(UI.text(this, meta, 12, UI.MUTED, UI.REG), 1.3f);
+            LinearLayout.LayoutParams ml = UI.matchWrap();
+            ml.topMargin = UI.dp(this, 3);
+            row.addView(m, ml);
+            row.setContentDescription(Subjects.label(s.code) + ", " + s.seenPercent() + " प्रतिशत हुआ, " + meta);
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Nav.subject(ProgressActivity.this, s.code);
+                }
+            });
+            UI.add(c, row, 0);
+        }
+        return c;
     }
 
     private View streak(Progress p, long today) {

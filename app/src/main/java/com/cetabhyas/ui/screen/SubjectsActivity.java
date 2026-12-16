@@ -39,7 +39,7 @@ public class SubjectsActivity extends BaseActivity {
         super.onCreate(state);
         bank = BankStore.get(this);
         LinearLayout body = UI.col(this);
-        UI.pad(body, 20, 22, 20, 16);
+        UI.pad(body, 20, 14, 20, 16);
         setScreen(body, TabBar.SUBJECTS, true);
 
         String total = String.format(Locale.US, "%,d", bank.all().size());

@@ -72,4 +72,18 @@ public final class Nav {
         if (topic != null) i.putExtra("topic", topic);
         open(a, i);
     }
+
+    /** A subject's Topic screen. */
+    public static void subject(Activity a, String code) {
+        Intent i = intent(a, "TopicActivity");
+        i.putExtra("subject", code);
+        open(a, i);
+    }
+
+    /** The notes reader at a chapter ("ind_pol/02"). */
+    public static void chapter(Activity a, String key) {
+        Intent i = intent(a, "NoteReaderActivity");
+        i.putExtra("key", key);
+        open(a, i);
+    }
 }

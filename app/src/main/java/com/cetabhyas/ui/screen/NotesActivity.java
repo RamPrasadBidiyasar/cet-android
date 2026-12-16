@@ -46,7 +46,7 @@ public class NotesActivity extends BaseActivity {
             subject = last != null ? last.subject : CHIPS[0];
         }
         body = UI.col(this);
-        UI.pad(body, 20, 22, 20, 16);
+        UI.pad(body, 20, 14, 20, 16);
         setScreen(body, TabBar.SUBJECTS, true);
         String topic = getIntent().getStringExtra("topic");
         if (state == null && topic != null) openTopic(topic);
