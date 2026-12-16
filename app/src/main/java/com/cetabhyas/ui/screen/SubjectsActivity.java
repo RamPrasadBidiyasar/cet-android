@@ -165,7 +165,7 @@ public class SubjectsActivity extends BaseActivity {
         bottom.addView(bar, new LinearLayout.LayoutParams(0, UI.dp(this, 6), 1));
         TextView count = UI.text(this, bank.bySubject(code).size() + " प्रश्न", 12, UI.MUTED, UI.REG);
         count.setGravity(Gravity.END);
-        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(UI.dp(this, 64), ViewGroup.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(UI.sp(this, 64), ViewGroup.LayoutParams.WRAP_CONTENT);
         cl.leftMargin = UI.dp(this, 8);
         bottom.addView(count, cl);
         LinearLayout.LayoutParams bl = UI.matchWrap();

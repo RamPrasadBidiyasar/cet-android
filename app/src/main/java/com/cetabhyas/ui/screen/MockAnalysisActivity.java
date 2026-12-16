@@ -344,16 +344,19 @@ public class MockAnalysisActivity extends BaseActivity {
         boolean head = bg == UI.PAPER;
         float sp = head ? 12 : 13;
         TextView n = UI.text(this, name, sp, nameInk, head || bold ? UI.BOLD : UI.SEMI);
-        r.addView(n, new LinearLayout.LayoutParams(0, -2, 46));
-        r.addView(cell(counts, sp, head ? UI.MUTED : UI.INK, head || bold ? UI.BOLD : UI.REG), new LinearLayout.LayoutParams(0, -2, 22));
-        r.addView(cell(marks, sp, marksInk, UI.BOLD), new LinearLayout.LayoutParams(0, -2, 16));
-        r.addView(cell(time, sp, timeInk, head || timeBold || bold ? UI.BOLD : UI.REG), new LinearLayout.LayoutParams(0, -2, 16));
+        // Numbers keep one line in columns sized to the text (they grow with the phone's text size); the name wraps.
+        r.addView(n, new LinearLayout.LayoutParams(0, -2, 1));
+        r.addView(cell(counts, sp, head ? UI.MUTED : UI.INK, head || bold ? UI.BOLD : UI.REG), new LinearLayout.LayoutParams(UI.sp(this, 74), -2));
+        r.addView(cell(marks, sp, marksInk, UI.BOLD), new LinearLayout.LayoutParams(UI.sp(this, 62), -2));
+        r.addView(cell(time, sp, timeInk, head || timeBold || bold ? UI.BOLD : UI.REG), new LinearLayout.LayoutParams(UI.sp(this, 40), -2));
         return r;
     }
 
     private TextView cell(String s, float sp, int ink, Typeface tf) {
         TextView t = UI.text(this, s, sp, ink, tf);
         t.setGravity(Gravity.END);
+        t.setSingleLine(true);
+        t.setPadding(UI.dp(this, 4), 0, 0, 0);
         t.setFontFeatureSettings("tnum");
         return t;
     }
@@ -373,7 +376,7 @@ public class MockAnalysisActivity extends BaseActivity {
             }
             int color = acc < .6f ? UI.dk(0xFFD0612F) : UI.INDIGO;
             LinearLayout r = UI.row(this);
-            r.addView(UI.text(this, QuestionView.formatLabel(e.getKey()), 13, UI.INK, UI.SEMI), new LinearLayout.LayoutParams(UI.dp(this, 104), -2));
+            r.addView(UI.text(this, QuestionView.formatLabel(e.getKey()), 13, UI.INK, UI.SEMI), new LinearLayout.LayoutParams(UI.sp(this, 104), -2));
             BarView b = new BarView(this, UI.LINE_SOFT, color);
             b.set(acc, color);
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(0, UI.dp(this, 8), 1);
@@ -381,7 +384,7 @@ public class MockAnalysisActivity extends BaseActivity {
             r.addView(b, bl);
             TextView pct = UI.text(this, Math.round(acc * 100) + "%", 13, UI.INK, UI.BOLD);
             pct.setGravity(Gravity.END);
-            r.addView(pct, new LinearLayout.LayoutParams(UI.dp(this, 40), -2));
+            r.addView(pct, new LinearLayout.LayoutParams(UI.sp(this, 40), -2));
             UI.add(c, r, 9);
             b.grow(0, delay, 1000);
             delay += 60;

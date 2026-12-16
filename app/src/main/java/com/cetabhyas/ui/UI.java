@@ -135,6 +135,11 @@ public final class UI {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics()));
     }
 
+    /** A width that grows with the phone's text size, for columns that hold text. */
+    public static int sp(Context c, float v) {
+        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, c.getResources().getDisplayMetrics()));
+    }
+
     public static TextView text(Context c, CharSequence s, float sp, int color, Typeface tf) {
         TextView t = new com.cetabhyas.ui.widget.HText(c);
         t.setText(s);

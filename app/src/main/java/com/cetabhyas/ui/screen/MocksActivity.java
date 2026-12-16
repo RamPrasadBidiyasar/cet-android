@@ -191,7 +191,8 @@ public class MocksActivity extends BaseActivity {
         dv.setBackground(ring != 0 ? UI.outline(this, dot, 5, ring, 1.5f) : UI.rr(this, dot, 5));
         r.addView(dv, new LinearLayout.LayoutParams(UI.dp(this, 10), UI.dp(this, 10)));
         TextView date = UI.text(this, d.dateLabel, 13, isExam ? (UI.dark ? UI.INDIGO : UI.NAVY) : UI.INK2, UI.REG);
-        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(UI.dp(this, 70), ViewGroup.LayoutParams.WRAP_CONTENT);
+        date.setSingleLine(true);
+        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(UI.sp(this, 74), ViewGroup.LayoutParams.WRAP_CONTENT);
         dl.leftMargin = UI.dp(this, 10);
         r.addView(date, dl);
         TextView name = UI.lines(UI.text(this, d.label, 15, isExam ? (UI.dark ? UI.INDIGO : UI.NAVY) : UI.INK, bold ? UI.BOLD : UI.SEMI), 1.1f);

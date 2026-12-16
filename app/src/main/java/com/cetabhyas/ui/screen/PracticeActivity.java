@@ -419,13 +419,15 @@ public class PracticeActivity extends BaseActivity {
         ringBox.addView(ring, new FrameLayout.LayoutParams(-1, -1));
         LinearLayout mid = UI.col(this);
         mid.setGravity(Gravity.CENTER);
-        mid.addView(UI.text(this, right + "/" + n, 28, UI.INK, UI.BOLD));
-        mid.addView(UI.text(this, "सही", 12, UI.MUTED, UI.REG));
+        mid.addView(UI.text(this, right + "/" + n, 28, UI.INK, UI.BOLD), new LinearLayout.LayoutParams(-2, -2));
+        mid.addView(UI.text(this, "सही", 12, UI.MUTED, UI.REG), new LinearLayout.LayoutParams(-2, -2));
         ringBox.addView(mid, new FrameLayout.LayoutParams(-1, -1));
         head.addView(ringBox, new LinearLayout.LayoutParams(UI.dp(this, 104), UI.dp(this, 104)));
         float ratio = right / (float) n;
         String doneTitle = ratio >= .8f ? "शानदार सत्र!" : ratio >= .6f ? "अच्छा सत्र" : "अच्छी शुरुआत — रिवीजन करें";
-        UI.add(head, UI.text(this, doneTitle, 24, UI.INK, UI.BOLD), 8);
+        TextView dt = UI.lines(UI.text(this, doneTitle, 24, UI.INK, UI.BOLD), 1.3f);
+        dt.setGravity(Gravity.CENTER);
+        UI.add(head, dt, 12);
         int minutes = Math.max(1, Math.round((SystemClock.elapsedRealtime() - startedAt) / 60000f));
         TextView sub = UI.text(this, title + " · " + n + " प्रश्न · " + minutes + " मिनट", 15, UI.INK2, UI.REG);
         sub.setGravity(Gravity.CENTER);
@@ -520,6 +522,7 @@ public class PracticeActivity extends BaseActivity {
         t.setBackground(border ? UI.outline(this, bg, 14, UI.LINE, 1) : UI.rr(this, bg, 14));
         UI.pad(t, 10, 10, 10, 10);
         TextView v = UI.text(this, value, 22, valueColor, UI.BOLD);
+        v.setGravity(Gravity.CENTER);
         t.addView(v);
         TextView l = UI.text(this, label, 12, labelColor, UI.REG);
         l.setGravity(Gravity.CENTER);
@@ -534,7 +537,9 @@ public class PracticeActivity extends BaseActivity {
         LinearLayout body = UI.col(this);
         UI.pad(body, 22, 60, 22, 22);
         body.setGravity(Gravity.CENTER_HORIZONTAL);
-        UI.add(body, UI.text(this, mode == PracticeSet.Mode.WRONG_ONLY ? "आज कोई ग़लती दोहरानी नहीं" : "अभी कोई प्रश्न नहीं", 22, UI.INK, UI.BOLD), 0);
+        TextView et = UI.text(this, mode == PracticeSet.Mode.WRONG_ONLY ? "आज कोई ग़लती दोहरानी नहीं" : "अभी कोई प्रश्न नहीं", 22, UI.INK, UI.BOLD);
+        et.setGravity(Gravity.CENTER);
+        UI.add(body, et, 0);
         TextView msg = UI.lines(UI.text(this, mode == PracticeSet.Mode.WRONG_ONLY
                 ? "जो ग़लतियाँ आज लौटनी थीं, वे हो गईं। नया अभ्यास करें।"
                 : "इस टॉपिक के सभी प्रश्न अभी उपलब्ध नहीं हैं — मॉक के प्रश्न मॉक देने के बाद खुलते हैं।", 15, UI.INK2, UI.REG), 1.3f);

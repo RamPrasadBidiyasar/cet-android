@@ -266,11 +266,14 @@ public class RevisionActivity extends BaseActivity {
         Anim.popIn(badge);
         tick.play();
         boolean none = deck.isEmpty();
-        UI.add(done, UI.text(this, none ? "आज कोई कार्ड नहीं" : "आज के कार्ड पूरे", 22, UI.INK, UI.BOLD), 10);
+        TextView title = UI.text(this, none ? "आज कोई कार्ड नहीं" : "आज के कार्ड पूरे", 22, UI.INK, UI.BOLD);
+        title.setGravity(Gravity.CENTER);
+        UI.add(done, title, 10);
         int wrongDue = RevisionDeck.wrongMcqsDue(bank, progress(), System.currentTimeMillis());
+        String wrongLine = wrongDue > 0 ? " बाकी " + wrongDue + " ग़लत MCQ अभ्यास मोड में हैं।" : "";
         String summary = none
-                ? "नए कार्ड कल आएँगे। बाकी " + wrongDue + " ग़लत MCQ अभ्यास मोड में हैं।"
-                : good + " कार्ड याद थे, " + (rated - good) + " जल्दी लौटेंगे। बाकी " + wrongDue + " ग़लत MCQ अभ्यास मोड में हैं।";
+                ? "नए कार्ड कल आएँगे।" + wrongLine
+                : good + " कार्ड याद थे, " + (rated - good) + " जल्दी लौटेंगे।" + wrongLine;
         TextView s = UI.lines(UI.text(this, summary, 14, UI.INK2, UI.REG), 1.3f);
         s.setGravity(Gravity.CENTER);
         UI.add(done, s, 10);

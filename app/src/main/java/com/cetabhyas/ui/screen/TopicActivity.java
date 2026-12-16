@@ -77,8 +77,8 @@ public class TopicActivity extends BaseActivity {
         LinearLayout mb = UI.col(this);
         mb.setGravity(Gravity.CENTER_HORIZONTAL);
         masteryText = UI.text(this, "", 24, UI.INDIGO, UI.BOLD);
-        mb.addView(masteryText);
-        mb.addView(UI.text(this, "महारत", 12, UI.MUTED, UI.REG));
+        mb.addView(masteryText, new LinearLayout.LayoutParams(-2, -2));
+        mb.addView(UI.text(this, "महारत", 12, UI.MUTED, UI.REG), new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2);
         ml.leftMargin = UI.dp(this, 12);
         head.addView(mb, ml);

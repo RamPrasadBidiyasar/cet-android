@@ -209,7 +209,8 @@ public class MockLiveActivity extends BaseActivity {
                 go(cur - 1);
             }
         });
-        r2.addView(prev, new LinearLayout.LayoutParams(UI.dp(this, 96), UI.dp(this, 48)));
+        prev.setSingleLine(true);
+        r2.addView(prev, new LinearLayout.LayoutParams(UI.sp(this, 104), UI.dp(this, 48)));
         TextView next = btn(omr ? "अगला →" : "सेव करें और अगला →", 0);
         next.setTextColor(UI.CARD);
         next.setBackground(UI.press(this, UI.rr(this, UI.INDIGO, 12), 12));
@@ -541,7 +542,7 @@ public class MockLiveActivity extends BaseActivity {
         r.setBackground(i == cur ? UI.rr(this, UI.INDIGO_BG, 8) : null);
         TextView n = UI.text(this, String.valueOf(i + 1), 13, i == cur ? UI.INDIGO : UI.INK2, UI.BOLD);
         n.setFontFeatureSettings("tnum");
-        r.addView(n, new LinearLayout.LayoutParams(UI.dp(this, 40), -2));
+        r.addView(n, new LinearLayout.LayoutParams(UI.sp(this, 40), -2));
         for (int k = 0; k < 5; k++) {
             final int value = k == 4 ? Scoring.LEFT_E : k;
             boolean on = s.answers[i] == value;
