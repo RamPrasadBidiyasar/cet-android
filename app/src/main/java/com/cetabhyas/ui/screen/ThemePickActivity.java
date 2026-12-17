@@ -92,7 +92,7 @@ public class ThemePickActivity extends BaseActivity {
         exam.setBackground(UI.rr(this, UI.NAVY, 16));
         UI.pad(exam, 16, 12, 16, 14);
         exam.addView(UI.text(this, "CET स्नातक स्तर", 12, UI.NAVY_SOFT, UI.REG));
-        exam.addView(UI.text(this, "आज का लक्ष्य: 60 प्रश्न", 20, UI.ON_NAVY, UI.BOLD));
+        exam.addView(UI.text(this, "आज का लक्ष्य: 90 प्रश्न", 20, UI.ON_NAVY, UI.BOLD));
         FrameLayout track = new FrameLayout(this);
         track.setBackground(UI.rr(this, UI.NAVY_TRACK, 3));
         View fill = new View(this);
@@ -135,7 +135,7 @@ public class ThemePickActivity extends BaseActivity {
             LinearLayout t = UI.col(this);
             t.setGravity(Gravity.CENTER);
             t.addView(UI.icon(this, icons[i], color, 20));
-            t.addView(UI.text(this, labels[i], 11, color, UI.SEMI));
+            t.addView(UI.text(this, labels[i], 11, color, UI.SEMI), new LinearLayout.LayoutParams(-2, -2));
             tabs.addView(t, UI.lpW(1));
         }
         UI.pad(tabs, 0, 8, 0, 8);

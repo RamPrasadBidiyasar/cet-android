@@ -18,6 +18,7 @@ public final class Nav {
     public static void open(Activity a, Intent i) {
         try {
             a.startActivity(i);
+            if (Anim.on()) a.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         } catch (ActivityNotFoundException e) {
             Toast.makeText(a, "जल्द आ रहा है", Toast.LENGTH_SHORT).show();
         }

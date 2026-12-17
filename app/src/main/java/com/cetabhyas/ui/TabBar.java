@@ -69,7 +69,8 @@ public final class TabBar {
             Toast.makeText(a, "जल्द आ रहा है", Toast.LENGTH_SHORT).show();
             return;
         }
-        a.overridePendingTransition(0, 0);
+        if (Anim.on()) a.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        else a.overridePendingTransition(0, 0);
         if (from != HOME) a.finish();
     }
 }

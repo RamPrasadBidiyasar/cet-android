@@ -49,10 +49,12 @@ public class SettingsActivity extends BaseActivity {
         stepper.setGravity(Gravity.CENTER_VERTICAL);
         final TextView value = UI.text(this, Plan.todayGoal(p.goal) + " प्रश्न", 22, UI.INK, UI.BOLD);
         value.setGravity(Gravity.CENTER);
-        stepper.addView(step("−", -10, value), new LinearLayout.LayoutParams(UI.dp(this, 52), UI.dp(this, 48)));
+        final TextView goalHint = UI.lines(UI.text(this, goalHintText(Plan.todayGoal(p.goal), p), 12, UI.MUTED, UI.REG), 1.3f);
+        stepper.addView(step("−", -10, value, goalHint), new LinearLayout.LayoutParams(UI.dp(this, 52), UI.dp(this, 48)));
         stepper.addView(value, UI.lpW(1));
-        stepper.addView(step("+", 10, value), new LinearLayout.LayoutParams(UI.dp(this, 52), UI.dp(this, 48)));
+        stepper.addView(step("+", 10, value, goalHint), new LinearLayout.LayoutParams(UI.dp(this, 52), UI.dp(this, 48)));
         UI.add(goal, stepper, 12);
+        UI.add(goal, goalHint, 8);
         UI.add(body, goal, 16);
 
         // Look
@@ -130,7 +132,16 @@ public class SettingsActivity extends BaseActivity {
         return c;
     }
 
-    private TextView step(String label, final int delta, final TextView value) {
+    private String goalHintText(int goal, Progress p) {
+        int days = Math.max(1, Plan.daysLeft(java.time.LocalDate.now(p.zone)));
+        int total = goal * days;
+        String pace = goal >= 90
+                ? "10 मॉक के साथ यह गति परीक्षा से पहले पूरा सिलेबस (रिवीजन सहित) समेटती है।"
+                : days + " दिन × " + goal + " = " + String.format(java.util.Locale.US, "%,d", total) + " प्रश्न (10 मॉक अलग से)।";
+        return pace + " रिवीजन कार्ड भी इसी लक्ष्य में गिने जाते हैं।";
+    }
+
+    private TextView step(String label, final int delta, final TextView value, final TextView goalHint) {
         TextView b = UI.text(this, label, 22, UI.INK, UI.BOLD);
         b.setGravity(Gravity.CENTER);
         b.setBackground(UI.press(this, UI.outline(this, UI.CARD, 12, UI.BTN_LINE, 1.5f), 12));
@@ -141,6 +152,7 @@ public class SettingsActivity extends BaseActivity {
                 Progress p = progress();
                 p.goal = Plan.todayGoal(Plan.todayGoal(p.goal) + delta);
                 value.setText(p.goal + " प्रश्न");
+                goalHint.setText(goalHintText(p.goal, p));
                 Store.save(SettingsActivity.this);
             }
         });
@@ -251,6 +263,17 @@ public class SettingsActivity extends BaseActivity {
     private void changed() {
         Store.save(this);
         Reminder.schedule(this);
+        Progress p = progress();
+        if (!p.remind) {
+            Toast.makeText(this, "रोज़ की यादें बंद की गईं", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        long now = System.currentTimeMillis();
+        long next = Reminder.nextTrigger(p.remindAt, now, p.zone);
+        java.time.ZonedDateTime t = java.time.Instant.ofEpochMilli(next).atZone(p.zone);
+        boolean today = t.toLocalDate().equals(java.time.LocalDate.now(p.zone));
+        String when = (today ? "आज " : "कल ") + Reminder.label(t.getHour() * 60 + t.getMinute());
+        Toast.makeText(this, "अगली याद: " + when, Toast.LENGTH_SHORT).show();
     }
 
     private void confirmReset() {

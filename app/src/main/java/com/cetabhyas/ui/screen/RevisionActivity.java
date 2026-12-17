@@ -35,6 +35,7 @@ public class RevisionActivity extends BaseActivity {
     private boolean flipped, replay;
     private LinearLayout body, stage, rateRow;
     private TextView leftNote, cardsLeft, wrongCount;
+    private com.cetabhyas.ui.widget.BarView deckBar;
     private FrameLayout flip;
     private View front, back;
 
@@ -78,8 +79,13 @@ public class RevisionActivity extends BaseActivity {
         tiles.addView(wrong, wl);
         UI.add(body, tiles, 14);
 
+        deckBar = new com.cetabhyas.ui.widget.BarView(this, UI.LINE_SOFT, UI.INDIGO);
+        LinearLayout.LayoutParams dbl = new LinearLayout.LayoutParams(-1, UI.dp(this, 4));
+        dbl.topMargin = UI.dp(this, 12);
+        body.addView(deckBar, dbl);
+
         stage = UI.col(this);
-        UI.add(body, stage, 14);
+        UI.add(body, stage, 12);
         UI.add(body, ladder(), 14);
     }
 
@@ -101,6 +107,7 @@ public class RevisionActivity extends BaseActivity {
         leftNote.setText("आज " + left + " बाकी");
         cardsLeft.setText(String.valueOf(left));
         wrongCount.setText(String.valueOf(RevisionDeck.wrongMcqsDue(bank, progress(), System.currentTimeMillis())));
+        if (deckBar != null) deckBar.set(deck.isEmpty() ? 1f : Math.min(1f, i / (float) deck.size()), UI.INDIGO);
     }
 
     private void showCard() {

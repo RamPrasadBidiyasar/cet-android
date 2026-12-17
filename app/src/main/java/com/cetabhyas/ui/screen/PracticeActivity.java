@@ -218,6 +218,7 @@ public class PracticeActivity extends BaseActivity {
         paintSegments();
         content.removeAllViews();
         optionRows.clear();
+        Anim.rise(content, 0, 180, 8);
 
         LinearLayout tags = UI.row(this);
         UI.add(tags, UI.tag(this, QuestionView.formatLabel(q.format), UI.INDIGO_SOFT, UI.INDIGO), 0);

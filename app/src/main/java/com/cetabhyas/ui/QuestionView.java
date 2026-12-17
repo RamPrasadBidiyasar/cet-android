@@ -32,7 +32,16 @@ public final class QuestionView {
 
     public static String sourceLabel(Question q) {
         if (q.isMock()) return String.format(Locale.US, "मॉक %02d · Q%d", q.paper, q.qNo);
-        String s = q.source.replace("अभ्यास प्रश्न (v2)", "अभ्यास प्रश्न").replace("अभ्यास प्रश्न (नया प्रारूप)", "अभ्यास प्रश्न");
+        String s = q.source.replace("अभ्यास प्रश्न (v2)", "अभ्यास प्रश्न").replace("अभ्यास प्रश्न (नया प्रारूप)", "अभ्यास प्रश्न")
+                .replace("hisnotes", "इतिहास नोट्स")
+                .replace("hinotes", "हिंदी नोट्स")
+                .replace("polnotes", "राजव्यवस्था नोट्स")
+                .replace("geonotes", "भूगोल नोट्स")
+                .replace("econotes", "अर्थव्यवस्था नोट्स")
+                .replace("engnotes", "अंग्रेज़ी नोट्स")
+                .replace("mathnotes", "गणित नोट्स")
+                .replace("phnotes", "लोक स्वास्थ्य नोट्स")
+                .replace("rsnotes", "रीज़निंग नोट्स");
         return q.pyq && !s.contains("PYQ") ? "PYQ · " + s : s;
     }
 

@@ -70,7 +70,7 @@ public final class ProgressCodec {
         }
         if (!hasTimes && legacy[0] >= 0) {
             // That single (evening) time stays, now joined by the daytime defaults.
-            p.remindAt = Progress.cleanTimes(new int[] {9 * 60, 13 * 60, 16 * 60, legacy[0] * 60 + legacy[1]});
+            p.remindAt = Progress.cleanTimes(new int[] {10 * 60 + 30, 13 * 60, 16 * 60, legacy[0] * 60 + legacy[1]});
         }
         return p;
     }

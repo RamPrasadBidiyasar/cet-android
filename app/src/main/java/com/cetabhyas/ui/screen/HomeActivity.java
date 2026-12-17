@@ -276,6 +276,12 @@ public class HomeActivity extends BaseActivity {
     private View nextStep(Bank bank, Progress p) {
         LinearLayout card = UI.card(this, 18);
         UI.pad(card, 16, 14, 16, 12);
+        if (p.attempts.isEmpty() && p.revision.isEmpty()) {
+            TextView startCue = UI.tag(this, "यहीं से शुरू करें — पहला अभ्यास 2 मिनट में", UI.INDIGO_SOFT, UI.INDIGO);
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2);
+            cl.bottomMargin = UI.dp(this, 8);
+            card.addView(startCue, cl);
+        }
         card.addView(UI.text(this, "अब क्या पढ़ें", 17, UI.INK, UI.BOLD));
         card.addView(UI.lines(UI.text(this, "परीक्षा में ज़्यादा प्रश्नों वाले और कम तैयार विषय पहले", 13, UI.MUTED, UI.REG), 1.2f));
         List<StudyGuide.Step> steps = StudyGuide.next(bank, p, NotesIndex.get(this), 3);

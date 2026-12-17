@@ -58,8 +58,8 @@ public final class Progress {
     /** Reminder times, minutes after midnight, sorted, 1 to {@link #MAX_REMINDERS}; each is skipped once the goal is met. */
     public int[] remindAt = DEFAULT_REMINDERS.clone();
     public static final int MAX_REMINDERS = 4;
-    /** 9:00, 13:00, 16:00, 19:00. */
-    public static final int[] DEFAULT_REMINDERS = {9 * 60, 13 * 60, 16 * 60, 19 * 60};
+    /** 10:30, 13:00, 16:00, 19:30. */
+    public static final int[] DEFAULT_REMINDERS = {10 * 60 + 30, 13 * 60, 16 * 60, 19 * 60 + 30};
 
     /** Times kept within a day, sorted, without repeats, at most {@link #MAX_REMINDERS}; the defaults if none. */
     public static int[] cleanTimes(int[] times) {

@@ -84,10 +84,13 @@ public class NoteReaderActivity extends BaseActivity {
                         scrollToFraction(resumeAt);
                         restored = true;
                         saveProgress();
+                        if (com.cetabhyas.ui.Anim.on() && web.getAlpha() < 1f) web.animate().alpha(1f).setDuration(180).start();
+                        else web.setAlpha(1f);
                     }
                 }, 150);
             }
         });
+        if (com.cetabhyas.ui.Anim.on()) web.setAlpha(0f);
         web.setOnScrollChangeListener(new View.OnScrollChangeListener() {
             @Override
             public void onScrollChange(View v, int x, int y, int ox, int oy) {

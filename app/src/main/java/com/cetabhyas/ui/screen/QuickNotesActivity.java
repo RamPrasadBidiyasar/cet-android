@@ -60,7 +60,15 @@ public class QuickNotesActivity extends BaseActivity {
                     // not one of this page's links
                 }
             }
+
+            @Override
+            public void loaded() {
+                if (web == null) return;
+                if (com.cetabhyas.ui.Anim.on() && web.getAlpha() < 1f) web.animate().alpha(1f).setDuration(180).start();
+                else web.setAlpha(1f);
+            }
         });
+        if (com.cetabhyas.ui.Anim.on()) web.setAlpha(0f);
         root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         setScreen(root, -1, false);
         getWindow().setStatusBarColor(UI.CARD);

@@ -50,7 +50,7 @@ public final class Reminder {
     }
 
     /** The next of the reminder times (minutes after midnight, sorted) still ahead today, else the first tomorrow. */
-    static long nextTrigger(int[] times, long now, ZoneId zone) {
+    public static long nextTrigger(int[] times, long now, ZoneId zone) {
         ZonedDateTime n = Instant.ofEpochMilli(now).atZone(zone);
         for (int m : times) {
             ZonedDateTime t = n.with(LocalTime.of(m / 60, m % 60));

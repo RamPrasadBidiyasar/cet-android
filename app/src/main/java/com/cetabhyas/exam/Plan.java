@@ -13,7 +13,7 @@ public final class Plan {
     public static final LocalDate EXAM = LocalDate.of(2027, 1, 16);
     public static final LocalDate PHASE2 = LocalDate.of(2027, 1, 1);
     public static final LocalDate PHASE3 = LocalDate.of(2027, 1, 12);
-    public static final int GOAL_MIN = 30, GOAL_MAX = 120, GOAL_DEFAULT = 60;
+    public static final int GOAL_MIN = 30, GOAL_MAX = 120, GOAL_DEFAULT = 90;
 
     /** Labels of the phase strip on Home. */
     public static final String[][] PHASES = {
