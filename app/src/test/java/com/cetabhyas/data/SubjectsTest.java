@@ -19,4 +19,19 @@ public class SubjectsTest {
         assertEquals("ind_his", order.get(0));
         assertEquals("raj_eco", order.get(order.size() - 1));
     }
+
+    /** Outside its group a name must say India or Rajasthan: both have history, geography, polity and economy. */
+    @Test
+    public void namesShownAloneSayIndiaOrRajasthan() {
+        for (String s : new String[]{"his", "geo", "pol", "eco"}) {
+            assertEquals("भारत ", Subjects.label("ind_" + s).substring(0, 5));
+            assertEquals("राज. ", Subjects.label("raj_" + s).substring(0, 5));
+            assertEquals(Subjects.label("ind_" + s), Subjects.fullName("ind_" + s));
+            assertEquals(Subjects.label("raj_" + s), Subjects.fullName("raj_" + s));
+        }
+        assertEquals("सामान्य हिंदी", Subjects.fullName("hindi"));
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (String code : Subjects.ORDER) names.add(Subjects.fullName(code));
+        assertEquals(Subjects.ORDER.size(), names.size());
+    }
 }

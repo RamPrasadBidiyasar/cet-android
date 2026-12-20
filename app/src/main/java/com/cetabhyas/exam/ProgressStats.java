@@ -3,7 +3,6 @@ package com.cetabhyas.exam;
 import com.cetabhyas.store.Progress;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.util.Map;
 
 /** Numbers behind the Progress board: readiness, streak calendar, XP bars, milestones. */
 public final class ProgressStats {
@@ -14,15 +13,15 @@ public final class ProgressStats {
 
     /** The longest run of consecutive days on which the goal was met. */
     public static int longestStreak(Progress p) {
-        int g = Plan.todayGoal(p.goal), best = 0, run = 0;
+        int best = 0, run = 0;
         long prev = Long.MIN_VALUE;
-        for (Map.Entry<Long, Progress.Day> e : p.days.entrySet()) {
-            if (e.getValue().done < g) {
+        for (long day : p.days.keySet()) {
+            if (!p.goalMet(day)) {
                 run = 0;
                 continue;
             }
-            run = e.getKey() == prev + 1 ? run + 1 : 1;
-            prev = e.getKey();
+            run = day == prev + 1 ? run + 1 : 1;
+            prev = day;
             best = Math.max(best, run);
         }
         return best;
@@ -70,13 +69,12 @@ public final class ProgressStats {
 
     /** 35 cells, Monday first: FUTURE after today, MET when the goal was met, SOME for any practice, else NONE. */
     public static int[] calendar(Progress p, long today) {
-        int g = Plan.todayGoal(p.goal);
         long start = calendarStart(today);
         int[] out = new int[35];
         for (int k = 0; k < 35; k++) {
             long day = start + k;
             Progress.Day d = p.days.get(day);
-            out[k] = day > today ? FUTURE : d == null || d.done == 0 ? NONE : d.done >= g ? MET : SOME;
+            out[k] = day > today ? FUTURE : d == null || d.done == 0 ? NONE : p.goalMet(day) ? MET : SOME;
         }
         return out;
     }

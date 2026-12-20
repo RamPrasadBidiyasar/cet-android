@@ -323,7 +323,7 @@ public class MockAnalysisActivity extends BaseActivity {
             Integer m = minutes.get(subjCode);
             int min = m == null ? 0 : m;
             c.addView(UI.divider(this, UI.nt(0xFFF1ECE3)));
-            View row = tableRow(Subjects.rowName(subjCode), v[0] + "/" + v[1] + "/" + (v[2] + v[3]),
+            View row = tableRow(Subjects.fullName(subjCode), v[0] + "/" + v[1] + "/" + (v[2] + v[3]),
                     Stats.marks(Scoring.subjectMarks(v)), min + "m",
                     isWeak ? UI.WRONG_INK : UI.INK, isWeak ? UI.WRONG_INK : UI.INK, subjCode.equals(slow) ? UI.dk(SLOW) : UI.INK,
                     isWeak ? UI.dk(ROW_WEAK_BG) : 0, false, subjCode.equals(slow));

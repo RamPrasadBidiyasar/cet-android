@@ -7,6 +7,7 @@ import com.cetabhyas.sched.Rating;
 import com.cetabhyas.sched.Ladder;
 import com.cetabhyas.sched.Streak;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -35,6 +36,8 @@ public final class Progress {
         public int done, right, xp, secs;
         /** Flashcards seen for the first time on this day. */
         public int newCards;
+        /** The daily goal while this day was being practised; 0 in files from before each day kept its goal. */
+        public int goal;
 
         public int minutes() {
             return secs / 60;
@@ -119,7 +122,7 @@ public final class Progress {
         a.lastRight = right;
         a.at = now;
         Day d = today(now);
-        d.done++;
+        countDone(d);
         if (right) d.right++;
         d.xp += right ? XP_RIGHT : XP_WRONG;
         d.secs += (int) (Math.max(0, Math.min(MAX_SPENT_MS, spentMs)) / 1000);
@@ -151,8 +154,30 @@ public final class Progress {
     public void rate(String id, Rating r, long now) {
         if (!revision.containsKey(id)) today(now).newCards++;
         revision.put(id, Ladder.next(revision.get(id), r, epochDay(now)));
-        today(now).done++;
+        countDone(today(now));
     }
+
+    /** One more done; the day keeps the goal it was met with, so a higher goal later cannot undo it. */
+    private void countDone(Day d) {
+        if (d.goal == 0 || d.done < d.goal) d.goal = Plan.todayGoal(goal);
+        d.done++;
+    }
+
+    /**
+     * Whether the goal was met on that day. The automatic goal rises as the exam nears and when questions are added,
+     * so a past day is judged by its own goal (or today's, if that is lower).
+     */
+    public boolean goalMet(long epochDay) {
+        Day d = days.get(epochDay);
+        if (d == null) return false;
+        int g = Plan.todayGoal(goal);
+        if (d.goal > 0) g = Math.min(g, d.goal);
+        else if (!goalCustom) g = Math.min(g, Plan.autoGoal(OLD_BANK, LocalDate.ofEpochDay(epochDay)));
+        return d.done >= g;
+    }
+
+    /** Questions in the bank of the last version whose days did not keep their goal. */
+    private static final int OLD_BANK = 5295;
 
     /** Ids of revision cards due on the day of {@code now}, most overdue first. */
     public List<String> dueRevision(long now) {
@@ -173,17 +198,14 @@ public final class Progress {
 
     /** Days in a row on which the daily goal was met, as {@link Streak#count} counts them. */
     public int streak(long todayEpochDay) {
-        int g = Plan.todayGoal(goal);
         Set<Long> met = new HashSet<>();
-        for (Map.Entry<Long, Day> e : days.entrySet()) if (e.getValue().done >= g) met.add(e.getKey());
+        for (long day : days.keySet()) if (goalMet(day)) met.add(day);
         return Streak.count(met, todayEpochDay);
     }
 
     /** The streak today would have once today's goal is met. */
     public int streakIfTodayMet(long todayEpochDay) {
-        int g = Plan.todayGoal(goal);
-        Day y = days.get(todayEpochDay - 1);
-        return (y != null && y.done >= g ? streak(todayEpochDay - 1) : 0) + 1;
+        return (goalMet(todayEpochDay - 1) ? streak(todayEpochDay - 1) : 0) + 1;
     }
 
     public int totalXp() {

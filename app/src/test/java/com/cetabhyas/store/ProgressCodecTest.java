@@ -160,6 +160,38 @@ public class ProgressCodecTest {
         assertEquals(1, p.streak(TODAY));
     }
 
+    /** The automatic goal rises as the exam nears or when questions are added; days already done stay done. */
+    @Test
+    public void aHigherGoalTodayKeepsEarlierStreakDays() {
+        Progress p = fresh();
+        p.goal = 30;
+        for (int k = 0; k < 30; k++) p.rate("a" + k, Rating.GOOD, NOW - 2 * DAY);
+        for (int k = 0; k < 30; k++) p.rate("b" + k, Rating.GOOD, NOW - DAY);
+        assertEquals(2, p.streak(TODAY));
+        p = ProgressCodec.decode(ProgressCodec.encode(p));
+        p.zone = fresh().zone;
+        p.goal = 50;
+        assertEquals(2, p.streak(TODAY));
+        assertEquals(3, p.streakIfTodayMet(TODAY));
+        assertEquals(2, com.cetabhyas.exam.ProgressStats.longestStreak(p));
+        p.dayAt(TODAY).done = 49;
+        assertEquals(2, p.streak(TODAY));
+        p.dayAt(TODAY).done = 50;
+        assertEquals(3, p.streak(TODAY));
+    }
+
+    /** Days saved before each day kept its goal are judged by that day's automatic goal if it was lower. */
+    @Test
+    public void daysFromOlderVersionsUseThatDaysGoal() {
+        long d = java.time.LocalDate.of(2026, 12, 19).toEpochDay();
+        Progress p = ProgressCodec.decode("d\t" + d + "\t210,100,1000,600,0\ns\tgoal\t300\n");
+        assertEquals(1, p.streak(d + 1));
+        p = ProgressCodec.decode("d\t" + d + "\t120,100,1000,600,0\ns\tgoal\t300\n");
+        assertEquals(0, p.streak(d + 1));
+        p.goal = 120;
+        assertEquals(1, p.streak(d + 1));
+    }
+
     @Test
     public void tabsInTextDoNotBreakTheFile() {
         Progress p = fresh();

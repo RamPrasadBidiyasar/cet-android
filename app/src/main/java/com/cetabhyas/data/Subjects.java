@@ -41,10 +41,10 @@ public final class Subjects {
         NAMES.put("raj_geo", new String[]{"राज. भूगोल", "भूगोल"});
         NAMES.put("raj_pol", new String[]{"राज. राजव्यवस्था", "राजव्यवस्था"});
         NAMES.put("raj_eco", new String[]{"राज. अर्थव्यवस्था", "अर्थव्यवस्था"});
-        NAMES.put("ind_his", new String[]{"इतिहास", "इतिहास (राष्ट्रीय आंदोलन)"});
-        NAMES.put("ind_geo", new String[]{"भूगोल", "भूगोल"});
-        NAMES.put("ind_pol", new String[]{"राजव्यवस्था", "राजव्यवस्था"});
-        NAMES.put("ind_eco", new String[]{"अर्थव्यवस्था", "अर्थव्यवस्था"});
+        NAMES.put("ind_his", new String[]{"भारत का इतिहास", "इतिहास (राष्ट्रीय आंदोलन)"});
+        NAMES.put("ind_geo", new String[]{"भारत का भूगोल", "भूगोल"});
+        NAMES.put("ind_pol", new String[]{"भारत की राजव्यवस्था", "राजव्यवस्था"});
+        NAMES.put("ind_eco", new String[]{"भारत की अर्थव्यवस्था", "अर्थव्यवस्था"});
         NAMES.put("sci", new String[]{"विज्ञान", "विज्ञान एवं प्रौद्योगिकी"});
         NAMES.put("ph", new String[]{"लोक स्वास्थ्य", "लोक स्वास्थ्य"});
         NAMES.put("comp", new String[]{"कंप्यूटर", "कंप्यूटर"});
@@ -76,10 +76,15 @@ public final class Subjects {
         return code != null && code.startsWith("raj_");
     }
 
-    /** Short label for chips, e.g. "राजव्यवस्था". */
+    /** Short label for chips, e.g. "भारत का भूगोल", "राज. भूगोल". */
     public static String label(String code) {
         String[] n = NAMES.get(code);
         return n == null ? "" : n[0];
+    }
+
+    /** Name for lists that mix the groups: India's and Rajasthan's subjects say which they are. */
+    public static String fullName(String code) {
+        return code.startsWith("ind_") || code.startsWith("raj_") ? label(code) : rowName(code);
     }
 
     /** Name as listed inside its group on the Subjects board. */
