@@ -61,6 +61,7 @@ public class ProgressActivity extends BaseActivity {
         body.removeAllViews();
         Progress p = progress();
         Bank bank = BankStore.get(this);
+        com.cetabhyas.exam.Plan.syncAutoGoal(p, bank.all().size());
         long now = System.currentTimeMillis();
         long today = p.epochDay(now);
 
@@ -437,8 +438,8 @@ public class ProgressActivity extends BaseActivity {
         int next = ProgressStats.nextMilestone(done, total);
         UI.add(c, milestone(String.format(Locale.US, "%,d प्रश्न हल करें", next),
                 String.format(Locale.US, "%,d / %,d", Math.min(done, next), next), Math.min(1f, done / (float) next)), 8);
-        int mocks = p.mocksDone();
-        UI.add(c, milestone("सभी 10 मॉक दें", mocks + " / 10", mocks / 10f), 10);
+        int mocks = p.mocksDone(), papers = bank.mockPapers().size();
+        UI.add(c, milestone("सभी " + papers + " मॉक दें", mocks + " / " + papers, mocks / (float) papers), 10);
         return c;
     }
 

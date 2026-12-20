@@ -54,6 +54,8 @@ public final class Progress {
     /** Notes chapter key ("ind_pol/06") → percent of it read. */
     public final Map<String, Integer> noteRead = new HashMap<>();
     public int goal = Plan.GOAL_DEFAULT;
+    /** Whether the learner has manually changed {@link #goal} in Settings; false means auto-calculated daily. */
+    public boolean goalCustom;
     public boolean remind = true;
     /** Reminder times, minutes after midnight, sorted, 1 to {@link #MAX_REMINDERS}; each is skipped once the goal is met. */
     public int[] remindAt = DEFAULT_REMINDERS.clone();
@@ -81,8 +83,8 @@ public final class Progress {
     public float lastNoteAt;
     /** Whether the last thing opened was a notes chapter (else a practice set), for "जारी रखें". */
     public boolean lastWasNote;
-    /** Light or dark look: "light" (the default), "dark" or "system" (follow the phone). */
-    public String theme = "light";
+    /** Light or dark look: "system" (follow the phone, the default), "light" or "dark". */
+    public String theme = "system";
     /** Colour theme id from ui.Themes: "indigo" (the original), "teal", "plum", "slate" or "clay". */
     public String colours = "indigo";
     /** Whether the first-open "अपना रंग चुनें" screen has been shown (answered or skipped); it shows only once. */

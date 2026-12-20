@@ -18,7 +18,7 @@ import com.cetabhyas.ui.UI;
 /**
  * "अपना रंग चुनें", shown once on the first open (and once after the update that added colour themes). A sample of
  * the app recolours live as a swatch is tapped. "यही रखें" keeps the choice; "अभी नहीं" (or back) returns to the
- * original blue in light mode. Either way it never shows again; Settings can still change it.
+ * original blue, light or dark as the phone is. Either way it never shows again; Settings can still change it.
  */
 public class ThemePickActivity extends BaseActivity {
     @Override
@@ -74,7 +74,7 @@ public class ThemePickActivity extends BaseActivity {
         Progress p = progress();
         if (skip) {
             p.colours = Themes.INDIGO;
-            p.theme = Shade.LIGHT;
+            p.theme = Shade.SYSTEM;
             UI.applyTheme(this, p.theme, p.colours);
         }
         p.themeAsked = true;

@@ -74,6 +74,7 @@ public class PracticeActivity extends BaseActivity {
         String m = in.getStringExtra("mode");
         mode = m == null ? PracticeSet.Mode.NEW_FIRST : PracticeSet.Mode.valueOf(m);
         Bank bank = BankStore.get(this);
+        Plan.syncAutoGoal(progress(), bank.all().size());
         String[] ids = in.getStringArrayExtra("ids");
         if (ids != null) {
             pool = new ArrayList<>();
@@ -429,8 +430,10 @@ public class PracticeActivity extends BaseActivity {
         TextView dt = UI.lines(UI.text(this, doneTitle, 24, UI.INK, UI.BOLD), 1.3f);
         dt.setGravity(Gravity.CENTER);
         UI.add(head, dt, 12);
-        int minutes = Math.max(1, Math.round((SystemClock.elapsedRealtime() - startedAt) / 60000f));
-        TextView sub = UI.text(this, title + " · " + n + " प्रश्न · " + minutes + " मिनट", 15, UI.INK2, UI.REG);
+        long elapsedMs = SystemClock.elapsedRealtime() - startedAt;
+        int minutes = Math.max(1, Math.round(elapsedMs / 60000f));
+        int avgSec = Math.max(1, Math.round((elapsedMs / 1000f) / Math.max(1, n)));
+        TextView sub = UI.text(this, title + " · " + n + " प्रश्न · " + minutes + " मिनट · " + avgSec + " से./प्र.", 15, UI.INK2, UI.REG);
         sub.setGravity(Gravity.CENTER);
         UI.add(head, sub, 4);
         UI.add(body, head, 0);
@@ -459,15 +462,31 @@ public class PracticeActivity extends BaseActivity {
         UI.add(body, mastery, 18);
         bar.grow(.4f, 400, 1200);
 
-        int wrong = 0;
-        for (char r : results) if (r == 'w') wrong++;
+        final ArrayList<String> wrongIds = new ArrayList<>();
+        for (int k = 0; k < set.size(); k++) if (results[k] == 'w') wrongIds.add(set.get(k).id);
+        int wrong = wrongIds.size();
         String note = wrong == 0
                 ? "सभी सही! अगला सेट नए प्रश्नों से शुरू होगा।"
                 : wrong + " प्रश्न रिवीजन में जोड़े गए। ये कल, फिर 3, 7 और 21 दिन बाद दोबारा आएँगे — हर बार सही होने पर अगली सीढ़ी।";
         LinearLayout noteCard = UI.card(this, 14);
         UI.pad(noteCard, 14, 12, 14, 12);
         noteCard.addView(UI.lines(UI.text(this, note, 14, UI.nt(0xFF3E3A34), UI.REG), 1.3f));
+        if (avgSec > 75) {
+            UI.add(noteCard, UI.lines(UI.text(this, "गति सुझाव: परीक्षा में औसतन 72 सेकंड/प्रश्न मिलते हैं — अगला सेट टाइम्ड मोड में हल करें।", 13, UI.SAFFRON_INK, UI.SEMI), 1.3f), 8);
+        }
         UI.add(body, noteCard, 18);
+        if (!wrongIds.isEmpty() && mode != PracticeSet.Mode.WRONG_ONLY) {
+            TextView retryWrong = UI.outlineButton(this, wrong + " ग़लत प्रश्न अभी दोबारा करें", UI.WRONG_INK);
+            retryWrong.setBackground(UI.press(this, UI.outline(this, UI.CARD, 14, UI.WRONG, 1.5f), 14));
+            retryWrong.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Nav.practice(PracticeActivity.this, null, null, null, wrongIds.toArray(new String[0]),
+                            "ग़लत प्रश्नों का अभ्यास", false, wrongIds.size());
+                }
+            });
+            UI.add(body, retryWrong, 12);
+        }
         if (timed) UI.add(body, review(), 18);
 
         View fill = new View(this);
@@ -500,19 +519,23 @@ public class PracticeActivity extends BaseActivity {
         Anim.rise(noteCard, 450);
     }
 
-    /** Timed mode summary: every question with the learner's answer, the right one and the explanation. */
+    /** Timed mode summary: wrong/skipped questions first, then correct ones, each with its explanation. */
     private View review() {
         LinearLayout box = UI.card(this, 14);
         UI.pad(box, 14, 12, 14, 12);
-        UI.add(box, UI.text(this, "उत्तर और व्याख्या", 15, UI.INK, UI.BOLD), 0);
-        for (int k = 0; k < set.size(); k++) {
-            Question q = set.get(k);
-            UI.add(box, UI.divider(this, UI.LINE_SOFT), 10);
-            UI.add(box, UI.ellipsize(UI.lines(UI.text(this, (k + 1) + ". " + q.question, 14, UI.INK, UI.SEMI), 1.25f), 3), 10);
-            String yours = picks[k] < 0 ? "छोड़ा" : "आपका: " + LETTERS.charAt(picks[k]) + (picks[k] == q.answerIndex ? " ✓" : " ✗");
-            int color = picks[k] < 0 ? UI.MUTED : picks[k] == q.answerIndex ? UI.CORRECT_INK : UI.WRONG_INK;
-            UI.add(box, UI.text(this, yours + " · सही: " + LETTERS.charAt(q.answerIndex) + " — " + q.answerText, 13, color, UI.BOLD), 4);
-            if (!q.explanation.isEmpty()) UI.add(box, UI.lines(UI.text(this, q.explanation, 13, UI.BODY, UI.REG), 1.25f), 4);
+        UI.add(box, UI.text(this, "उत्तर और व्याख्या (ग़लत पहले)", 15, UI.INK, UI.BOLD), 0);
+        for (int pass = 0; pass < 2; pass++) {
+            for (int k = 0; k < set.size(); k++) {
+                Question q = set.get(k);
+                boolean isRight = picks[k] == q.answerIndex;
+                if ((pass == 0) == isRight) continue;
+                UI.add(box, UI.divider(this, UI.LINE_SOFT), 10);
+                UI.add(box, UI.ellipsize(UI.lines(UI.text(this, (k + 1) + ". " + q.question, 14, UI.INK, UI.SEMI), 1.25f), 3), 10);
+                String yours = picks[k] < 0 ? "छोड़ा" : "आपका: " + LETTERS.charAt(picks[k]) + (isRight ? " ✓" : " ✗");
+                int color = picks[k] < 0 ? UI.MUTED : isRight ? UI.CORRECT_INK : UI.WRONG_INK;
+                UI.add(box, UI.text(this, yours + " · सही: " + LETTERS.charAt(q.answerIndex) + " — " + q.answerText, 13, color, UI.BOLD), 4);
+                if (!q.explanation.isEmpty()) UI.add(box, UI.lines(UI.text(this, q.explanation, 13, UI.BODY, UI.REG), 1.25f), 4);
+            }
         }
         return box;
     }

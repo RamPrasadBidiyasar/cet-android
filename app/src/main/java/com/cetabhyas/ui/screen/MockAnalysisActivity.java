@@ -306,24 +306,35 @@ public class MockAnalysisActivity extends BaseActivity {
     private View subjectTable(Scoring.Result r) {
         LinearLayout c = UI.card(this, 18);
         UI.pad(c, 10, 12, 10, 6);
-        TextView title = UI.text(this, "विषय-वार", 15, UI.INK, UI.BOLD);
-        UI.pad(title, 6, 0, 6, 8);
-        c.addView(title);
+        LinearLayout titleRow = UI.row(this);
+        UI.pad(titleRow, 6, 0, 6, 8);
+        titleRow.addView(UI.text(this, "विषय-वार", 15, UI.INK, UI.BOLD), UI.lpW(1));
+        titleRow.addView(UI.text(this, "टैप कर अभ्यास खोलें", 12, UI.MUTED, UI.REG));
+        c.addView(titleRow);
         c.addView(tableRow("विषय", "सही/ग़लत/E", "अंक", "समय", UI.MUTED, UI.MUTED, UI.MUTED, UI.PAPER, true, false));
         Map<String, Integer> minutes = MockInsights.minutesBySubject(qs, s);
         List<String> weak = MockInsights.weakestSubjects(r, 2);
         String slow = MockInsights.slowestSubject(qs, s);
         int tr = 0, tw = 0, te = 0, tm = 0;
         for (Map.Entry<String, int[]> e : r.perSubject.entrySet()) {
+            final String subjCode = e.getKey();
             int[] v = e.getValue();
-            boolean isWeak = weak.contains(e.getKey());
-            Integer m = minutes.get(e.getKey());
+            boolean isWeak = weak.contains(subjCode);
+            Integer m = minutes.get(subjCode);
             int min = m == null ? 0 : m;
             c.addView(UI.divider(this, UI.nt(0xFFF1ECE3)));
-            c.addView(tableRow(Subjects.rowName(e.getKey()), v[0] + "/" + v[1] + "/" + (v[2] + v[3]),
+            View row = tableRow(Subjects.rowName(subjCode), v[0] + "/" + v[1] + "/" + (v[2] + v[3]),
                     Stats.marks(Scoring.subjectMarks(v)), min + "m",
-                    isWeak ? UI.WRONG_INK : UI.INK, isWeak ? UI.WRONG_INK : UI.INK, e.getKey().equals(slow) ? UI.dk(SLOW) : UI.INK,
-                    isWeak ? UI.dk(ROW_WEAK_BG) : 0, false, e.getKey().equals(slow)));
+                    isWeak ? UI.WRONG_INK : UI.INK, isWeak ? UI.WRONG_INK : UI.INK, subjCode.equals(slow) ? UI.dk(SLOW) : UI.INK,
+                    isWeak ? UI.dk(ROW_WEAK_BG) : 0, false, subjCode.equals(slow));
+            row.setBackground(UI.press(this, row.getBackground() != null ? row.getBackground() : UI.rr(this, 0, 0), 8));
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Nav.subject(MockAnalysisActivity.this, subjCode);
+                }
+            });
+            c.addView(row);
             tr += v[0];
             tw += v[1];
             te += v[2] + v[3];
@@ -398,47 +409,102 @@ public class MockAnalysisActivity extends BaseActivity {
         return c;
     }
 
-    /** All questions with the learner's bubble, the right answer and the explanation. */
+    /** Solutions list with a filter bar (ग़लत / छूटे / सभी) so learners can focus on mistakes first. */
     private LinearLayout solutions() {
-        LinearLayout list = UI.col(this);
-        String letters = "ABCD";
+        final LinearLayout wrap = UI.col(this);
+        final LinearLayout list = UI.col(this);
+        int wrongCount = 0, skipCount = 0;
         for (int i = 0; i < qs.size(); i++) {
-            Question q = qs.get(i);
             int a = s.answers[i];
-            LinearLayout c = card();
-            LinearLayout top = UI.row(this);
-            top.addView(UI.text(this, "प्रश्न " + (i + 1) + " · " + Subjects.label(q.subjectCode), 12, UI.MUTED, UI.BOLD), UI.lpW(1));
-            String mine;
-            int bg, fg;
-            if (a == Scoring.NONE) {
-                mine = "बिना गोला";
-                bg = UI.WRONG_BG;
-                fg = UI.WRONG_INK;
-            } else if (a == Scoring.LEFT_E) {
-                mine = "E";
-                bg = UI.nt(0xFFF1ECE3);
-                fg = UI.INK2;
-            } else if (a == q.answerIndex) {
-                mine = "सही · " + letters.charAt(a);
-                bg = UI.CORRECT_BG;
-                fg = UI.CORRECT_INK;
-            } else {
-                mine = "ग़लत · " + letters.charAt(a);
-                bg = UI.WRONG_BG;
-                fg = UI.WRONG_INK;
-            }
-            top.addView(UI.tag(this, mine, bg, fg));
-            c.addView(top);
-            QuestionView.bind(this, c, q, 15);
-            if (q.answerIndex >= 0 && q.answerIndex < q.options.size()) {
-                TextView ans = UI.lines(UI.text(this, "उत्तर: " + letters.charAt(q.answerIndex) + ". " + q.options.get(q.answerIndex), 14, UI.CORRECT_INK, UI.BOLD), 1.3f);
-                UI.add(c, ans, 8);
-            }
-            if (q.explanation != null && !q.explanation.isEmpty()) {
-                UI.add(c, UI.lines(UI.text(this, q.explanation, 13, UI.INK2, UI.REG), 1.35f), 6);
-            }
-            UI.add(list, c, i == 0 ? 0 : 10);
+            if (a < 0 || a > 3) skipCount++;
+            else if (a != qs.get(i).answerIndex) wrongCount++;
         }
-        return list;
+        final int[] filter = {wrongCount > 0 ? 0 : 2}; // 0=wrong, 1=skipped/E, 2=all
+        final LinearLayout tabs = UI.row(this);
+        final String[] names = {"ग़लत (" + wrongCount + ")", "छूटे (" + skipCount + ")", "सभी (" + qs.size() + ")"};
+        final TextView[] pills = new TextView[3];
+        final Runnable paint = new Runnable() {
+            @Override
+            public void run() {
+                for (int k = 0; k < 3; k++) {
+                    boolean on = k == filter[0];
+                    pills[k].setBackground(UI.press(MockAnalysisActivity.this,
+                            UI.outline(MockAnalysisActivity.this, on ? UI.INDIGO : UI.CARD, 20, on ? UI.INDIGO : UI.LINE, 1), 20));
+                    pills[k].setTextColor(on ? UI.CARD : UI.INK2);
+                }
+                list.removeAllViews();
+                String letters = "ABCD";
+                int shown = 0;
+                for (int i = 0; i < qs.size(); i++) {
+                    Question q = qs.get(i);
+                    int a = s.answers[i];
+                    boolean isSkip = a < 0 || a > 3;
+                    boolean isWrong = !isSkip && a != q.answerIndex;
+                    if (filter[0] == 0 && !isWrong) continue;
+                    if (filter[0] == 1 && !isSkip) continue;
+                    LinearLayout c = card();
+                    LinearLayout top = UI.row(MockAnalysisActivity.this);
+                    top.addView(UI.text(MockAnalysisActivity.this, "प्रश्न " + (i + 1) + " · " + Subjects.label(q.subjectCode), 12, UI.MUTED, UI.BOLD), UI.lpW(1));
+                    String mine;
+                    int bg, fg;
+                    if (a == Scoring.NONE) {
+                        mine = "बिना गोला";
+                        bg = UI.WRONG_BG;
+                        fg = UI.WRONG_INK;
+                    } else if (a == Scoring.LEFT_E) {
+                        mine = "E";
+                        bg = UI.nt(0xFFF1ECE3);
+                        fg = UI.INK2;
+                    } else if (a == q.answerIndex) {
+                        mine = "सही · " + letters.charAt(a);
+                        bg = UI.CORRECT_BG;
+                        fg = UI.CORRECT_INK;
+                    } else {
+                        mine = "ग़लत · " + letters.charAt(a);
+                        bg = UI.WRONG_BG;
+                        fg = UI.WRONG_INK;
+                    }
+                    top.addView(UI.tag(MockAnalysisActivity.this, mine, bg, fg));
+                    c.addView(top);
+                    QuestionView.bind(MockAnalysisActivity.this, c, q, 15);
+                    if (q.answerIndex >= 0 && q.answerIndex < q.options.size()) {
+                        TextView ans = UI.lines(UI.text(MockAnalysisActivity.this, "उत्तर: " + letters.charAt(q.answerIndex) + ". " + q.options.get(q.answerIndex), 14, UI.CORRECT_INK, UI.BOLD), 1.3f);
+                        UI.add(c, ans, 8);
+                    }
+                    if (q.explanation != null && !q.explanation.isEmpty()) {
+                        UI.add(c, UI.lines(UI.text(MockAnalysisActivity.this, q.explanation, 13, UI.INK2, UI.REG), 1.35f), 6);
+                    }
+                    UI.add(list, c, shown == 0 ? 0 : 10);
+                    shown++;
+                }
+                if (shown == 0) {
+                    TextView empty = UI.text(MockAnalysisActivity.this, "इस श्रेणी में कोई प्रश्न नहीं।", 14, UI.MUTED, UI.REG);
+                    empty.setGravity(Gravity.CENTER);
+                    UI.pad(empty, 0, 16, 0, 16);
+                    list.addView(empty);
+                }
+            }
+        };
+        for (int k = 0; k < 3; k++) {
+            final int idx = k;
+            TextView pill = UI.text(this, names[k], 13, UI.INK2, UI.SEMI);
+            pill.setGravity(Gravity.CENTER);
+            UI.pad(pill, 12, 8, 12, 8);
+            pill.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    filter[0] = idx;
+                    paint.run();
+                }
+            });
+            pills[k] = pill;
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+            if (k > 0) lp.leftMargin = UI.dp(this, 8);
+            tabs.addView(pill, lp);
+        }
+        wrap.addView(tabs);
+        UI.add(wrap, list, 12);
+        paint.run();
+        return wrap;
     }
 }

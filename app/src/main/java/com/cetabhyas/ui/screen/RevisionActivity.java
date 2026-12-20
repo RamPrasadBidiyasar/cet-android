@@ -284,6 +284,26 @@ public class RevisionActivity extends BaseActivity {
         TextView s = UI.lines(UI.text(this, summary, 14, UI.INK2, UI.REG), 1.3f);
         s.setGravity(Gravity.CENTER);
         UI.add(done, s, 10);
+        final List<Question> more = RevisionDeck.extraNew(bank, progress(), 10);
+        if (!more.isEmpty()) {
+            TextView moreBtn = UI.button(this, more.size() + " और नए कार्ड", UI.INDIGO, UI.CARD);
+            UI.pad(moreBtn, 18, 0, 18, 0);
+            moreBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    replay = false;
+                    deck = more;
+                    i = 0;
+                    good = 0;
+                    rated = 0;
+                    refreshCounts();
+                    showCard();
+                }
+            });
+            LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, UI.dp(this, 46));
+            ml.topMargin = UI.dp(this, 16);
+            done.addView(moreBtn, ml);
+        }
         if (!none) {
             TextView again = UI.text(this, "फिर से दिखाएँ", 15, UI.INK, UI.BOLD);
             again.setGravity(Gravity.CENTER);
@@ -302,7 +322,7 @@ public class RevisionActivity extends BaseActivity {
                 }
             });
             LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, -2);
-            al.topMargin = UI.dp(this, 16);
+            al.topMargin = UI.dp(this, more.isEmpty() ? 16 : 10);
             done.addView(again, al);
         }
         stage.addView(done, new LinearLayout.LayoutParams(-1, UI.dp(this, 402)));

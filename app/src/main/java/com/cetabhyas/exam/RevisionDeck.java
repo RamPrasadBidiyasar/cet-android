@@ -33,6 +33,16 @@ public final class RevisionDeck {
         return out;
     }
 
+    /** Up to {@code count} unseen PYQ flashcards for learners who want extra cards after today's deck. */
+    public static List<Question> extraNew(Bank bank, Progress p, int count) {
+        List<Question> out = new ArrayList<>();
+        for (Question q : bank.all()) {
+            if (out.size() >= count) break;
+            if (q.format == Format.SHORT_ANSWER && !p.revision.containsKey(q.id)) out.add(q);
+        }
+        return out;
+    }
+
     /** Wrong-answered MCQs whose ladder step is due today; they are practised in Practice's WRONG_ONLY mode. */
     public static int wrongMcqsDue(Bank bank, Progress p, long now) {
         long today = p.epochDay(now);

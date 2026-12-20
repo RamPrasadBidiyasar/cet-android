@@ -26,6 +26,7 @@ public final class ProgressCodec {
         for (Map.Entry<Integer, MockSession> e : p.mocks.entrySet()) line(b, "m", String.valueOf(e.getKey()), e.getValue().encode());
         for (Map.Entry<String, Integer> e : p.noteRead.entrySet()) line(b, "p", e.getKey(), String.valueOf(e.getValue()));
         line(b, "s", "goal", String.valueOf(p.goal));
+        line(b, "s", "goalCustom", p.goalCustom ? "1" : "0");
         line(b, "s", "remind", p.remind ? "1" : "0");
         StringBuilder at = new StringBuilder();
         for (int t : p.remindAt) at.append(at.length() > 0 ? "," : "").append(t);
@@ -123,6 +124,7 @@ public final class ProgressCodec {
     private static void setting(Progress p, String key, String v) {
         switch (key) {
             case "goal": p.goal = Integer.parseInt(v); break;
+            case "goalCustom": p.goalCustom = "1".equals(v); break;
             case "remind": p.remind = "1".equals(v); break;
             case "remindAt": {
                 java.util.List<Integer> ts = new java.util.ArrayList<>();

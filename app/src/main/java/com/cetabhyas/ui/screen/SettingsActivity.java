@@ -40,6 +40,8 @@ public class SettingsActivity extends BaseActivity {
     private void render() {
         body.removeAllViews();
         final Progress p = progress();
+        int bankTotal = com.cetabhyas.data.BankStore.get(this).all().size();
+        Plan.syncAutoGoal(p, bankTotal);
         body.addView(UI.backLink(this, "प्रगति"));
         UI.add(body, UI.text(this, "सेटिंग्स", 26, UI.INK, UI.BOLD), 6);
 
@@ -135,9 +137,9 @@ public class SettingsActivity extends BaseActivity {
     private String goalHintText(int goal, Progress p) {
         int days = Math.max(1, Plan.daysLeft(java.time.LocalDate.now(p.zone)));
         int total = goal * days;
-        String pace = goal >= 90
-                ? "10 मॉक के साथ यह गति परीक्षा से पहले पूरा सिलेबस (रिवीजन सहित) समेटती है।"
-                : days + " दिन × " + goal + " = " + String.format(java.util.Locale.US, "%,d", total) + " प्रश्न (10 मॉक अलग से)।";
+        String pace = !p.goalCustom
+                ? "स्वतः निर्धारित: परीक्षा तक सभी प्रश्न पूरे करने हेतु (2 दिन रिवीजन बफ़र सहित)।"
+                : days + " दिन × " + goal + " = " + String.format(java.util.Locale.US, "%,d", total) + " प्रश्न।";
         return pace + " रिवीजन कार्ड भी इसी लक्ष्य में गिने जाते हैं।";
     }
 
@@ -150,6 +152,7 @@ public class SettingsActivity extends BaseActivity {
             @Override
             public void onClick(View v) {
                 Progress p = progress();
+                p.goalCustom = true;
                 p.goal = Plan.todayGoal(Plan.todayGoal(p.goal) + delta);
                 value.setText(p.goal + " प्रश्न");
                 goalHint.setText(goalHintText(p.goal, p));

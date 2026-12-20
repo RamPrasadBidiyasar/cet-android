@@ -81,6 +81,7 @@ public final class Store {
         Progress fresh = new Progress();
         if (progress != null) {
             fresh.goal = progress.goal;
+            fresh.goalCustom = progress.goalCustom;
             fresh.remind = progress.remind;
             fresh.remindAt = progress.remindAt.clone();
             fresh.theme = progress.theme;

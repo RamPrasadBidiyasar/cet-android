@@ -66,4 +66,14 @@ public class RevisionDeckTest {
         p.record(b.byId("m2"), 3, NOW, 0);
         assertEquals(1, RevisionDeck.wrongMcqsDue(b, p, NOW));
     }
+
+    @Test
+    public void extraNewReturnsUnseenShortAnswerCards() {
+        Bank b = bank();
+        Progress p = fresh();
+        for (Question q : RevisionDeck.today(b, p, NOW)) p.rate(q.id, Rating.GOOD, NOW);
+        List<Question> more = RevisionDeck.extraNew(b, p, 10);
+        assertEquals(10, more.size());
+        assertEquals("f15", more.get(0).id);
+    }
 }

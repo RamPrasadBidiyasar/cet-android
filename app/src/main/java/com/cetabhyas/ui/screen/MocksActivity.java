@@ -20,6 +20,7 @@ import com.cetabhyas.ui.TabBar;
 import com.cetabhyas.ui.UI;
 import java.time.LocalDate;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -58,19 +59,22 @@ public class MocksActivity extends BaseActivity {
         final Progress p = progress();
         Bank bank = BankStore.get(this);
         Set<Integer> done = submitted(p);
-        Plan.MockDay next = Plan.nextMock(done);
+        LocalDate today = LocalDate.ofEpochDay(p.epochDay(System.currentTimeMillis()));
+        List<Integer> papers = bank.mockPapers();
+        List<Plan.MockDay> schedule = Plan.schedule(papers, done, today);
+        Plan.MockDay next = Plan.nextMock(papers, done, today);
         if (selected == 0 && next != null) selected = next.paper;
 
-        UI.add(body, UI.titleRow(this, "मॉक टेस्ट", done.size() + " / 10 पूरे · 16 जन से पहले सभी"), 0);
+        UI.add(body, UI.titleRow(this, "मॉक टेस्ट", done.size() + " / " + papers.size() + " पूरे · 16 जन से पहले सभी"), 0);
 
         // Next mock card
         LinearLayout card = UI.card(this, 18);
         UI.pad(card, 16, 14, 16, 14);
         if (selected == 0) {
-            card.addView(UI.text(this, "सभी 10 मॉक पूरे", 19, UI.INK, UI.BOLD));
+            card.addView(UI.text(this, "सभी " + papers.size() + " मॉक पूरे", 19, UI.INK, UI.BOLD));
             card.addView(UI.lines(UI.text(this, "अब ग़लतियाँ दोहराएँ और रिवीजन करें। किसी मॉक की पंक्ति पर टैप करके उसका विश्लेषण देखें।", 13, UI.INK2, UI.REG), 1.2f));
         } else {
-            Plan.MockDay day = dayFor(selected);
+            Plan.MockDay day = dayFor(selected, schedule);
             card.addView(UI.text(this, selected == (next == null ? -1 : next.paper) ? "अगला मॉक" : "चुना गया मॉक", 12, UI.MUTED, UI.BOLD));
             card.addView(UI.text(this, String.format(Locale.US, "मॉक %02d · ", selected) + UI.hindiDate(day.date), 19, UI.INK, UI.BOLD));
             card.addView(UI.text(this, "150 प्रश्न · 300 अंक · अपनी परीक्षा-पाली के समय पर दें", 13, UI.INK2, UI.REG));
@@ -125,16 +129,15 @@ public class MocksActivity extends BaseActivity {
         b.setLetterSpacing(.04f);
         ph.addView(b);
         plan.addView(ph);
-        LocalDate today = LocalDate.ofEpochDay(p.epochDay(System.currentTimeMillis()));
-        for (int k = 0; k < Plan.MOCKS.size(); k++) plan.addView(planRow(Plan.MOCKS.get(k), k == Plan.MOCKS.size() - 1, p, bank, done, today));
+        for (int k = 0; k < schedule.size(); k++) plan.addView(planRow(schedule.get(k), k == schedule.size() - 1, p, bank, done, today));
         UI.add(body, plan, 14);
 
         UI.add(body, rules(), 14);
     }
 
-    private Plan.MockDay dayFor(int paper) {
-        for (Plan.MockDay d : Plan.MOCKS) if (d.paper == paper) return d;
-        return Plan.MOCKS.get(0);
+    private Plan.MockDay dayFor(int paper, List<Plan.MockDay> schedule) {
+        for (Plan.MockDay d : schedule) if (d.paper == paper) return d;
+        return schedule.get(0);
     }
 
     private View segment(String label, final String mode) {

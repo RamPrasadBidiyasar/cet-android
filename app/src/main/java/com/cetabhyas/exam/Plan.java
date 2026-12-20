@@ -13,7 +13,7 @@ public final class Plan {
     public static final LocalDate EXAM = LocalDate.of(2027, 1, 16);
     public static final LocalDate PHASE2 = LocalDate.of(2027, 1, 1);
     public static final LocalDate PHASE3 = LocalDate.of(2027, 1, 12);
-    public static final int GOAL_MIN = 30, GOAL_MAX = 120, GOAL_DEFAULT = 90;
+    public static final int GOAL_MIN = 30, GOAL_MAX = 300, GOAL_DEFAULT = 90;
 
     /** Labels of the phase strip on Home. */
     public static final String[][] PHASES = {
@@ -83,7 +83,73 @@ public final class Plan {
         return null;
     }
 
+    public static final LocalDate LAST_MOCK = LocalDate.of(2027, 1, 13);
+    private static final String[] DAYS_SHORT = {"सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि"};
+    private static final String[] MONTHS_SHORT = {"जन", "फ़र", "मार्च", "अप्रै", "मई", "जून", "जुल", "अग", "सित", "अक्टू", "नव", "दिस"};
+
+    /** Short Hindi date label like "गुरु 17 दिस" or "शुक्र 1 जन". */
+    public static String shortDate(LocalDate d) {
+        return DAYS_SHORT[d.getDayOfWeek().getValue() - 1] + " " + d.getDayOfMonth() + " " + MONTHS_SHORT[d.getMonthValue() - 1];
+    }
+
+    /**
+     * Dynamic mock schedule for any number of papers in the bank: already-submitted papers keep a completed row,
+     * remaining unsubmitted papers are spaced evenly between {@code today} and {@link #LAST_MOCK} (13 Jan),
+     * followed by the 14–15 Jan revision buffer and the 16 Jan exam row.
+     */
+    public static List<MockDay> schedule(List<Integer> papers, java.util.Set<Integer> submitted, LocalDate today) {
+        List<Integer> doneList = new java.util.ArrayList<>();
+        List<Integer> todoList = new java.util.ArrayList<>();
+        for (int p : papers) {
+            if (submitted.contains(p)) doneList.add(p);
+            else todoList.add(p);
+        }
+        List<MockDay> out = new java.util.ArrayList<>(papers.size() + 2);
+        for (int p : doneList) {
+            LocalDate d = today;
+            for (MockDay m : MOCKS) if (m.paper == p) { d = m.date; break; }
+            out.add(new MockDay(d, shortDate(d), String.format("मॉक %02d", p), p));
+        }
+        LocalDate start = today.isAfter(LAST_MOCK) ? LAST_MOCK : today;
+        long span = ChronoUnit.DAYS.between(start, LAST_MOCK);
+        int m = todoList.size();
+        int lastPaper = papers.isEmpty() ? 0 : papers.get(papers.size() - 1);
+        for (int k = 0; k < m; k++) {
+            int p = todoList.get(k);
+            long offset = m <= 1 ? 0 : Math.round(k * span / (float) (m - 1));
+            LocalDate d = start.plusDays(offset);
+            if (d.isAfter(LAST_MOCK)) d = LAST_MOCK;
+            String label = (p == lastPaper && papers.size() > 1)
+                    ? String.format("मॉक %02d — अंतिम मॉक, OMR पर", p)
+                    : String.format("मॉक %02d", p);
+            out.add(new MockDay(d, shortDate(d), label, p));
+        }
+        out.add(new MockDay(LocalDate.of(2027, 1, 14), "14–15 जन", "केवल रिवीजन, कोई नया मॉक नहीं", 0));
+        out.add(new MockDay(EXAM, shortDate(EXAM), "CET परीक्षा", 0));
+        return out;
+    }
+
+    /** First unsubmitted mock from the dynamic schedule, or null when all papers are done. */
+    public static MockDay nextMock(List<Integer> papers, java.util.Set<Integer> submitted, LocalDate today) {
+        for (MockDay d : schedule(papers, submitted, today)) if (d.paper > 0 && !submitted.contains(d.paper)) return d;
+        return null;
+    }
+
     public static int todayGoal(int setting) {
         return Math.max(GOAL_MIN, Math.min(GOAL_MAX, setting));
+    }
+
+    /** Auto daily goal: total questions divided by remaining active days (with 2-day revision buffer), rounded to 10. */
+    public static int autoGoal(int totalQuestions, LocalDate today) {
+        int activeDays = Math.max(1, daysLeft(today) - 2);
+        int raw = Math.round((totalQuestions / (float) activeDays) / 10f) * 10;
+        return todayGoal(raw);
+    }
+
+    /** Updates {@code p.goal} to {@link #autoGoal} unless the learner has set a custom goal in Settings. */
+    public static void syncAutoGoal(com.cetabhyas.store.Progress p, int totalQuestions) {
+        if (!p.goalCustom && totalQuestions > 0) {
+            p.goal = autoGoal(totalQuestions, LocalDate.now(p.zone));
+        }
     }
 }

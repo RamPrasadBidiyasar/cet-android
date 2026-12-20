@@ -57,6 +57,7 @@ public class HomeActivity extends BaseActivity {
         body.removeAllViews();
         Progress p = progress();
         Bank bank = BankStore.get(this);
+        Plan.syncAutoGoal(p, bank.all().size());
         long now = System.currentTimeMillis();
         LocalDate today = LocalDate.ofEpochDay(p.epochDay(now));
         int goal = Plan.todayGoal(p.goal);
@@ -90,7 +91,7 @@ public class HomeActivity extends BaseActivity {
         int left = Plan.daysLeft(today);
         String big = left > 0 ? left + " दिन बाकी" : today.isAfter(Plan.EXAM.plusDays(2)) ? "परीक्षा हो चुकी" : "परीक्षा का समय — शुभकामनाएँ!";
         exam.addView(UI.lines(UI.text(this, big, 22, UI.ON_NAVY, UI.BOLD), 1.1f));
-        exam.addView(UI.text(this, "सिलेबस कवर: " + Weakest.coverage(bank, p) + "% · मॉक दिए: " + p.mocksDone() + " / 10", 13, UI.NAVY_SOFT, UI.REG));
+        exam.addView(UI.text(this, "सिलेबस कवर: " + Weakest.coverage(bank, p) + "% · मॉक दिए: " + p.mocksDone() + " / " + bank.mockPapers().size(), 13, UI.NAVY_SOFT, UI.REG));
         exam.addView(phaseStrip(today), phaseLp(12));
         exam.addView(phaseLabels(today), phaseLp(5));
         exam.setContentDescription(left + " दिन का प्लान: चरण " + Plan.phase(today) + " चल रहा है");
@@ -176,7 +177,7 @@ public class HomeActivity extends BaseActivity {
         }
         Set<Integer> done = new HashSet<>();
         for (Map.Entry<Integer, com.cetabhyas.exam.MockSession> e : p.mocks.entrySet()) if (e.getValue().submitted) done.add(e.getKey());
-        Plan.MockDay next = Plan.nextMock(done);
+        Plan.MockDay next = Plan.nextMock(bank.mockPapers(), done, today);
         if (next != null) {
             String mode = "omr".equals(p.mockMode) ? "OMR मोड" : "ऐप मोड";
             plan.addView(task(R.drawable.ic_clock, UI.INDIGO_SOFT, UI.INDIGO, String.format(java.util.Locale.US, "मॉक टेस्ट %02d", next.paper),

@@ -104,7 +104,7 @@ public class ProgressCodecTest {
         assertEquals(90, d.goal);
         assertTrue(d.remind);
         assertArrayEquals(new int[] {10 * 60 + 30, 13 * 60, 16 * 60, 19 * 60 + 30}, d.remindAt);
-        assertEquals("light", d.theme);
+        assertEquals("system", d.theme);
         assertFalse(d.themeAsked);
         assertTrue(d.attempts.isEmpty());
         assertEquals("indigo", d.colours);
