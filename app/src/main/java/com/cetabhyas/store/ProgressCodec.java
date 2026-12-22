@@ -41,6 +41,7 @@ public final class ProgressCodec {
         line(b, "s", "themeAsked", p.themeAsked ? "1" : "0");
         line(b, "s", "noteSize", String.valueOf(p.noteSize));
         line(b, "s", "mockMode", p.mockMode);
+        line(b, "s", "mocksRev", String.valueOf(p.mocksRev));
         return b.toString();
     }
 
@@ -55,6 +56,7 @@ public final class ProgressCodec {
     public static Progress decode(String text) {
         Progress p = new Progress();
         if (text == null) return p;
+        p.mocksRev = 1; // a file without the setting was saved before papers 11-15 were rewritten
         int[] legacy = {-1, 0}; // hour, minute of the one reminder files before remindAt kept
         boolean hasTimes = false;
         for (String line : text.split("\n")) {
@@ -73,6 +75,7 @@ public final class ProgressCodec {
             // That single (evening) time stays, now joined by the daytime defaults.
             p.remindAt = Progress.cleanTimes(new int[] {10 * 60 + 30, 13 * 60, 16 * 60, legacy[0] * 60 + legacy[1]});
         }
+        p.upgradeMocks();
         return p;
     }
 
@@ -145,6 +148,7 @@ public final class ProgressCodec {
             case "lastNoteAt": p.lastNoteAt = Math.max(0f, Math.min(1f, Float.parseFloat(v))); break;
             case "noteSize": p.noteSize = Math.max(0, Math.min(2, Integer.parseInt(v))); break;
             case "mockMode": p.mockMode = v; break;
+            case "mocksRev": p.mocksRev = Integer.parseInt(v); break;
             default: break;
         }
     }

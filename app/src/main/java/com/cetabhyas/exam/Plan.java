@@ -129,6 +129,13 @@ public final class Plan {
         return out;
     }
 
+    /** Chart label: "M07", or "पु.11" for paper 11 as it was before the rewrite (kept as 111). */
+    public static String mockShort(int paper) {
+        return paper > com.cetabhyas.data.Question.OLD_MOCK_OFFSET
+                ? String.format(java.util.Locale.US, "पु.%02d", paper - com.cetabhyas.data.Question.OLD_MOCK_OFFSET)
+                : String.format(java.util.Locale.US, "M%02d", paper);
+    }
+
     /** First unsubmitted mock from the dynamic schedule, or null when all papers are done. */
     public static MockDay nextMock(List<Integer> papers, java.util.Set<Integer> submitted, LocalDate today) {
         for (MockDay d : schedule(papers, submitted, today)) if (d.paper > 0 && !submitted.contains(d.paper)) return d;

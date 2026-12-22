@@ -220,7 +220,7 @@ public class MockAnalysisActivity extends BaseActivity {
             MockSession m = done.get(i);
             double marks = Scoring.score(bank.mock(m.paper), m.answers).marks;
             v[i] = (float) marks;
-            labels[i] = String.format(Locale.US, "M%02d", m.paper);
+            labels[i] = com.cetabhyas.exam.Plan.mockShort(m.paper);
             values[i] = i == done.size() - 1 ? String.format(Locale.US, "%.1f", marks) : String.format(Locale.US, "%.0f", marks);
         }
         LineChartView chart = new LineChartView(this);

@@ -63,7 +63,7 @@ public class BankParserTest {
 
     @Test
     public void countsMatchSource() {
-        assertEquals(5695, real.all().size());
+        assertEquals(6428, real.all().size());
         assertEquals(150, real.mock(1).size());
         assertEquals(20, real.mockPapers().size());
         for (int paper : real.mockPapers()) assertEquals("mock " + paper, 150, real.mock(paper).size());

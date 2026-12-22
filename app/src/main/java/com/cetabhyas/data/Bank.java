@@ -17,11 +17,22 @@ public final class Bank {
     private final Map<String, List<Question>> bySubject = new HashMap<>();
     private final Map<String, LinkedHashMap<String, List<Question>>> byTopic = new HashMap<>();
     private final TreeMap<Integer, List<Question>> mocks = new TreeMap<>();
+    /** The papers 11-15 as they were before the rewrite, under 100 + n, for scoring old attempts. */
+    private final TreeMap<Integer, List<Question>> oldMocks = new TreeMap<>();
 
     public Bank(List<Question> questions) {
-        all = Collections.unmodifiableList(new ArrayList<>(questions));
-        for (Question q : all) {
+        List<Question> shown = new ArrayList<>(questions.size());
+        for (Question q : questions) {
             byId.put(q.id, q);
+            if (q.isOldMock()) {
+                List<Question> m = oldMocks.get(q.paper);
+                if (m == null) oldMocks.put(q.paper, m = new ArrayList<>());
+                m.add(q);
+            }
+            if (!q.isHidden()) shown.add(q);
+        }
+        all = Collections.unmodifiableList(shown);
+        for (Question q : all) {
             list(bySubject, q.subjectCode).add(q);
             LinkedHashMap<String, List<Question>> topics = byTopic.get(q.subjectCode);
             if (topics == null) byTopic.put(q.subjectCode, topics = new LinkedHashMap<>());
@@ -34,7 +45,9 @@ public final class Bank {
                 m.add(q);
             }
         }
-        for (List<Question> m : mocks.values()) {
+        List<List<Question>> papers = new ArrayList<>(mocks.values());
+        papers.addAll(oldMocks.values());
+        for (List<Question> m : papers) {
             Collections.sort(m, new Comparator<Question>() {
                 @Override
                 public int compare(Question a, Question b) {
@@ -93,9 +106,9 @@ public final class Bank {
         return out;
     }
 
-    /** The questions of one mock paper in question-number order. */
+    /** The questions of one mock paper in question-number order (100 + n: paper n before its rewrite). */
     public List<Question> mock(int paper) {
-        List<Question> l = mocks.get(paper);
+        List<Question> l = mocks.containsKey(paper) ? mocks.get(paper) : oldMocks.get(paper);
         return l == null ? Collections.<Question>emptyList() : Collections.unmodifiableList(l);
     }
 

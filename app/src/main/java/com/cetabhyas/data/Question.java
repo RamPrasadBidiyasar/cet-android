@@ -46,4 +46,22 @@ public final class Question {
     public boolean isMock() {
         return "mock_paper".equals(set);
     }
+
+    /**
+     * Sets of the questions that were mock papers 11-15 before those papers were rewritten (Dec 2026). They keep
+     * paper 100 + n and their question numbers, so an attempt made at the old paper can still be scored.
+     * OLD_MOCK questions are ordinary practice questions; OLD_MOCK_HIDDEN ones repeat a question elsewhere in the
+     * bank and are kept only for that scoring.
+     */
+    public static final String OLD_MOCK = "mock_old", OLD_MOCK_HIDDEN = "mock_old_hidden";
+    public static final int OLD_MOCK_OFFSET = 100;
+
+    public boolean isOldMock() {
+        return OLD_MOCK.equals(set) || OLD_MOCK_HIDDEN.equals(set);
+    }
+
+    /** Kept only so an old mock attempt can be scored; never shown for practice or counted in the bank. */
+    public boolean isHidden() {
+        return OLD_MOCK_HIDDEN.equals(set);
+    }
 }

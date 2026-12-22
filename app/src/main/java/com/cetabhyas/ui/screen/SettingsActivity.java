@@ -112,6 +112,18 @@ public class SettingsActivity extends BaseActivity {
         UI.add(rem, blocked, 10);
         UI.add(body, rem, 12);
 
+        // Report
+        LinearLayout report = card("प्रगति रिपोर्ट भेजें", "पूरी प्रगति की एक फ़ाइल बनती है: रोज़ का काम, विषय और टॉपिक वार सटीकता, मॉक, ग़लत प्रश्न। इसे WhatsApp या ईमेल से भेज सकती हैं।");
+        TextView share = UI.outlineButton(this, "रिपोर्ट बनाकर भेजें", UI.INDIGO);
+        share.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                shareReport();
+            }
+        });
+        UI.add(report, share, 12);
+        UI.add(body, report, 12);
+
         // Reset
         LinearLayout reset = card("प्रगति रीसेट", "सभी उत्तर, रिवीजन, मॉक और स्ट्रीक मिट जाएँगे। लक्ष्य और सूचना की सेटिंग बनी रहेगी।");
         TextView btn = UI.outlineButton(this, "प्रगति रीसेट करें", UI.WRONG_INK);
@@ -277,6 +289,51 @@ public class SettingsActivity extends BaseActivity {
         boolean today = t.toLocalDate().equals(java.time.LocalDate.now(p.zone));
         String when = (today ? "आज " : "कल ") + Reminder.label(t.getHour() * 60 + t.getMinute());
         Toast.makeText(this, "अगली याद: " + when, Toast.LENGTH_SHORT).show();
+    }
+
+    /** Builds the report off the main thread, then opens the share sheet with the file. */
+    private void shareReport() {
+        final android.content.Context app = getApplicationContext();
+        final Progress p = progress();
+        final String data = com.cetabhyas.store.ProgressCodec.encode(p);
+        Toast.makeText(this, "रिपोर्ट बन रही है…", Toast.LENGTH_SHORT).show();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    // Work on a copy so practice going on meanwhile cannot change it mid-report.
+                    Progress copy = com.cetabhyas.store.ProgressCodec.decode(data);
+                    copy.zone = p.zone;
+                    com.cetabhyas.data.Bank bank = com.cetabhyas.data.BankStore.get(app);
+                    long now = System.currentTimeMillis();
+                    String text = com.cetabhyas.exam.Report.build(bank, copy, com.cetabhyas.data.NotesIndex.get(app), now);
+                    final String brief = com.cetabhyas.exam.Report.brief(bank, copy, now);
+                    final String name = com.cetabhyas.exam.Report.fileName(copy, now);
+                    final android.net.Uri uri = com.cetabhyas.store.ReportProvider.write(app, name, text);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            Intent send = new Intent(Intent.ACTION_SEND);
+                            send.setType("text/plain");
+                            send.putExtra(Intent.EXTRA_STREAM, uri);
+                            send.putExtra(Intent.EXTRA_SUBJECT, name);
+                            send.putExtra(Intent.EXTRA_TEXT, brief);
+                            send.setClipData(android.content.ClipData.newRawUri(name, uri));
+                            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            startActivity(Intent.createChooser(send, "रिपोर्ट भेजें"));
+                        }
+                    });
+                } catch (final Exception e) {
+                    android.util.Log.w("CetReport", "report failed", e);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(SettingsActivity.this, "रिपोर्ट नहीं बन पाई", Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }
+            }
+        }).start();
     }
 
     private void confirmReset() {

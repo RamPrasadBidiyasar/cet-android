@@ -42,6 +42,11 @@
         <activity android:name=".ui.screen.ProgressActivity" android:screenOrientation="portrait" />
         <activity android:name=".ui.screen.SettingsActivity" android:screenOrientation="portrait" />
         <activity android:name=".ui.screen.ThemePickActivity" android:screenOrientation="portrait" />
+        <provider
+            android:name=".store.ReportProvider"
+            android:authorities="com.cetabhyas.report"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <receiver android:name=".alarm.ReminderReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="com.cetabhyas.REMINDER" />

@@ -96,6 +96,11 @@ public final class Progress {
     public int noteSize = 1;
     /** How the learner takes mocks: "omr" (bubble sheet) or "app" (one question at a time). */
     public String mockMode = "omr";
+    /** Version of the mock papers this file was saved with: 2 since papers 11-15 were rewritten (Dec 2026). */
+    public static final int MOCKS_REV = 2;
+    /** Papers rewritten in {@link #MOCKS_REV} 2; attempts saved with an older file belong to their old questions. */
+    public static final int[] REWRITTEN_PAPERS = {11, 12, 13, 14, 15};
+    public int mocksRev = MOCKS_REV;
 
     public long epochDay(long now) {
         return Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toEpochDay();
@@ -214,10 +219,28 @@ public final class Progress {
         return n;
     }
 
-    /** Mocks submitted so far. */
+    /** Mocks submitted so far (current papers only; an attempt at a paper before its rewrite is history). */
     public int mocksDone() {
         int n = 0;
-        for (MockSession m : mocks.values()) if (m.submitted) n++;
+        for (MockSession m : mocks.values()) if (m.submitted && m.paper < com.cetabhyas.data.Question.OLD_MOCK_OFFSET) n++;
         return n;
+    }
+
+    /**
+     * For a file saved before papers 11-15 were rewritten: a submitted attempt at one of them moves to paper
+     * 100 + n, where the old questions still are; an unsubmitted one is dropped, since its answers belong to
+     * questions no longer in that paper. Its submitted answers already count as practice attempts.
+     */
+    public void upgradeMocks() {
+        if (mocksRev >= MOCKS_REV) return;
+        for (int n : REWRITTEN_PAPERS) {
+            MockSession s = mocks.remove(n);
+            if (s == null || !s.submitted) continue;
+            s.pause(0);
+            String enc = s.encode();
+            MockSession old = MockSession.decode((n + com.cetabhyas.data.Question.OLD_MOCK_OFFSET) + enc.substring(enc.indexOf('|')));
+            if (old != null) mocks.put(old.paper, old);
+        }
+        mocksRev = MOCKS_REV;
     }
 }
