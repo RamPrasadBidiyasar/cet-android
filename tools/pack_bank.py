@@ -23,8 +23,31 @@ def clean(s):
     return s.replace('\t', '\u001d').replace('\r', '').replace('\n', '\\n').replace(US, ' ').replace(RS, ' ')
 
 
+def display_problems(q):
+    """Reasons the app would show this question incompletely; empty when it is fine."""
+    out = []
+    table = q.get('table') or []
+    if table and any(len(row) != 2 for row in table):
+        out.append('table rows must have 2 cells (List-I, List-II)')
+    if q.get('format') == 'match_following' and table and len(table) < 3:
+        out.append('match table has fewer than 2 pairs')
+    text = ' '.join([q.get('question') or ''] + list(q.get('statements') or []) + list(q.get('options') or []))
+    if '\n|' in (q.get('question') or ''):
+        out.append('markdown table inside the question text')
+    if '\n' in (q.get('question') or ''):
+        out.append('line breaks inside the question text (put lines in statements)')
+    if '`' in text:
+        out.append('backticks')
+    return out
+
+
 def main():
     qs = json.loads((pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else SRC).read_text(encoding='utf-8'))
+    bad = [(q['id'], r) for q in qs for r in display_problems(q)]
+    if bad:
+        for i, r in bad[:20]:
+            print(f'{i}: {r}')
+        sys.exit(f'{len(bad)} display problems; fix the bank before packing')
     lines = []
     for q in qs:
         table = RS.join(US.join(clean(c) for c in row) for row in (q.get('table') or []))
