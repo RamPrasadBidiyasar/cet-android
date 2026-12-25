@@ -16,6 +16,7 @@ import com.cetabhyas.exam.PracticeSet;
 import com.cetabhyas.exam.Stats;
 import com.cetabhyas.store.Progress;
 import com.cetabhyas.ui.BaseActivity;
+import com.cetabhyas.ui.Guide;
 import com.cetabhyas.ui.Nav;
 import com.cetabhyas.ui.UI;
 import java.util.List;
@@ -105,6 +106,11 @@ public class TopicActivity extends BaseActivity {
             }
         });
         bar.addView(notes, new LinearLayout.LayoutParams(UI.dp(this, 52), UI.dp(this, 52)));
+        Guide.show(this, "topic",
+                Guide.step(modes, "अभ्यास का तरीका चुनें",
+                        "'सीखें' में हर उत्तर के बाद व्याख्या आती है, 'टाइम्ड 20' परीक्षा जैसी गति के लिए है, 'नए प्रारूप' और 'केवल PYQ' अलग से।"),
+                Guide.step(notes, "इस विषय के नोट्स",
+                        "यह किताब वाला बटन इस विषय के नोट्स खोलता है। पहले नोट्स पढ़ें, फिर उसी टॉपिक का अभ्यास करें।"));
         cta = UI.button(this, "", UI.INDIGO, UI.CARD);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, UI.dp(this, 52), 1);
         cl.leftMargin = UI.dp(this, 10);

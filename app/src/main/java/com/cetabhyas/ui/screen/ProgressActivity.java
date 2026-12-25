@@ -22,6 +22,7 @@ import com.cetabhyas.exam.Weakest;
 import com.cetabhyas.store.Progress;
 import com.cetabhyas.ui.Anim;
 import com.cetabhyas.ui.BaseActivity;
+import com.cetabhyas.ui.Guide;
 import com.cetabhyas.ui.Nav;
 import com.cetabhyas.ui.TabBar;
 import com.cetabhyas.ui.UI;
@@ -88,6 +89,11 @@ public class ProgressActivity extends BaseActivity {
         cards.add(totals(p, bank));
         cards.add(milestones(p, bank));
         for (View v : cards) UI.add(body, v, 14);
+        Guide.show(this, "progress",
+                Guide.step(cards.get(1), "विषय-वार तैयारी",
+                        "परीक्षा में ज़्यादा प्रश्नों वाले विषय ऊपर हैं। किसी विषय पर टैप करके सीधे उसका अभ्यास करें।"),
+                Guide.step(gear, "सेटिंग्स",
+                        "रोज़ का लक्ष्य, याद दिलाने का समय, रंग और प्रगति रिपोर्ट यहाँ हैं।"));
         Anim.stagger(70, cards.toArray(new View[0]));
     }
 

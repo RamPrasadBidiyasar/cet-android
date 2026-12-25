@@ -16,6 +16,7 @@ import com.cetabhyas.exam.PracticeSet;
 import com.cetabhyas.exam.Stats;
 import com.cetabhyas.store.Progress;
 import com.cetabhyas.ui.BaseActivity;
+import com.cetabhyas.ui.Guide;
 import com.cetabhyas.ui.Nav;
 import com.cetabhyas.ui.TabBar;
 import com.cetabhyas.ui.UI;
@@ -73,7 +74,10 @@ public class NotesActivity extends BaseActivity {
             return;
         }
         UI.add(body, continueCard(), 14);
-        UI.add(body, chapterList(), 14);
+        View chapters = chapterList();
+        UI.add(body, chapters, 14);
+        Guide.show(this, "notes",
+                Guide.step(chapters, "अध्याय पढ़ें", "किसी अध्याय पर टैप करके पढ़ें। कितना पढ़ा, यह याद रहता है, और सभी नोट्स बिना इंटरनेट के खुलते हैं।"));
         View questions = questionList();
         if (questions != null) UI.add(body, questions, 14);
     }

@@ -15,6 +15,7 @@ import com.cetabhyas.exam.Scoring;
 import com.cetabhyas.exam.Stats;
 import com.cetabhyas.store.Progress;
 import com.cetabhyas.ui.BaseActivity;
+import com.cetabhyas.ui.Guide;
 import com.cetabhyas.ui.Nav;
 import com.cetabhyas.ui.TabBar;
 import com.cetabhyas.ui.UI;
@@ -133,6 +134,9 @@ public class MocksActivity extends BaseActivity {
         UI.add(body, plan, 14);
 
         UI.add(body, rules(), 14);
+        Guide.show(this, "mocks",
+                Guide.step(card, "अगला मॉक",
+                        "हर मॉक असली परीक्षा जैसा है: 150 प्रश्न, 3 घंटे, ग़लत उत्तर पर उस प्रश्न के अंकों का 1/3 कटता है। यहीं से शुरू करें।"));
     }
 
     private Plan.MockDay dayFor(int paper, List<Plan.MockDay> schedule) {

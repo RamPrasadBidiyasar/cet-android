@@ -92,6 +92,12 @@ public final class Progress {
     public String colours = "indigo";
     /** Whether the first-open "अपना रंग चुनें" screen has been shown (answered or skipped); it shows only once. */
     public boolean themeAsked;
+    /**
+     * Names of the screens whose first-visit guide was finished or skipped (see {@code ui.Guide}).
+     *
+     * <p>A guide whose name is here never shows again, until Settings clears the set.
+     */
+    public final java.util.Set<String> guidesSeen = new java.util.LinkedHashSet<>();
     /** Notes reader text size step: 0 small, 1 normal, 2 large. */
     public int noteSize = 1;
     /** How the learner takes mocks: "omr" (bubble sheet) or "app" (one question at a time). */

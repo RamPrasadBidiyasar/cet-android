@@ -97,46 +97,6 @@ public class HomeActivity extends BaseActivity {
         exam.setContentDescription(left + " दिन का प्लान: चरण " + Plan.phase(today) + " चल रहा है");
         UI.add(body, exam, 14);
 
-        // What to study next
-        View guide = nextStep(bank, p);
-        UI.add(body, guide, 14);
-
-        // Goal card
-        LinearLayout goalCard = UI.card(this, 18);
-        UI.pad(goalCard, 18, 16, 18, 16);
-        LinearLayout gr = UI.row(this);
-        FrameLayout ringBox = new FrameLayout(this);
-        RingView ring = new RingView(this, UI.INDIGO_SOFT, UI.INDIGO, 9);
-        ringBox.addView(ring, new FrameLayout.LayoutParams(-1, -1));
-        LinearLayout mid = UI.col(this);
-        mid.setGravity(Gravity.CENTER);
-        TextView doneN = UI.text(this, String.valueOf(day.done), 22, UI.INK, UI.BOLD);
-        UI.lines(doneN, 1.3f);
-        mid.addView(doneN, new LinearLayout.LayoutParams(-2, -2));
-        mid.addView(UI.lines(UI.text(this, "/ " + goal, 12, UI.MUTED, UI.REG), 1.3f), new LinearLayout.LayoutParams(-2, -2));
-        ringBox.addView(mid, new FrameLayout.LayoutParams(-1, -1));
-        gr.addView(ringBox, new LinearLayout.LayoutParams(UI.dp(this, 84), UI.dp(this, 84)));
-        ring.setProgress(day.done / (float) goal, true);
-        LinearLayout gt = UI.col(this);
-        gt.addView(UI.text(this, "आज का लक्ष्य", 17, UI.INK, UI.BOLD));
-        int need = goal - day.done;
-        String line = need > 0
-                ? need + " प्रश्न और, फिर स्ट्रीक " + p.streakIfTodayMet(today.toEpochDay()) + " दिन की हो जाएगी।"
-                : "आज का लक्ष्य पूरा! स्ट्रीक " + streak + " दिन की।";
-        gt.addView(UI.lines(UI.text(this, line, 14, UI.INK2, UI.REG), 1.2f));
-        LinearLayout stats = UI.row(this);
-        stats.addView(stat("+" + day.xp, " XP"));
-        UI.add(stats, stat(Stats.accuracy(day.right, day.answered()), " सही"), 12);
-        UI.add(stats, stat(String.valueOf(day.minutes()), " मिनट"), 12);
-        LinearLayout.LayoutParams sl = UI.matchWrap();
-        sl.topMargin = UI.dp(this, 4);
-        gt.addView(stats, sl);
-        LinearLayout.LayoutParams gl = UI.lpW(1);
-        gl.leftMargin = UI.dp(this, 16);
-        gr.addView(gt, gl);
-        goalCard.addView(gr);
-        UI.add(body, goalCard, 14);
-
         // Today's plan
         LinearLayout plan = UI.card(this, 18);
         UI.pad(plan, 6, 8, 6, 8);
@@ -196,7 +156,47 @@ public class HomeActivity extends BaseActivity {
         }));
         UI.add(body, plan, 14);
 
-        Anim.stagger(80, exam, guide, goalCard, plan);
+        // What to study next
+        View guide = nextStep(bank, p);
+        UI.add(body, guide, 14);
+
+        // Goal card
+        LinearLayout goalCard = UI.card(this, 18);
+        UI.pad(goalCard, 18, 16, 18, 16);
+        LinearLayout gr = UI.row(this);
+        FrameLayout ringBox = new FrameLayout(this);
+        RingView ring = new RingView(this, UI.INDIGO_SOFT, UI.INDIGO, 9);
+        ringBox.addView(ring, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout mid = UI.col(this);
+        mid.setGravity(Gravity.CENTER);
+        TextView doneN = UI.text(this, String.valueOf(day.done), 22, UI.INK, UI.BOLD);
+        UI.lines(doneN, 1.3f);
+        mid.addView(doneN, new LinearLayout.LayoutParams(-2, -2));
+        mid.addView(UI.lines(UI.text(this, "/ " + goal, 12, UI.MUTED, UI.REG), 1.3f), new LinearLayout.LayoutParams(-2, -2));
+        ringBox.addView(mid, new FrameLayout.LayoutParams(-1, -1));
+        gr.addView(ringBox, new LinearLayout.LayoutParams(UI.dp(this, 84), UI.dp(this, 84)));
+        ring.setProgress(day.done / (float) goal, true);
+        LinearLayout gt = UI.col(this);
+        gt.addView(UI.text(this, "आज का लक्ष्य", 17, UI.INK, UI.BOLD));
+        int need = goal - day.done;
+        String line = need > 0
+                ? need + " प्रश्न और, फिर स्ट्रीक " + p.streakIfTodayMet(today.toEpochDay()) + " दिन की हो जाएगी।"
+                : "आज का लक्ष्य पूरा! स्ट्रीक " + streak + " दिन की।";
+        gt.addView(UI.lines(UI.text(this, line, 14, UI.INK2, UI.REG), 1.2f));
+        LinearLayout stats = UI.row(this);
+        stats.addView(stat("+" + day.xp, " XP"));
+        UI.add(stats, stat(Stats.accuracy(day.right, day.answered()), " सही"), 12);
+        UI.add(stats, stat(String.valueOf(day.minutes()), " मिनट"), 12);
+        LinearLayout.LayoutParams sl = UI.matchWrap();
+        sl.topMargin = UI.dp(this, 4);
+        gt.addView(stats, sl);
+        LinearLayout.LayoutParams gl = UI.lpW(1);
+        gl.leftMargin = UI.dp(this, 16);
+        gr.addView(gt, gl);
+        goalCard.addView(gr);
+        UI.add(body, goalCard, 14);
+
+        Anim.stagger(80, exam, plan, guide, goalCard);
     }
 
     private TextView stat(String value, String label) {

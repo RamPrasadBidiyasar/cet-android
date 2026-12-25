@@ -87,6 +87,7 @@ public final class Store {
             fresh.theme = progress.theme;
             fresh.colours = progress.colours;
             fresh.themeAsked = progress.themeAsked;
+            fresh.guidesSeen.addAll(progress.guidesSeen);
         }
         progress = fresh;
         save(c);

@@ -19,6 +19,7 @@ import com.cetabhyas.store.Progress;
 import com.cetabhyas.store.Store;
 import com.cetabhyas.ui.Anim;
 import com.cetabhyas.ui.BaseActivity;
+import com.cetabhyas.ui.Guide;
 import com.cetabhyas.ui.Nav;
 import com.cetabhyas.ui.QuestionView;
 import com.cetabhyas.ui.TabBar;
@@ -27,14 +28,17 @@ import com.cetabhyas.ui.widget.TickView;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Revision (board 9): flip cards for PYQ short answers on the 1-3-7-21 ladder, plus the due wrong MCQs. */
+/**
+ * Revision (board 9): the due wrong MCQs come first, as the main card, then the flip cards for PYQ short answers
+ * on the 1-3-7-21 ladder.
+ */
 public class RevisionActivity extends BaseActivity {
     private Bank bank;
     private List<Question> deck = new ArrayList<>();
     private int i, good, rated;
     private boolean flipped, replay;
     private LinearLayout body, stage, rateRow;
-    private TextView leftNote, cardsLeft, wrongCount;
+    private TextView leftNote, wrongCount, wrongButton;
     private com.cetabhyas.ui.widget.BarView deckBar;
     private FrameLayout flip;
     private View front, back;
@@ -47,41 +51,40 @@ public class RevisionActivity extends BaseActivity {
         UI.pad(body, 20, 14, 20, 16);
         setScreen(body, TabBar.REVISION, true);
 
-        LinearLayout title = UI.row(this);
-        title.setGravity(Gravity.BOTTOM);
-        title.addView(UI.text(this, "रिवीजन", 26, UI.INK, UI.BOLD), UI.lpW(1));
-        leftNote = UI.text(this, "", 13, UI.MUTED, UI.REG);
-        title.addView(leftNote);
-        UI.add(body, title, 0);
+        UI.add(body, UI.text(this, "रिवीजन", 26, UI.INK, UI.BOLD), 0);
 
-        LinearLayout tiles = UI.row(this);
-        LinearLayout dark = UI.col(this);
-        dark.setBackground(UI.rr(this, UI.INK, 14));
-        UI.pad(dark, 12, 10, 12, 10);
-        cardsLeft = UI.text(this, "", 20, UI.CARD, UI.BOLD);
-        dark.addView(cardsLeft);
-        dark.addView(UI.text(this, "फ़्लैशकार्ड (PYQ)", 12, UI.nt(0xFFD8D3CA), UI.REG));
-        tiles.addView(dark, UI.lpW(1));
-        LinearLayout wrong = UI.col(this);
-        wrong.setBackground(UI.press(this, UI.outline(this, UI.CARD, 14, UI.LINE, 1), 14));
-        UI.pad(wrong, 12, 10, 12, 10);
-        wrongCount = UI.text(this, "", 20, UI.INK, UI.BOLD);
-        wrong.addView(wrongCount);
-        wrong.addView(UI.text(this, "पिछली ग़लत MCQ →", 12, UI.MUTED, UI.REG));
-        wrong.setOnClickListener(new View.OnClickListener() {
+        LinearLayout wrong = UI.card(this, 20);
+        UI.pad(wrong, 18, 16, 18, 18);
+        wrong.addView(UI.text(this, "पिछली ग़लतियाँ", 13, UI.MUTED, UI.BOLD));
+        wrongCount = UI.text(this, "", 30, UI.INDIGO, UI.BOLD);
+        UI.add(wrong, wrongCount, 2);
+        UI.add(wrong, UI.lines(UI.text(this, "अभ्यास और मॉक में ग़लत हुए प्रश्न, जो आज दोहराने हैं। सही करने पर ये 3, 7 और 21 दिन बाद फिर आते हैं।",
+                14, UI.INK2, UI.REG), 1.25f), 4);
+        wrongButton = UI.button(this, "", UI.INDIGO, UI.CARD);
+        wrongButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Nav.practice(RevisionActivity.this, null, null, PracticeSet.Mode.WRONG_ONLY.name(), null, "पिछली ग़लतियाँ", false, 50);
             }
         });
-        LinearLayout.LayoutParams wl = UI.lpW(1);
-        wl.leftMargin = UI.dp(this, 10);
-        tiles.addView(wrong, wl);
-        UI.add(body, tiles, 14);
+        UI.add(wrong, wrongButton, 14);
+        UI.add(body, wrong, 14);
+
+        LinearLayout cardsHead = UI.row(this);
+        cardsHead.setGravity(Gravity.BOTTOM);
+        cardsHead.addView(UI.text(this, "फ़्लैशकार्ड (PYQ)", 18, UI.INK, UI.BOLD), UI.lpW(1));
+        leftNote = UI.text(this, "", 13, UI.MUTED, UI.REG);
+        cardsHead.addView(leftNote);
+        UI.add(body, cardsHead, 24);
+        Guide.show(this, "revision",
+                Guide.step(wrong, "पिछली ग़लतियाँ",
+                        "अभ्यास और मॉक में जो प्रश्न ग़लत हुए, वे अपने-आप यहाँ आते हैं। बटन दबाकर उन्हें दोबारा करें।"),
+                Guide.step(cardsHead, "फ़्लैशकार्ड",
+                        "आज के कार्ड नीचे हैं: पहले मन में उत्तर सोचें, फिर कार्ड पलटें। जो याद न हो, वह 1, 3, 7 और 21 दिन बाद फिर आता है।"));
 
         deckBar = new com.cetabhyas.ui.widget.BarView(this, UI.LINE_SOFT, UI.INDIGO);
         LinearLayout.LayoutParams dbl = new LinearLayout.LayoutParams(-1, UI.dp(this, 4));
-        dbl.topMargin = UI.dp(this, 12);
+        dbl.topMargin = UI.dp(this, 10);
         body.addView(deckBar, dbl);
 
         stage = UI.col(this);
@@ -105,8 +108,11 @@ public class RevisionActivity extends BaseActivity {
     private void refreshCounts() {
         int left = Math.max(0, deck.size() - i);
         leftNote.setText("आज " + left + " बाकी");
-        cardsLeft.setText(String.valueOf(left));
-        wrongCount.setText(String.valueOf(RevisionDeck.wrongMcqsDue(bank, progress(), System.currentTimeMillis())));
+        int wrongDue = RevisionDeck.wrongMcqsDue(bank, progress(), System.currentTimeMillis());
+        wrongCount.setText(wrongDue + " प्रश्न");
+        wrongButton.setText(wrongDue > 0 ? "ग़लतियाँ दोहराएँ →" : "आज कोई ग़लती बाकी नहीं");
+        wrongButton.setEnabled(wrongDue > 0);
+        wrongButton.setAlpha(wrongDue > 0 ? 1f : .45f);
         if (deckBar != null) deckBar.set(deck.isEmpty() ? 1f : Math.min(1f, i / (float) deck.size()), UI.INDIGO);
     }
 

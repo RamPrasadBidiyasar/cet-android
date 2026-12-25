@@ -19,6 +19,7 @@ import com.cetabhyas.data.Subjects;
 import com.cetabhyas.exam.PracticeSet;
 import com.cetabhyas.exam.Stats;
 import com.cetabhyas.ui.BaseActivity;
+import com.cetabhyas.ui.Guide;
 import com.cetabhyas.ui.Nav;
 import com.cetabhyas.ui.TabBar;
 import com.cetabhyas.ui.UI;
@@ -32,6 +33,7 @@ public class SubjectsActivity extends BaseActivity {
     private String filter = "all";
     private String query = "";
     private LinearLayout list, chips;
+    private View quickCard;
     private Bank bank;
 
     @Override
@@ -101,6 +103,7 @@ public class SubjectsActivity extends BaseActivity {
             }
         });
         UI.add(body, quick, 14);
+        quickCard = quick;
 
         list = UI.col(this);
         UI.add(body, list, 14);
@@ -145,6 +148,11 @@ public class SubjectsActivity extends BaseActivity {
                 delay += 40;
             }
             UI.add(list, card, 14);
+        }
+        if (list.getChildCount() > 0) {
+            Guide.show(this, "subjects",
+                    Guide.step(quickCard, "क्विक 10",
+                            "समय कम हो तो यह करें: सभी विषयों से 10 प्रश्न, जिनमें आपके कमज़ोर टॉपिक के प्रश्न ज़्यादा होते हैं।"));
         }
     }
 

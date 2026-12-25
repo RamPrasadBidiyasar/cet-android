@@ -20,6 +20,7 @@ import com.cetabhyas.exam.Plan;
 import com.cetabhyas.store.Progress;
 import com.cetabhyas.store.Store;
 import com.cetabhyas.ui.BaseActivity;
+import com.cetabhyas.ui.Guide;
 import com.cetabhyas.ui.ThemeChoice;
 import com.cetabhyas.ui.UI;
 
@@ -123,6 +124,19 @@ public class SettingsActivity extends BaseActivity {
         });
         UI.add(report, share, 12);
         UI.add(body, report, 12);
+
+        // Guides
+        LinearLayout tips = card("गाइड", "हर स्क्रीन पहली बार खुलने पर उसके मुख्य बटन दिखाकर बताती है कि वे क्या करते हैं।");
+        TextView again = UI.outlineButton(this, "सभी गाइड फिर दिखाएँ", UI.INDIGO);
+        again.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Guide.showAllAgain(SettingsActivity.this);
+                android.widget.Toast.makeText(SettingsActivity.this, "हर स्क्रीन पर गाइड फिर दिखेगी", android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
+        UI.add(tips, again, 12);
+        UI.add(body, tips, 12);
 
         // Reset
         LinearLayout reset = card("प्रगति रीसेट", "सभी उत्तर, रिवीजन, मॉक और स्ट्रीक मिट जाएँगे। लक्ष्य और सूचना की सेटिंग बनी रहेगी।");

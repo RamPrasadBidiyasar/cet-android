@@ -253,4 +253,24 @@ public class ProgressCodecTest {
         Progress e = ProgressCodec.decode("s\tremindHour\t25\ns\tremindMin\t-3\n");
         assertArrayEquals(new int[] {10 * 60 + 30, 13 * 60, 16 * 60, 23 * 60}, e.remindAt);
     }
+
+    @Test
+    public void finishedGuidesSurviveSaveAndLoad() {
+        Progress p = fresh();
+        p.guidesSeen.add("revision");
+        p.guidesSeen.add("mocks");
+        Progress d = ProgressCodec.decode(ProgressCodec.encode(p));
+        assertEquals(Arrays.asList("revision", "mocks"), new java.util.ArrayList<>(d.guidesSeen));
+    }
+
+    @Test
+    public void fileFromBeforeGuidesShowsEveryGuide() {
+        Progress p = fresh();
+        p.record(q("x1", 0), 3, NOW, 1000);
+        StringBuilder older = new StringBuilder();
+        for (String line : ProgressCodec.encode(p).split("\n")) if (!line.startsWith("s\tguidesSeen\t")) older.append(line).append('\n');
+        Progress d = ProgressCodec.decode(older.toString());
+        assertTrue(d.guidesSeen.isEmpty());
+        assertTrue(d.revision.containsKey("x1"));
+    }
 }

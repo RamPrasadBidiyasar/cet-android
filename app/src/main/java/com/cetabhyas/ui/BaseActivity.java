@@ -62,6 +62,12 @@ public abstract class BaseActivity extends Activity {
         decor.setSystemUiVisibility(flags);
     }
 
+    /** The back button first closes a guide that is showing; otherwise it acts as usual. */
+    @Override
+    public void onBackPressed() {
+        if (!Guide.dismiss(this)) super.onBackPressed();
+    }
+
     protected Progress progress() {
         return Store.get(this);
     }

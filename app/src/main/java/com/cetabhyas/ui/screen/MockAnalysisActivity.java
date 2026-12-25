@@ -19,6 +19,7 @@ import com.cetabhyas.exam.Stats;
 import com.cetabhyas.store.Progress;
 import com.cetabhyas.ui.Anim;
 import com.cetabhyas.ui.BaseActivity;
+import com.cetabhyas.ui.Guide;
 import com.cetabhyas.ui.Nav;
 import com.cetabhyas.ui.QuestionView;
 import com.cetabhyas.ui.UI;
@@ -79,6 +80,9 @@ public class MockAnalysisActivity extends BaseActivity {
         cards.add(subjectTable(r));
         cards.add(formatCard());
         for (View v : cards) UI.add(body, v, 14);
+        Guide.show(this, "analysis",
+                Guide.step(cards.get(3), "विषय-वार",
+                        "किस विषय में अंक कटे, यहाँ दिखता है। किसी विषय पर टैप करके उसी का अभ्यास खोलें; इस मॉक के ग़लत उत्तर रिवीजन में जुड़ चुके हैं।"));
         Anim.stagger(80, cards.toArray(new View[0]));
 
         // Actions

@@ -42,6 +42,7 @@ public final class ProgressCodec {
         line(b, "s", "noteSize", String.valueOf(p.noteSize));
         line(b, "s", "mockMode", p.mockMode);
         line(b, "s", "mocksRev", String.valueOf(p.mocksRev));
+        line(b, "s", "guidesSeen", String.join(",", p.guidesSeen));
         return b.toString();
     }
 
@@ -149,6 +150,10 @@ public final class ProgressCodec {
             case "noteSize": p.noteSize = Math.max(0, Math.min(2, Integer.parseInt(v))); break;
             case "mockMode": p.mockMode = v; break;
             case "mocksRev": p.mocksRev = Integer.parseInt(v); break;
+            case "guidesSeen": {
+                for (String name : v.split(",")) if (!name.isEmpty()) p.guidesSeen.add(name);
+                break;
+            }
             default: break;
         }
     }
