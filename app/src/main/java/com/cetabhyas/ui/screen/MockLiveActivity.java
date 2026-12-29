@@ -60,6 +60,7 @@ public class MockLiveActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        staysAwake = true;
         paper = getIntent().getIntExtra("paper", 1);
         qs = BankStore.get(this).mock(paper);
         Progress p = progress();

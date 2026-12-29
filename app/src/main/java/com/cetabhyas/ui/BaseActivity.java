@@ -5,9 +5,11 @@ import com.cetabhyas.R;
 import android.app.Activity;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import com.cetabhyas.store.Progress;
@@ -15,7 +17,19 @@ import com.cetabhyas.store.Store;
 
 /** Paper background, Mukta loaded, and a screen = scrolling body (+ optional tab bar at the bottom). */
 public abstract class BaseActivity extends Activity {
+    /** How long a question screen stays on after the last touch; then the phone's own screen timeout applies again. */
+    private static final long AWAKE_MS = 5 * 60 * 1000L;
+
     protected ScrollView scroll;
+    /** Set by question screens, where solving one question can take longer than the phone's screen timeout. */
+    protected boolean staysAwake;
+    private final Handler awakeTimer = new Handler();
+    private final Runnable allowSleep = new Runnable() {
+        @Override
+        public void run() {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+    };
     /** The theme this screen was built in; it is rebuilt if that changes while it is in the background. */
     private boolean builtDark;
     private String builtColours;
@@ -36,6 +50,23 @@ public abstract class BaseActivity extends Activity {
         super.onResume();
         UI.applyTheme(this, progress().theme, progress().colours);
         if (UI.dark != builtDark || !UI.colours.equals(builtColours)) recreate();
+        restartAwakeTimer();
+    }
+
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        restartAwakeTimer();
+    }
+
+    /**
+     * Keeps the screen on for another {@link #AWAKE_MS}, on the screens that set {@link #staysAwake}.
+     */
+    private void restartAwakeTimer() {
+        if (!staysAwake) return;
+        awakeTimer.removeCallbacks(allowSleep);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        awakeTimer.postDelayed(allowSleep, AWAKE_MS);
     }
 
     /** Android's own controls (switches, pickers, the text cursor) in the colour theme's main colour. */
@@ -101,6 +132,7 @@ public abstract class BaseActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        awakeTimer.removeCallbacks(allowSleep);
         Store.save(this);
     }
 }

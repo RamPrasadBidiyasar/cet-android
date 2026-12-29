@@ -68,6 +68,7 @@
         <configuration>
           <sdk>
             <platform>${android.platform}</platform>
+            <buildTools>30.0.3</buildTools>
           </sdk>
           <androidManifestFile>${project.basedir}/src/main/AndroidManifest.xml</androidManifestFile>
           <resourceDirectory>${project.basedir}/src/main/res</resourceDirectory>

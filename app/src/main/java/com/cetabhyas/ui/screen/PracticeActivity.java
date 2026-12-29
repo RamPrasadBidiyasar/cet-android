@@ -66,6 +66,7 @@ public class PracticeActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        staysAwake = true;
         Intent in = getIntent();
         subject = in.getStringExtra("subject");
         topic = in.getStringExtra("topic");
