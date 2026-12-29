@@ -5,6 +5,18 @@ Plain Android framework Java built with Maven, like `../blueprint-android`.
 
 Design: `docs/design.md`. Visual reference: `CET-college/design-canvas/`. Plan: `docs/superpowers/plans/`.
 
+## Screenshots
+
+The progress and scores shown are sample data.
+
+| Home | Subjects | Practice | Notes |
+|---|---|---|---|
+| <img src="docs/screenshots/home.webp" width="200" alt="Home: days left, today's plan and what to study next"> | <img src="docs/screenshots/subjects.webp" width="200" alt="Subjects with how much of each is done"> | <img src="docs/screenshots/practice.webp" width="200" alt="A statement-based practice question"> | <img src="docs/screenshots/reader.webp" width="200" alt="A Hindi grammar chapter in the notes reader"> |
+
+| Mock tests | Mock result | Revision | Progress |
+|---|---|---|---|
+| <img src="docs/screenshots/mocks.webp" width="200" alt="Mock test plan up to the exam"> | <img src="docs/screenshots/analysis.webp" width="200" alt="Mock result with score, trend and lessons"> | <img src="docs/screenshots/revision.webp" width="200" alt="Revision of past mistakes and flashcards"> | <img src="docs/screenshots/progress.webp" width="200" alt="Readiness score, subjects and streak"> |
+
 ## Build
 
 ```
