@@ -159,6 +159,16 @@ public class PracticeSetTest {
     }
 
     @Test
+    public void sizesFitTheNumberOfQuestionsAndAlwaysEndWithAll() {
+        assertEquals(Arrays.asList(10, 20, 50, 116), PracticeSet.sizes(116));
+        assertEquals(Arrays.asList(10, 20, 50), PracticeSet.sizes(50));
+        assertEquals(Arrays.asList(10, 20, 30), PracticeSet.sizes(30));
+        assertEquals(Arrays.asList(10, 11), PracticeSet.sizes(11));
+        assertEquals(Collections.singletonList(10), PracticeSet.sizes(10));
+        assertEquals(Collections.singletonList(0), PracticeSet.sizes(0));
+    }
+
+    @Test
     public void givenKeepsTheOrderOfThePool() {
         List<Question> pool = Arrays.asList(q("c"), q("a"), q("d"), q("b"));
         Progress p = fresh();

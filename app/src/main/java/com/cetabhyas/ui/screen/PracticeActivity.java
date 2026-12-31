@@ -29,7 +29,9 @@ import com.cetabhyas.ui.widget.BarView;
 import com.cetabhyas.ui.widget.OptionRow;
 import com.cetabhyas.ui.widget.RingView;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Practice (board 4): one question at a time with instant feedback, then a set summary. */
 public class PracticeActivity extends BaseActivity {
@@ -40,6 +42,8 @@ public class PracticeActivity extends BaseActivity {
     private String subject, topic, title;
     private PracticeSet.Mode mode;
     private List<Question> pool, set;
+    /** Questions of the sets already started on this screen, which the next set leaves out. */
+    private final Set<String> served = new HashSet<>();
     private int i, combo, right, xpEarned, masteryBefore;
     private char[] results;
     private boolean answered, timed;
@@ -105,16 +109,81 @@ public class PracticeActivity extends BaseActivity {
             p.lastTopic = topic == null ? "" : topic;
             p.lastWasNote = false;
         }
-        startSet();
+        chooseSet();
     }
 
-    private void startSet() {
+    /**
+     * Asks how many questions to take now, or starts at once when the size is fixed or there are too few to split.
+     */
+    private void chooseSet() {
+        if (timed || mode == PracticeSet.Mode.QUICK) {
+            startSet(build(pool, timed ? PracticeSet.TIMED_SIZE : PracticeSet.QUICK_SIZE));
+            return;
+        }
+        List<Question> left = left();
+        List<Integer> sizes = PracticeSet.sizes(left.size());
+        if (sizes.size() == 1) {
+            startSet(left);
+        } else {
+            showSizes(left, sizes);
+        }
+    }
+
+    private List<Question> build(final List<Question> from, final int size) {
+        return PracticeSet.build(from, progress(), size, mode, System.nanoTime(), System.currentTimeMillis());
+    }
+
+    /**
+     * Returns the questions not yet served on this screen, in the order they would be practised.
+     */
+    private List<Question> left() {
+        List<Question> unserved = new ArrayList<>();
+        for (Question question : pool) {
+            if (!served.contains(question.id)) {
+                unserved.add(question);
+            }
+        }
+        return build(unserved, PracticeSet.ALL);
+    }
+
+    private void showSizes(final List<Question> left, final List<Integer> sizes) {
+        LinearLayout body = UI.col(this);
+        UI.pad(body, 20, 18, 20, 22);
+        UI.add(body, UI.backLink(this, "वापस"), 0);
+        UI.add(body, UI.lines(UI.text(this, "एक बार में कितने प्रश्न?", 25, UI.INK, UI.BOLD), 1.1f), 14);
+        int fresh = 0;
+        for (Question question : left) {
+            if (!progress().attempts.containsKey(question.id)) {
+                fresh++;
+            }
+        }
+        String counts = title + " · " + left.size() + " प्रश्न"
+                + (fresh > 0 && fresh < left.size() ? " · " + fresh + " नए, जो पहले आएँगे" : "");
+        UI.add(body, UI.lines(UI.text(this, counts, 15, UI.INK2, UI.REG), 1.3f), 6);
+        for (final int size : sizes) {
+            boolean isAll = size == left.size();
+            TextView choice = UI.outlineButton(this, isAll ? "सभी " + size + " प्रश्न एक साथ" : size + " प्रश्न", UI.INK);
+            choice.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(final View view) {
+                    startSet(new ArrayList<>(left.subList(0, size)));
+                }
+            });
+            UI.add(body, choice, size == sizes.get(0) ? 20 : 10);
+        }
+        setScreen(body, -1, true);
+        Anim.rise(body, 0);
+    }
+
+    private void startSet(final List<Question> questions) {
         Progress p = progress();
-        int size = timed ? PracticeSet.TIMED_SIZE : mode == PracticeSet.Mode.QUICK ? PracticeSet.QUICK_SIZE : PracticeSet.ALL;
-        set = PracticeSet.build(pool, p, size, mode, System.nanoTime(), System.currentTimeMillis());
+        set = questions;
         if (set.isEmpty()) {
             showEmpty();
             return;
+        }
+        for (Question question : set) {
+            served.add(question.id);
         }
         results = new char[set.size()];
         picks = new int[set.size()];
@@ -503,13 +572,18 @@ public class PracticeActivity extends BaseActivity {
 
         View fill = new View(this);
         body.addView(fill, new LinearLayout.LayoutParams(1, 0, 1));
+        final int left = left().size();
         String again = timed ? PracticeSet.TIMED_SIZE + " प्रश्न और"
-                : mode == PracticeSet.Mode.QUICK ? PracticeSet.QUICK_SIZE + " प्रश्न और" : "सभी प्रश्न दोबारा करें";
+                : mode == PracticeSet.Mode.QUICK ? PracticeSet.QUICK_SIZE + " प्रश्न और"
+                : left > 0 ? "अगले प्रश्न · " + left + " बाकी" : "सभी प्रश्न दोबारा करें";
         TextView more = UI.button(this, again, UI.INDIGO, UI.CARD);
         more.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startSet();
+                if (left == 0) {
+                    served.clear();
+                }
+                chooseSet();
             }
         });
         UI.add(body, more, 18);
@@ -524,7 +598,8 @@ public class PracticeActivity extends BaseActivity {
             }
         });
         UI.add(body, home, 10);
-        if (getIntent().getStringArrayExtra("ids") != null || mode == PracticeSet.Mode.WRONG_ONLY) more.setVisibility(View.GONE);
+        boolean isOnce = getIntent().getStringArrayExtra("ids") != null || mode == PracticeSet.Mode.WRONG_ONLY;
+        if (isOnce && left == 0) more.setVisibility(View.GONE);
 
         setScreen(body, -1, true);
         Anim.rise(head, 0);

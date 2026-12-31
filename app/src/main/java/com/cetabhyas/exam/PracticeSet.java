@@ -14,8 +14,10 @@ import java.util.Random;
 public final class PracticeSet {
     private PracticeSet() {}
 
-    /** Practice takes every question of the topic or chapter; only "क्विक 10" and the timed sets of 20 stay short. */
+    /** ALL takes every question of the topic or chapter; "क्विक 10" and the timed sets of 20 have a fixed size. */
     public static final int ALL = Integer.MAX_VALUE, QUICK_SIZE = 10, TIMED_SIZE = 20, TIMED_SECONDS_PER_QUESTION = 72;
+    /** Set sizes offered besides all questions together. */
+    private static final int[] BATCHES = {10, 20, 50};
     /** A topic counts as weak below this accuracy once it has this many attempts. */
     static final double WEAK_ACCURACY = .6;
     static final int WEAK_MIN_TRIES = 3;
@@ -26,6 +28,23 @@ public final class PracticeSet {
      * GIVEN: in the order of the pool.
      */
     public enum Mode { NEW_FIRST, WRONG_ONLY, PYQ_ONLY, FORMATS, QUICK, MIXED, GIVEN }
+
+    /**
+     * Returns the set sizes to choose from: the batches smaller than the number of questions, then all of them together.
+     *
+     * @param total Number of questions left to practise
+     * @return Sizes in rising order, the last one always {@code total}
+     */
+    public static List<Integer> sizes(final int total) {
+        List<Integer> sizes = new ArrayList<>();
+        for (int batch : BATCHES) {
+            if (batch < total) {
+                sizes.add(batch);
+            }
+        }
+        sizes.add(total);
+        return sizes;
+    }
 
     /**
      * Questions that can be practised: those with options, minus the questions of mock papers not yet submitted,
