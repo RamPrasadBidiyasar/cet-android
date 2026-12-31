@@ -34,6 +34,8 @@ import java.util.List;
 /** Practice (board 4): one question at a time with instant feedback, then a set summary. */
 public class PracticeActivity extends BaseActivity {
     private static final String LETTERS = "ABCD";
+    /** Longest set drawn with one segment per question; a longer one gets a single bar. */
+    private static final int MAX_SEGMENTS = 30;
 
     private String subject, topic, title;
     private PracticeSet.Mode mode;
@@ -60,6 +62,8 @@ public class PracticeActivity extends BaseActivity {
     };
 
     private LinearLayout segs, content, bottom;
+    /** Progress through a set too long for segments, else null. */
+    private BarView longBar;
     private ScrollView scrollView;
     private TextView xpPill, xpFloat;
 
@@ -106,9 +110,7 @@ public class PracticeActivity extends BaseActivity {
 
     private void startSet() {
         Progress p = progress();
-        int asked = getIntent().getIntExtra("size", 0);
-        int size = getIntent().getStringArrayExtra("ids") != null ? Integer.MAX_VALUE
-                : timed ? PracticeSet.TIMED_SIZE : asked > 0 ? asked : PracticeSet.SIZE;
+        int size = timed ? PracticeSet.TIMED_SIZE : mode == PracticeSet.Mode.QUICK ? PracticeSet.QUICK_SIZE : PracticeSet.ALL;
         set = PracticeSet.build(pool, p, size, mode, System.nanoTime(), System.currentTimeMillis());
         if (set.isEmpty()) {
             showEmpty();
@@ -157,7 +159,12 @@ public class PracticeActivity extends BaseActivity {
         });
         top.addView(close, new LinearLayout.LayoutParams(UI.dp(this, 36), UI.dp(this, 36)));
         segs = UI.row(this);
-        for (int k = 0; k < set.size(); k++) {
+        longBar = null;
+        if (set.size() > MAX_SEGMENTS) {
+            longBar = new BarView(this, UI.DISABLED_BG, UI.INDIGO);
+            segs.addView(longBar, new LinearLayout.LayoutParams(-1, UI.dp(this, 8)));
+        }
+        for (int k = 0; longBar == null && k < set.size(); k++) {
             View s = new View(this);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, UI.dp(this, 8), 1);
             if (k > 0) lp.leftMargin = UI.dp(this, set.size() > 20 ? 2 : 4);
@@ -203,6 +210,10 @@ public class PracticeActivity extends BaseActivity {
     }
 
     private void paintSegments() {
+        if (longBar != null) {
+            longBar.set((i + (answered ? 1 : 0)) / (float) set.size(), UI.INDIGO);
+            return;
+        }
         for (int k = 0; k < segs.getChildCount(); k++) {
             char r = results[k];
             if (timed && (r == 'r' || r == 'w')) r = 'a';
@@ -467,7 +478,7 @@ public class PracticeActivity extends BaseActivity {
         for (int k = 0; k < set.size(); k++) if (results[k] == 'w') wrongIds.add(set.get(k).id);
         int wrong = wrongIds.size();
         String note = wrong == 0
-                ? "सभी सही! अगला सेट नए प्रश्नों से शुरू होगा।"
+                ? "सभी सही! ऐसे ही जारी रखें।"
                 : wrong + " प्रश्न रिवीजन में जोड़े गए। ये कल, फिर 3, 7 और 21 दिन बाद दोबारा आएँगे — हर बार सही होने पर अगली सीढ़ी।";
         LinearLayout noteCard = UI.card(this, 14);
         UI.pad(noteCard, 14, 12, 14, 12);
@@ -483,7 +494,7 @@ public class PracticeActivity extends BaseActivity {
                 @Override
                 public void onClick(View v) {
                     Nav.practice(PracticeActivity.this, null, null, null, wrongIds.toArray(new String[0]),
-                            "ग़लत प्रश्नों का अभ्यास", false, wrongIds.size());
+                            "ग़लत प्रश्नों का अभ्यास");
                 }
             });
             UI.add(body, retryWrong, 12);
@@ -492,7 +503,9 @@ public class PracticeActivity extends BaseActivity {
 
         View fill = new View(this);
         body.addView(fill, new LinearLayout.LayoutParams(1, 0, 1));
-        TextView more = UI.button(this, PracticeSet.SIZE + " प्रश्न और", UI.INDIGO, UI.CARD);
+        String again = timed ? PracticeSet.TIMED_SIZE + " प्रश्न और"
+                : mode == PracticeSet.Mode.QUICK ? PracticeSet.QUICK_SIZE + " प्रश्न और" : "सभी प्रश्न दोबारा करें";
+        TextView more = UI.button(this, again, UI.INDIGO, UI.CARD);
         more.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -511,7 +524,7 @@ public class PracticeActivity extends BaseActivity {
             }
         });
         UI.add(body, home, 10);
-        if (getIntent().getStringArrayExtra("ids") != null) more.setVisibility(View.GONE);
+        if (getIntent().getStringArrayExtra("ids") != null || mode == PracticeSet.Mode.WRONG_ONLY) more.setVisibility(View.GONE);
 
         setScreen(body, -1, true);
         Anim.rise(head, 0);

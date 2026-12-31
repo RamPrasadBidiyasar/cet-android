@@ -64,7 +64,7 @@ public class RevisionActivity extends BaseActivity {
         wrongButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Nav.practice(RevisionActivity.this, null, null, PracticeSet.Mode.WRONG_ONLY.name(), null, "पिछली ग़लतियाँ", false, 50);
+                Nav.practice(RevisionActivity.this, null, null, PracticeSet.Mode.WRONG_ONLY.name(), null, "पिछली ग़लतियाँ");
             }
         });
         UI.add(wrong, wrongButton, 14);

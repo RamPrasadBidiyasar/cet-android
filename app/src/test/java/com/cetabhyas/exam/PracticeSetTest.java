@@ -147,8 +147,28 @@ public class PracticeSetTest {
     }
 
     @Test
+    public void aSetOfAllTakesEveryQuestionOnceAndStartsWithTheUnseen() {
+        List<Question> pool = new ArrayList<>();
+        for (int i = 0; i < 116; i++) pool.add(q("n" + i));
+        Progress p = fresh();
+        for (int i = 0; i < 40; i++) p.record(pool.get(i), 0, NOW, 1000);
+        List<String> set = ids(PracticeSet.build(pool, p, PracticeSet.ALL, PracticeSet.Mode.NEW_FIRST, 1, NOW));
+        assertEquals(116, set.size());
+        assertEquals(new HashSet<>(ids(pool)), new HashSet<>(set));
+        assertEquals(new HashSet<>(ids(pool.subList(40, 116))), new HashSet<>(set.subList(0, 76)));
+    }
+
+    @Test
+    public void givenKeepsTheOrderOfThePool() {
+        List<Question> pool = Arrays.asList(q("c"), q("a"), q("d"), q("b"));
+        Progress p = fresh();
+        p.record(pool.get(0), 0, NOW, 1000);
+        assertEquals(ids(pool), ids(PracticeSet.build(pool, p, PracticeSet.ALL, PracticeSet.Mode.GIVEN, 1, NOW)));
+    }
+
+    @Test
     public void sizesFollowTheTopicBoard() {
-        assertEquals(10, PracticeSet.SIZE);
+        assertEquals(10, PracticeSet.QUICK_SIZE);
         assertEquals(20, PracticeSet.TIMED_SIZE);
         assertEquals(72, PracticeSet.TIMED_SECONDS_PER_QUESTION);
     }

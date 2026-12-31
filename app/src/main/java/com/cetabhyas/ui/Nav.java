@@ -30,15 +30,14 @@ public final class Nav {
 
     /** Practice a subject, topic or explicit list of ids. Any of them may be null. */
     public static void practice(Activity a, String subject, String topic, String mode, String[] ids, String title) {
-        practice(a, subject, topic, mode, ids, title, false, 0);
+        practice(a, subject, topic, mode, ids, title, false);
     }
 
-    /** As above; {@code timed} plays a timed set, {@code size} > 0 overrides the set size. */
+    /** As above; {@code timed} plays a timed set. */
     public static void practice(Activity a, String subject, String topic, String mode, String[] ids, String title,
-                                boolean timed, int size) {
+                                boolean timed) {
         Intent i = intent(a, "PracticeActivity");
         if (timed) i.putExtra("timed", true);
-        if (size > 0) i.putExtra("size", size);
         if (subject != null) i.putExtra("subject", subject);
         if (topic != null) i.putExtra("topic", topic);
         if (mode != null) i.putExtra("mode", mode);

@@ -14,6 +14,7 @@ import com.cetabhyas.data.Question;
 import com.cetabhyas.data.Subjects;
 import com.cetabhyas.exam.MockInsights;
 import com.cetabhyas.exam.MockSession;
+import com.cetabhyas.exam.PracticeSet;
 import com.cetabhyas.exam.Scoring;
 import com.cetabhyas.exam.Stats;
 import com.cetabhyas.store.Progress;
@@ -35,8 +36,6 @@ import java.util.Map;
 /** A submitted mock's result (board 8): score, trend, three lessons, subject table, format accuracy, next steps. */
 public class MockAnalysisActivity extends BaseActivity {
     private static final int ROW_WEAK_BG = 0xFFFDF1EC, SLOW = 0xFF9A4A06;
-    /** Most questions left in the mock that one practice set takes. */
-    private static final int LEFT_SET_SIZE = 20;
     private LinearLayout body;
     private List<Question> qs;
     private MockSession s;
@@ -101,7 +100,7 @@ public class MockAnalysisActivity extends BaseActivity {
                 @Override
                 public void onClick(View v) {
                     Nav.practice(MockAnalysisActivity.this, null, null, null, wrongIds.toArray(new String[0]),
-                            "मॉक की ग़लतियाँ", false, wrongIds.size());
+                            "मॉक की ग़लतियाँ");
                 }
             });
             UI.add(body, redo, 14);
@@ -111,8 +110,8 @@ public class MockAnalysisActivity extends BaseActivity {
             @Override
             public void onClick(final View view) {
                 List<String> ids = MockInsights.leftToPractise(qs, s, progress());
-                List<String> next = ids.subList(0, Math.min(LEFT_SET_SIZE, ids.size()));
-                Nav.practice(MockAnalysisActivity.this, null, null, null, next.toArray(new String[0]), "मॉक में छोड़े प्रश्न");
+                Nav.practice(MockAnalysisActivity.this, null, null, PracticeSet.Mode.GIVEN.name(), ids.toArray(new String[0]),
+                        "मॉक में छोड़े प्रश्न");
             }
         });
         UI.add(body, leftButton, 10);
@@ -155,7 +154,7 @@ public class MockAnalysisActivity extends BaseActivity {
      */
     private void showLeft() {
         int left = MockInsights.leftToPractise(qs, s, progress()).size();
-        leftButton.setText(left > LEFT_SET_SIZE ? "छोड़े हुए " + left + " में से " + LEFT_SET_SIZE + " हल करें" : "छोड़े हुए " + left + " प्रश्न हल करें");
+        leftButton.setText("छोड़े हुए " + left + " प्रश्न हल करें");
         leftButton.setVisibility(left == 0 ? View.GONE : View.VISIBLE);
     }
 

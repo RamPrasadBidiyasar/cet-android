@@ -14,8 +14,8 @@ import java.util.Random;
 public final class PracticeSet {
     private PracticeSet() {}
 
-    /** Sets of 10 (Topic board: "सीखना शुरू करें · 10 प्रश्न"); timed sets of 20 at 72 seconds a question. */
-    public static final int SIZE = 10, TIMED_SIZE = 20, TIMED_SECONDS_PER_QUESTION = 72;
+    /** Practice takes every question of the topic or chapter; only "क्विक 10" and the timed sets of 20 stay short. */
+    public static final int ALL = Integer.MAX_VALUE, QUICK_SIZE = 10, TIMED_SIZE = 20, TIMED_SECONDS_PER_QUESTION = 72;
     /** A topic counts as weak below this accuracy once it has this many attempts. */
     static final double WEAK_ACCURACY = .6;
     static final int WEAK_MIN_TRIES = 3;
@@ -23,8 +23,9 @@ public final class PracticeSet {
     /**
      * NEW_FIRST: unseen first, then weakest. WRONG_ONLY: revision MCQs due today. PYQ_ONLY: previous-paper questions.
      * FORMATS: statements, assertion-reason and match. QUICK: mixed, at least half from weak topics. MIXED: random.
+     * GIVEN: in the order of the pool.
      */
-    public enum Mode { NEW_FIRST, WRONG_ONLY, PYQ_ONLY, FORMATS, QUICK, MIXED }
+    public enum Mode { NEW_FIRST, WRONG_ONLY, PYQ_ONLY, FORMATS, QUICK, MIXED, GIVEN }
 
     /**
      * Questions that can be practised: those with options, minus the questions of mock papers not yet submitted,
@@ -83,6 +84,9 @@ public final class PracticeSet {
                 break;
             case NEW_FIRST:
                 qs = newFirst(qs, p);
+                break;
+            case GIVEN:
+                qs = available(pool, p);
                 break;
             default:
                 break;

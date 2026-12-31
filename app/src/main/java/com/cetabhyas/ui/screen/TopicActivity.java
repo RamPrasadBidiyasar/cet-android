@@ -31,7 +31,6 @@ public class TopicActivity extends BaseActivity {
             {"format", "नए प्रारूप", "अभिकथन-कारण, सुमेलन, कथन"},
             {"pyq", "केवल PYQ", "पिछले CET पेपरों के प्रश्न"},
     };
-    private static final int PYQ_CAP = 50;
 
     private String subject, mode = "learn";
     private Bank bank;
@@ -126,8 +125,11 @@ public class TopicActivity extends BaseActivity {
         renderModes();
     }
 
-    private int pyqCount() {
-        return Math.min(PYQ_CAP, PracticeSet.build(bank.bySubject(subject), progress(), PYQ_CAP, PracticeSet.Mode.PYQ_ONLY, 1, 0).size());
+    /**
+     * Returns how many questions of the whole subject a practice mode opens.
+     */
+    private int count(final PracticeSet.Mode practiceMode) {
+        return PracticeSet.build(bank.bySubject(subject), progress(), PracticeSet.ALL, practiceMode, 1, 0).size();
     }
 
     private void renderModes() {
@@ -161,9 +163,9 @@ public class TopicActivity extends BaseActivity {
         String label;
         switch (mode) {
             case "timed": label = "टाइम्ड शुरू करें · " + PracticeSet.TIMED_SIZE + " प्रश्न"; break;
-            case "format": label = "नए प्रारूप · " + PracticeSet.SIZE + " प्रश्न"; break;
-            case "pyq": label = "PYQ शुरू करें · " + pyqCount() + " प्रश्न"; break;
-            default: label = "सीखना शुरू करें · " + PracticeSet.SIZE + " प्रश्न"; break;
+            case "format": label = "नए प्रारूप · " + count(PracticeSet.Mode.FORMATS) + " प्रश्न"; break;
+            case "pyq": label = "PYQ शुरू करें · " + count(PracticeSet.Mode.PYQ_ONLY) + " प्रश्न"; break;
+            default: label = "सीखना शुरू करें · " + count(PracticeSet.Mode.NEW_FIRST) + " प्रश्न"; break;
         }
         cta.setText(label);
         UI.withArrow(cta);
@@ -173,13 +175,13 @@ public class TopicActivity extends BaseActivity {
     private void start(String topic) {
         switch (mode) {
             case "timed":
-                Nav.practice(this, subject, topic, PracticeSet.Mode.NEW_FIRST.name(), null, null, true, 0);
+                Nav.practice(this, subject, topic, PracticeSet.Mode.NEW_FIRST.name(), null, null, true);
                 break;
             case "format":
                 Nav.practice(this, subject, topic, PracticeSet.Mode.FORMATS.name(), null, null);
                 break;
             case "pyq":
-                Nav.practice(this, subject, topic, PracticeSet.Mode.PYQ_ONLY.name(), null, null, false, PYQ_CAP);
+                Nav.practice(this, subject, topic, PracticeSet.Mode.PYQ_ONLY.name(), null, null);
                 break;
             default:
                 Nav.practice(this, subject, topic, PracticeSet.Mode.NEW_FIRST.name(), null, null);
