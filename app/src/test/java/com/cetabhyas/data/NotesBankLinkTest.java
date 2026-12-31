@@ -29,7 +29,7 @@ public class NotesBankLinkTest {
         try (Reader r = asset("notes/index.tsv")) {
             n = NotesIndex.parse(r);
         }
-        assertEquals(12, n.subjects().size());
+        assertEquals(13, n.subjects().size());
         for (String code : n.subjects()) {
             for (NotesIndex.Chapter c : n.chapters(code)) {
                 for (String t : c.topics) assertFalse(code + " / " + t, bank.byTopic(code, t).isEmpty());
@@ -85,7 +85,7 @@ public class NotesBankLinkTest {
                 }
             }
         }
-        assertEquals(113 + 12, reading);
+        assertEquals(113 + 12 + 2, reading);
     }
 
     @Test
@@ -116,6 +116,11 @@ public class NotesBankLinkTest {
             }
         }
         assertEquals(40, bank.bySet("ind_pol", "notes_new_format").size());
+        assertEquals(42, bank.bySet("ca", "notes_new_format").size());
+        assertEquals(33, bank.bySet("civic", "notes_new_format").size());
+        // The old ca/11 reading progress moves to civic/01 on every load, so no chapter may use that key again.
+        assertTrue(n.byKey("ca/11") == null);
+        assertEquals("notes/ca/11.html", n.byKey("ca/dec26").asset());
         assertTrue(bank.bySet("ind_pol", "nope").isEmpty());
         assertTrue(bank.bySet("raj_his", "notes_pyq").isEmpty());
     }

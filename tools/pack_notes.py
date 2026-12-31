@@ -13,7 +13,9 @@ Input: Notes-Source.zip (or its extracted folder) with manifest.json, fonts/, an
   <code>/NN.html       one chapter section of the subject's book HTML (the page that was printed to PDF), NFC
   <code>/quick.html    the book's last section, the quick reference (त्वरित पुनरावृत्ति)
   <code>/diagrams/*.svg the chapters' diagrams, without their embedded fonts
-Topics come from tools/notes_topics.tsv (subjectCode, chapterNo, topics).
+Topics come from tools/notes_topics.tsv (subjectCode, chapterNo, topics). Corrections to the books and chapters written
+for the app come from tools/notes_updates.py and tools/notes_extra/. Pack the bank first: question chapters are counted
+from bank.tsv.
 
 Run: python3 tools/pack_notes.py [path/to/Notes-Source.zip]
 """
@@ -24,6 +26,9 @@ import shutil
 import sys
 import unicodedata
 import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import notes_updates  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "app", "src", "main", "assets", "notes")
@@ -90,6 +95,33 @@ def chapter_html(section):
     return nfc(re.sub(r"</table>", "</table></div>", section)).strip() + "\n"
 
 
+def extra(name):
+    with open(os.path.join(ROOT, "tools", "notes_extra", name), encoding="utf-8") as f:
+        return chapter_html(f.read())
+
+
+def new_format_counts():
+    out = {}
+    with open(os.path.join(ROOT, "app", "src", "main", "assets", "bank.tsv"), encoding="utf-8") as f:
+        for line in f:
+            r = line.split("\t")
+            if r[1] == "notes_new_format":
+                out[r[4]] = out.get(r[4], 0) + 1
+    return out
+
+
+def add_chapters(rows):
+    """Writes the chapters of notes_updates.ADDED and puts their index rows after the given key."""
+    counts = new_format_counts()
+    for after, name, row in notes_updates.ADDED:
+        row = [nfc(x.replace("{n}", str(counts.get(row[0], 0)))) for x in row]
+        if name:
+            target = "quick" if row[4] == "quick" else "%02d" % int(row[2])
+            with open(os.path.join(OUT, row[0], target + ".html"), "w", encoding="utf-8") as f:
+                f.write(extra(name))
+        rows.insert([r[1] for r in rows].index(after) + 1, row)
+
+
 def slim_svg(svg):
     """Drops the base64 fonts embedded in each diagram (~170 KB each); the phone's own Noto Devanagari draws the text."""
     return FONT_FACE.sub("", svg.decode("utf-8")).encode("utf-8")
@@ -129,23 +161,37 @@ def main():
             h1 = re.search(r"<h1[^>]*>(.*?)</h1>", section, re.S)
             if not h1 or nfc(text_of(h1.group(1))) != nfc(text_of(c["title"])):
                 problems.append("%s %d: section title %r is not %r" % (code, no, h1 and text_of(h1.group(1)), c["title"]))
+            target_code, target_no = code, no
+            if code == "ca" and no == 11:
+                target_code, target_no = "civic", 1
+                section = re.sub(r'(<div class="chap-num">)11(</div>)', r'\g<1>01\2', section, count=1)
+                section = re.sub(r'(<div class="chap-kicker">)अध्याय 11(</div>)', r'\g<1>अध्याय 1\2', section, count=1)
+                tdir = os.path.join(OUT, target_code)
+                os.makedirs(os.path.join(tdir, "diagrams"), exist_ok=True)
+                with open(os.path.join(tdir, "theme.css"), "w", encoding="utf-8") as f:
+                    f.write(theme + "\n")
+            else:
+                tdir = sdir
             if kind == "notes":
-                html = chapter_html(section)
-                with open(os.path.join(sdir, "%02d.html" % no), "w", encoding="utf-8") as f:
+                html = notes_updates.fix("%s/%02d" % (target_code, target_no), chapter_html(section))
+                with open(os.path.join(tdir, "%02d.html" % target_no), "w", encoding="utf-8") as f:
                     f.write(html)
                 for name in re.findall(r'<img src="diagrams/([^"/]+\.svg)"', html):
-                    out = os.path.join(sdir, "diagrams", name)
+                    out = os.path.join(tdir, "diagrams", name)
                     if not os.path.exists(out):
                         with open(out, "wb") as f:
                             f.write(slim_svg(src.read(folder + "/diagrams/" + name)))
                         diagrams += 1
-            if (code, no) not in topics:
-                problems.append("no topics row for %s %d" % (code, no))
-            rows.append([code, "%s/%02d" % (code, no), str(no), nfc(c["title"]), kind, topics.get((code, no), ""),
-                         nfc(c.get("description", ""))])
+            if (target_code, target_no) not in topics:
+                problems.append("no topics row for %s %d" % (target_code, target_no))
+            rows.append([target_code, "%s/%02d" % (target_code, target_no), str(target_no), nfc(c["title"]), kind,
+                         topics.get((target_code, target_no), ""), nfc(c.get("description", ""))])
         with open(os.path.join(sdir, "quick.html"), "w", encoding="utf-8") as f:
-            f.write(chapter_html(sections[-1]))
+            f.write(notes_updates.fix(code + "/quick", chapter_html(sections[-1])))
+            if code in notes_updates.QUICK_MORE:
+                f.write(extra(notes_updates.QUICK_MORE[code]))
         rows.append([code, code + "/quick", "0", "त्वरित पुनरावृत्ति", "quick", "", "पूर्ण रूप, शॉर्टकट और एक-पंक्ति तथ्य"])
+    add_chapters(rows)
     fonts = sorted(set(re.findall(r"url\('\.\./fonts/([^']+)'\)", css)))
     for name in fonts:
         with open(os.path.join(OUT, "fonts", name), "wb") as f:

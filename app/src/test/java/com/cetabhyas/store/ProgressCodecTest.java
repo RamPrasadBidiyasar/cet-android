@@ -273,4 +273,38 @@ public class ProgressCodecTest {
         assertTrue(d.guidesSeen.isEmpty());
         assertTrue(d.revision.containsKey("x1"));
     }
+
+    @Test
+    public void migratesCaCivicPointersWithoutBreakingSavedMocksOrAttempts() throws Exception {
+        String old = "v\t1\t1\n"
+                + "a\tM01-091\t1,1,3,1000,1\n"
+                + "a\tM01-097\t1,0,0,1000,0\n"
+                + "p\tca/11\t95\n"
+                + "s\tlastNote\tca/11\n"
+                + "s\tlastSubject\tca\n"
+                + "s\tlastTopic\tनागरिक कर्तव्य एवं नैतिक मूल्य\n"
+                + "s\tmocksRev\t2\n";
+        Progress d = ProgressCodec.decode(old);
+        assertTrue(d.attempts.containsKey("M01-091"));
+        assertTrue(d.attempts.containsKey("M01-097"));
+        assertEquals(Integer.valueOf(95), d.noteRead.get("civic/01"));
+        assertFalse(d.noteRead.containsKey("ca/11"));
+        assertEquals("civic/01", d.lastNote);
+        assertEquals("civic", d.lastSubject);
+
+        Progress keepCa = ProgressCodec.decode("s\tlastSubject\tca\ns\tlastTopic\tराजस्थान समसामयिकी 2026\n");
+        assertEquals("ca", keepCa.lastSubject);
+
+        try (java.io.Reader r = new java.io.InputStreamReader(
+                new java.io.FileInputStream("src/main/assets/bank.tsv"), java.nio.charset.StandardCharsets.UTF_8)) {
+            com.cetabhyas.data.Bank bank = new com.cetabhyas.data.Bank(com.cetabhyas.data.BankParser.parse(r));
+            List<Question> m1 = bank.mock(1);
+            int[] ans = new int[m1.size()];
+            for (int i = 0; i < m1.size(); i++) ans[i] = m1.get(i).answerIndex;
+            com.cetabhyas.exam.Scoring.Result res = com.cetabhyas.exam.Scoring.score(m1, ans);
+            assertEquals(150, res.right);
+            assertEquals(8, res.perSubject.get("ca")[0]);
+            assertEquals(4, res.perSubject.get("civic")[0]);
+        }
+    }
 }

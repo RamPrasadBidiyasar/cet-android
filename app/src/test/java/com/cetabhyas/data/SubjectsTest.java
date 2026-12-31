@@ -34,4 +34,17 @@ public class SubjectsTest {
         for (String code : Subjects.ORDER) names.add(Subjects.fullName(code));
         assertEquals(Subjects.ORDER.size(), names.size());
     }
+
+    @Test
+    public void currentAffairsIsSeparateBeforeCivicDutiesAndNamedClearly() {
+        java.util.List<String> order = Subjects.boardOrder();
+        int caIdx = order.indexOf("ca");
+        int civicIdx = order.indexOf("civic");
+        org.junit.Assert.assertTrue(caIdx >= 0 && civicIdx == caIdx + 1);
+        org.junit.Assert.assertTrue(Subjects.label("ca").contains("Current Affairs"));
+        org.junit.Assert.assertTrue(Subjects.rowName("ca").contains("Current Affairs"));
+        int shareSum = 0;
+        for (String code : Subjects.ORDER) shareSum += Subjects.examShare(code);
+        assertEquals(150, shareSum);
+    }
 }

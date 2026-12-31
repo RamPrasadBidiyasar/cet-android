@@ -77,6 +77,7 @@ public final class ProgressCodec {
             p.remindAt = Progress.cleanTimes(new int[] {10 * 60 + 30, 13 * 60, 16 * 60, legacy[0] * 60 + legacy[1]});
         }
         p.upgradeMocks();
+        p.migrateSplitSubjects();
         return p;
     }
 

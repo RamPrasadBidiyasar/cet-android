@@ -249,4 +249,24 @@ public final class Progress {
         }
         mocksRev = MOCKS_REV;
     }
+
+    /**
+     * Migrates saved pointers from before Current Affairs ("ca") and Civic Duties ("civic") were separated:
+     * chapter "ca/11" became "civic/01", and lastSubject="ca" on a civic topic moves to "civic".
+     * Practice attempts, revision cards and mock sessions are keyed by question id / paper number and need no change.
+     */
+    public void migrateSplitSubjects() {
+        Integer oldRead = noteRead.remove("ca/11");
+        if (oldRead != null) {
+            Integer cur = noteRead.get("civic/01");
+            noteRead.put("civic/01", cur == null ? oldRead : Math.max(cur, oldRead));
+        }
+        if ("ca/11".equals(lastNote)) lastNote = "civic/01";
+        if ("ca".equals(lastSubject) && lastTopic != null && !lastTopic.isEmpty()) {
+            String t = java.text.Normalizer.normalize(lastTopic, java.text.Normalizer.Form.NFC);
+            if ("नागरिक कर्तव्य एवं नैतिक मूल्य".equals(t) || "अनुचित साधन अधिनियम 2022".equals(t)) {
+                lastSubject = "civic";
+            }
+        }
+    }
 }

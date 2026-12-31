@@ -26,8 +26,8 @@ import java.util.List;
 /** Notes (board 5): subject chips, "पढ़ना जारी रखें", the chapters with reading state, then the question chapters. */
 public class NotesActivity extends BaseActivity {
     /** Board order: polity first, then the rest of the notes subjects. */
-    private static final String[] CHIPS = {"ind_pol", "ind_his", "ind_geo", "ind_eco", "sci", "comp", "ph", "ca", "math", "reason", "hindi", "eng"};
-    private static final String[] CHIP_LABELS = {"राजव्यवस्था", "इतिहास", "भूगोल", "अर्थव्यवस्था", "विज्ञान", "कंप्यूटर", "लोक स्वास्थ्य", "समसामयिकी", "गणित", "रीज़निंग", "हिंदी", "English"};
+    private static final String[] CHIPS = {"ind_pol", "ind_his", "ind_geo", "ind_eco", "ca", "civic", "sci", "comp", "ph", "math", "reason", "hindi", "eng"};
+    private static final String[] CHIP_LABELS = {"राजव्यवस्था", "इतिहास", "भूगोल", "अर्थव्यवस्था", "Current Affairs", "नागरिक कर्तव्य", "विज्ञान", "कंप्यूटर", "लोक स्वास्थ्य", "गणित", "रीज़निंग", "हिंदी", "English"};
 
     private NotesIndex index;
     private Bank bank;

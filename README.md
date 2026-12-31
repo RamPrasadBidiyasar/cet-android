@@ -50,7 +50,9 @@ and the Noto Serif / Sans Devanagari fonts, reflowed to the phone. `pack_notes.p
 `tools/notes_screen.css`, the phone overrides), each subject's `theme.css`, one HTML file per reading chapter plus
 `quick.html` (the book's quick-reference section) and the diagrams as SVG without their embedded fonts. Chapter order,
 titles and types come from the manifest; the script checks each HTML section's title against it. The bank topics each
-chapter practises come from `tools/notes_topics.tsv`, which the script warns about when a chapter has no row. The
+chapter practises come from `tools/notes_topics.tsv`, which the script warns about when a chapter has no row.
+Corrections to the books and pages written only for the app (the December 2026 update, extra quick tables, the civic
+quick page) are in `tools/notes_updates.py` and `tools/notes_extra/`; the PDFs do not have them. Pack the bank before the notes. The
 PYQ, new-format and practice chapters are not shipped as text: their questions are already in the bank, and the Notes
 screen opens them as practice sets. `NotesBankLinkTest` checks that every linked topic and question set exists and that
 every chapter, diagram and font file is shipped.

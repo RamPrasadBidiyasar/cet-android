@@ -17,6 +17,20 @@ SRC = pathlib.Path('/Users/B0296099/Documents/Learning/CET-college/App-Data/ques
 OUT = HERE.parent / 'app/src/main/assets/bank.tsv'
 US, RS = '\u001f', '\u001e'
 
+CIVIC_TOPICS = {
+    unicodedata.normalize('NFC', 'नागरिक कर्तव्य एवं नैतिक मूल्य'),
+    unicodedata.normalize('NFC', 'अनुचित साधन अधिनियम 2022'),
+}
+
+
+def split_subject(code, subject, topic):
+    """Separates Civic Duties & Unfair Means Act out of Current Affairs ('ca' -> 'ca' + 'civic')."""
+    if code != 'ca':
+        return code, subject
+    if unicodedata.normalize('NFC', topic or '') in CIVIC_TOPICS:
+        return 'civic', 'नागरिक कर्तव्य एवं अनुचित साधन अधिनियम'
+    return 'ca', 'Current Affairs (समसामयिकी)'
+
 
 def clean(s):
     s = unicodedata.normalize('NFC', '' if s is None else str(s))
@@ -50,8 +64,9 @@ def main():
         sys.exit(f'{len(bad)} display problems; fix the bank before packing')
     lines = []
     for q in qs:
+        code, subj = split_subject(q['subject_code'], q['subject'], q.get('topic'))
         table = RS.join(US.join(clean(c) for c in row) for row in (q.get('table') or []))
-        f = [q['id'], q['set'], q.get('paper') or 0, q.get('q_no') or 0, q['subject_code'], q['subject'],
+        f = [q['id'], q['set'], q.get('paper') or 0, q.get('q_no') or 0, code, subj,
              q.get('topic') or '', q['format'], q['question'], US.join(clean(x) for x in q.get('statements') or []),
              table, US.join(clean(x) for x in q.get('options') or []),
              q['answer_index'] if q.get('options') else -1, q.get('answer_text') or '',

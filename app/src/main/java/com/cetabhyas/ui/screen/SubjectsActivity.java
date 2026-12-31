@@ -29,7 +29,7 @@ import java.util.Locale;
 
 /** Subjects (board 2): search, group filter, quick mixed set, and every subject with its mastery bar. */
 public class SubjectsActivity extends BaseActivity {
-    private static final String[][] FILTERS = {{"all", "सभी"}, {"ind", "भारत"}, {"sci", "विज्ञान"}, {"apt", "गणित"}, {"lang", "भाषा"}, {"raj", "राजस्थान"}};
+    private static final String[][] FILTERS = {{"all", "सभी"}, {"ca", "Current Affairs"}, {"ind", "भारत"}, {"sci", "विज्ञान"}, {"apt", "गणित"}, {"lang", "भाषा"}, {"raj", "राजस्थान"}};
     private String filter = "all";
     private String query = "";
     private LinearLayout list, chips;

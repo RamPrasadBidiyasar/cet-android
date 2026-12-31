@@ -68,7 +68,7 @@ The project goes in `/Users/B0296099/Documents/BE_REPOS/expirements/cet-android/
 | Board | Activity | Key behaviour |
 |---|---|---|
 | 1 · आज (Home) | `HomeActivity` | Countdown to 16 Jan, today's goal ring (x/60), streak, the 3-phase plan, "जारी रखें", and today's plan: due revisions, weakest topic, next dated mock. |
-| 2 · विषय | `SubjectsActivity` | 16 subjects with progress bars (accuracy and coverage), grouped the way the canvas groups them. |
+| 2 · विषय | `SubjectsActivity` | 17 subjects with progress bars (accuracy and coverage), grouped the way the canvas groups them. |
 | 3 · टॉपिक | `TopicActivity` | Topics of one subject from v2 `topic`, each with its count and accuracy, plus a "only PYQ" filter and a link to the matching notes chapter. |
 | 4 · अभ्यास | `PracticeActivity` | One question at a time, covering all formats (single, statements, A-R, match table, which-is-NOT). Tap shows: correct option pops and the tick draws in, a wrong option shakes, the correct one is revealed, and the explanation slides up. XP rises. Sets of 15. |
 | 5 · नोट्स | `NotesActivity` | Subject chips, then a chapter list with "continue reading". It opens the bundled PDF at the chapter page with the platform `PdfRenderer` (no library). |

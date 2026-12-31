@@ -6,21 +6,22 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The 16 subjects in the order and groups of the Subjects board, with short Hindi labels. */
+/** The 17 subjects in the order and groups of the Subjects board, with short Hindi labels. */
 public final class Subjects {
     private Subjects() {}
 
     public static final List<String> ORDER = Collections.unmodifiableList(Arrays.asList(
             "raj_his", "raj_geo", "raj_pol", "raj_eco",
             "ind_his", "ind_geo", "ind_pol", "ind_eco",
-            "sci", "ph", "comp", "ca",
+            "sci", "ph", "comp", "ca", "civic",
             "math", "reason",
             "hindi", "eng"));
 
     /** Group key, group title, member codes, as on the Subjects board (Rajasthan last, at the user's request). */
     public static final String[][] GROUPS = {
             {"ind", "भारत", "ind_his,ind_geo,ind_pol,ind_eco"},
-            {"sci", "विज्ञान, स्वास्थ्य, कंप्यूटर, समसामयिकी", "sci,ph,comp,ca"},
+            {"ca", "Current Affairs एवं नागरिक कर्तव्य", "ca,civic"},
+            {"sci", "विज्ञान, स्वास्थ्य और कंप्यूटर", "sci,ph,comp"},
             {"apt", "गणित और रीज़निंग", "math,reason"},
             {"lang", "भाषा", "hindi,eng"},
             {"raj", "राजस्थान", "raj_his,raj_geo,raj_pol,raj_eco"},
@@ -48,7 +49,8 @@ public final class Subjects {
         NAMES.put("sci", new String[]{"विज्ञान", "विज्ञान एवं प्रौद्योगिकी"});
         NAMES.put("ph", new String[]{"लोक स्वास्थ्य", "लोक स्वास्थ्य"});
         NAMES.put("comp", new String[]{"कंप्यूटर", "कंप्यूटर"});
-        NAMES.put("ca", new String[]{"समसामयिकी", "समसामयिकी एवं नागरिक कर्तव्य"});
+        NAMES.put("ca", new String[]{"Current Affairs (समसामयिकी)", "Current Affairs (समसामयिकी)"});
+        NAMES.put("civic", new String[]{"नागरिक कर्तव्य", "नागरिक कर्तव्य एवं अनुचित साधन अधिनियम"});
         NAMES.put("math", new String[]{"गणित", "गणित"});
         NAMES.put("reason", new String[]{"रीज़निंग", "तार्किक विवेचन"});
         NAMES.put("hindi", new String[]{"हिंदी", "सामान्य हिंदी"});
@@ -60,8 +62,8 @@ public final class Subjects {
 
     static {
         String[] codes = {"raj_his", "raj_geo", "raj_pol", "raj_eco", "ind_his", "ind_geo", "ind_pol", "ind_eco",
-                "sci", "ph", "comp", "ca", "math", "reason", "hindi", "eng"};
-        int[] n = {18, 9, 4, 4, 8, 7, 8, 6, 12, 6, 8, 12, 10, 13, 13, 12};
+                "sci", "ph", "comp", "ca", "civic", "math", "reason", "hindi", "eng"};
+        int[] n = {18, 9, 4, 4, 8, 7, 8, 6, 12, 6, 8, 10, 2, 10, 13, 13, 12};
         for (int i = 0; i < codes.length; i++) EXAM_SHARE.put(codes[i], n[i]);
     }
 

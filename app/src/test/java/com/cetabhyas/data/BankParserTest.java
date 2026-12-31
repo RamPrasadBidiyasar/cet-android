@@ -63,7 +63,7 @@ public class BankParserTest {
 
     @Test
     public void countsMatchSource() {
-        assertEquals(6428, real.all().size());
+        assertEquals(6428 + 75, real.all().size());
         assertEquals(150, real.mock(1).size());
         assertEquals(20, real.mockPapers().size());
         for (int paper : real.mockPapers()) assertEquals("mock " + paper, 150, real.mock(paper).size());
@@ -86,7 +86,7 @@ public class BankParserTest {
 
     @Test
     public void everySubjectHasALabel() {
-        assertEquals(16, Subjects.ORDER.size());
+        assertEquals(17, Subjects.ORDER.size());
         for (String code : Subjects.ORDER) {
             assertFalse(code, real.bySubject(code).isEmpty());
             assertFalse(code, Subjects.label(code).isEmpty());
