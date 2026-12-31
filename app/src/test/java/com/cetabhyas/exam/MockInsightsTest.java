@@ -5,6 +5,7 @@ import static org.junit.Assert.assertEquals;
 
 import com.cetabhyas.data.Format;
 import com.cetabhyas.data.Question;
+import com.cetabhyas.store.Progress;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,27 @@ public class MockInsightsTest {
         for (int i = 95; i < 110; i++) s.secs[i] = 10;
         s.secs[140] = 5;
         assertArrayEquals(new int[]{15, 10}, MockInsights.quickGuesses(PAPER, s, 30));
+    }
+
+    @Test
+    public void leftToPractiseIsEAndBlankUntilPractisedAfterTheMock() {
+        MockSession s = session(ScoringTest.fill(PAPER, 146, 1, 2));
+        s.submittedAt = 1000;
+        Progress p = new Progress();
+        p.record(PAPER.get(147), 0, 500, 0);
+        assertEquals(Arrays.asList("q147", "q148", "q149"), MockInsights.leftToPractise(PAPER, s, p));
+        p.record(PAPER.get(148), 0, 2000, 0);
+        assertEquals(Arrays.asList("q147", "q149"), MockInsights.leftToPractise(PAPER, s, p));
+    }
+
+    @Test
+    public void aSubjectLeftOutOnPurposeIsPractisedLast() {
+        int[] answers = ScoringTest.fill(PAPER, 150, 0, 0);
+        for (int i = 0; i < 90; i++) answers[i] = Scoring.LEFT_E;
+        answers[120] = Scoring.LEFT_E;
+        List<String> ids = MockInsights.leftToPractise(PAPER, session(answers), new Progress());
+        assertEquals("q120", ids.get(0));
+        assertEquals(91, ids.size());
     }
 
     @Test

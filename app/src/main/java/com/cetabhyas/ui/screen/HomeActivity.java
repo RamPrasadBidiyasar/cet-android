@@ -2,6 +2,7 @@ package com.cetabhyas.ui.screen;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,6 +26,7 @@ import com.cetabhyas.ui.BaseActivity;
 import com.cetabhyas.ui.Nav;
 import com.cetabhyas.ui.TabBar;
 import com.cetabhyas.ui.UI;
+import com.cetabhyas.ui.widget.BarView;
 import com.cetabhyas.ui.widget.RingView;
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -270,28 +272,32 @@ public class HomeActivity extends BaseActivity {
     }
 
     /**
-     * "अब क्या पढ़ें": the study guide's first step as the main button (read the next chapter, or practise the
-     * least-done topic of the subject with the most exam questions left), two more as small rows, and "जारी रखें" for
-     * the chapter or topic opened last, unless it is already one of those.
+     * "अब क्या पढ़ें": the study guide's first step as the main button (go on with what was opened last, its questions or
+     * the next chapter), two other subjects as small rows, and "जारी रखें" for the chapter or topic opened last unless
+     * one of those covers it.
      */
     private View nextStep(Bank bank, Progress p) {
         LinearLayout card = UI.card(this, 18);
         UI.pad(card, 16, 14, 16, 12);
-        if (p.attempts.isEmpty() && p.revision.isEmpty()) {
+        if (p.attempts.isEmpty() && p.revision.isEmpty() && p.noteRead.isEmpty()) {
             TextView startCue = UI.tag(this, "यहीं से शुरू करें — पहला अभ्यास 2 मिनट में", UI.INDIGO_SOFT, UI.INDIGO);
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2);
             cl.bottomMargin = UI.dp(this, 8);
             card.addView(startCue, cl);
         }
         card.addView(UI.text(this, "अब क्या पढ़ें", 17, UI.INK, UI.BOLD));
-        card.addView(UI.lines(UI.text(this, "परीक्षा में ज़्यादा प्रश्नों वाले और कम तैयार विषय पहले", 13, UI.MUTED, UI.REG), 1.2f));
         List<StudyGuide.Step> steps = StudyGuide.next(bank, p, NotesIndex.get(this), 3);
         if (steps.isEmpty()) {
             UI.add(card, UI.lines(UI.text(this, "सब विषयों के सभी प्रश्न हो चुके — अब मॉक और रिवीजन पर ध्यान दें।", 15, UI.INK2, UI.REG), 1.3f), 10);
             return card;
         }
-        UI.add(card, mainStep(steps.get(0)), 12);
-        for (int k = 1; k < steps.size(); k++) UI.add(card, smallStep(steps.get(k)), k == 1 ? 8 : 0);
+        UI.add(card, mainStep(steps.get(0)), 10);
+        if (steps.size() > 1) {
+            UI.add(card, UI.text(this, "या कोई और विषय", 13, UI.MUTED, UI.SEMI), 12);
+        }
+        for (StudyGuide.Step step : steps.subList(1, steps.size())) {
+            card.addView(smallStep(step));
+        }
         final StudyGuide.Resume r = StudyGuide.resume(bank, p, NotesIndex.get(this), steps);
         if (r != null) {
             String sub = r.chapter != null
@@ -310,62 +316,88 @@ public class HomeActivity extends BaseActivity {
         return card;
     }
 
-    private static String what(StudyGuide.Step s) {
-        return s.chapter != null ? "पहले पढ़ें" : "अभ्यास करें";
+    /**
+     * What the main button asks for: go on with what was opened last, or start the next step.
+     */
+    private static String action(final StudyGuide.Step step) {
+        if (step.isReading()) {
+            return step.percentRead > 0 ? "पढ़ना जारी रखें" : "अब यह पढ़ें";
+        }
+        if (step.answered > 0) {
+            return "अभ्यास जारी रखें";
+        }
+        return step.chapter == null ? "अभ्यास करें" : "जो पढ़ा, उसका अभ्यास करें";
     }
 
-    private static String title(StudyGuide.Step s) {
-        String subject = Subjects.label(s.subject);
-        return s.chapter != null ? subject + " · अध्याय " + s.chapter.no + ": " + s.chapter.title : subject + " · " + s.topic;
+    private static String title(final StudyGuide.Step step) {
+        String subject = Subjects.label(step.subject);
+        return step.isReading() ? subject + " · अध्याय " + step.chapter.no + ": " + step.chapter.title
+                : subject + " · " + TextUtils.join(", ", step.topics);
     }
 
-    private static String why(StudyGuide.Step s) {
-        String then = s.chapter != null
-                ? (s.questions > 0 ? "फिर इसके " + s.questions + " प्रश्न" : "फिर अगला अध्याय")
-                : s.questions + " प्रश्न";
-        return then + " · परीक्षा में ~" + s.state.share + " प्रश्न · " + s.state.seenPercent() + "% हुआ";
+    /**
+     * How far the step is and what comes after it, for the main button.
+     */
+    private String progressLine(final StudyGuide.Step step) {
+        NotesIndex.Chapter following = step.chapter == null ? null : NotesIndex.get(this).next(step.chapter);
+        String nextChapter = following == null || following.isQuick() ? "" : " · फिर अध्याय " + following.no;
+        if (!step.isReading()) {
+            return step.questions + " में से " + step.answered + " प्रश्न हुए" + nextChapter;
+        }
+        return step.percentRead + "% पढ़ा" + (step.answered < step.questions ? " · फिर इसके " + step.questions + " प्रश्न" : nextChapter);
     }
 
-    private void go(StudyGuide.Step s) {
-        if (s.chapter != null) Nav.chapter(this, s.chapter.key);
-        else Nav.practice(this, s.subject, s.topic, PracticeSet.Mode.NEW_FIRST.name(), null, null);
+    private void go(final StudyGuide.Step step) {
+        if (step.isReading()) {
+            Nav.chapter(this, step.chapter.key);
+        } else if (step.topics.size() == 1) {
+            Nav.practice(this, step.subject, step.topics.get(0), PracticeSet.Mode.NEW_FIRST.name(), null, null);
+        } else {
+            Nav.practiceTopics(this, step.subject, step.topics.toArray(new String[0]), step.chapter.title);
+        }
     }
 
-    private View mainStep(final StudyGuide.Step s) {
-        LinearLayout b = UI.row(this);
-        b.setBackground(UI.press(this, UI.rr(this, UI.INDIGO, 14), 14));
-        UI.pad(b, 16, 12, 14, 12);
-        b.setMinimumHeight(UI.dp(this, 56));
-        b.addView(UI.iconTile(this, s.chapter != null ? R.drawable.ic_book : R.drawable.ic_pen, UI.dark ? 0x1F000000 : 0x33FFFFFF, UI.CARD));
-        LinearLayout tx = UI.col(this);
-        tx.addView(UI.text(this, what(s) + " · सुझाव", 12, UI.INDIGO_ON, UI.SEMI));
-        tx.addView(UI.ellipsize(UI.lines(UI.text(this, title(s), 16, UI.CARD, UI.BOLD), 1.2f), 2));
-        tx.addView(UI.ellipsize(UI.text(this, why(s), 12, UI.INDIGO_ON, UI.REG), 1));
-        LinearLayout.LayoutParams txl = UI.lpW(1);
-        txl.leftMargin = UI.dp(this, 12);
-        b.addView(tx, txl);
-        LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(UI.dp(this, 22), UI.dp(this, 22));
-        al.leftMargin = UI.dp(this, 10);
-        b.addView(UI.icon(this, R.drawable.ic_arrow, UI.CARD, 22), al);
-        b.setOnClickListener(new View.OnClickListener() {
+    private View mainStep(final StudyGuide.Step step) {
+        LinearLayout button = UI.row(this);
+        button.setBackground(UI.press(this, UI.rr(this, UI.INDIGO, 14), 14));
+        UI.pad(button, 16, 12, 14, 14);
+        button.addView(UI.iconTile(this, step.isReading() ? R.drawable.ic_book : R.drawable.ic_pen, UI.dark ? 0x1F000000 : 0x33FFFFFF, UI.CARD));
+        LinearLayout texts = UI.col(this);
+        texts.addView(UI.text(this, action(step), 12, UI.INDIGO_ON, UI.SEMI));
+        texts.addView(UI.ellipsize(UI.lines(UI.text(this, title(step), 16, UI.CARD, UI.BOLD), 1.2f), 3));
+        BarView bar = new BarView(this, UI.dark ? 0x33000000 : 0x40FFFFFF, UI.CARD);
+        bar.set(step.isReading() ? step.percentRead / 100f : step.answered / (float) step.questions, UI.CARD);
+        LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(-1, UI.dp(this, 5));
+        barParams.topMargin = UI.dp(this, 8);
+        barParams.bottomMargin = UI.dp(this, 5);
+        texts.addView(bar, barParams);
+        texts.addView(UI.ellipsize(UI.text(this, progressLine(step), 12, UI.INDIGO_ON, UI.REG), 2));
+        LinearLayout.LayoutParams textParams = UI.lpW(1);
+        textParams.leftMargin = UI.dp(this, 12);
+        button.addView(texts, textParams);
+        LinearLayout.LayoutParams arrowParams = new LinearLayout.LayoutParams(UI.dp(this, 22), UI.dp(this, 22));
+        arrowParams.leftMargin = UI.dp(this, 10);
+        button.addView(UI.icon(this, R.drawable.ic_arrow, UI.CARD, 22), arrowParams);
+        button.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View v) {
-                go(s);
+            public void onClick(final View view) {
+                go(step);
             }
         });
-        return b;
+        return button;
     }
 
-    private View smallStep(final StudyGuide.Step s) {
-        View r = task(s.chapter != null ? R.drawable.ic_book : R.drawable.ic_pen, s.chapter != null ? UI.INDIGO_SOFT : UI.CORRECT_BG,
-                s.chapter != null ? UI.INDIGO : UI.CORRECT, title(s), why(s), null, new Runnable() {
+    private View smallStep(final StudyGuide.Step step) {
+        String detail = (step.isReading() ? "पढ़ें" : "अभ्यास करें") + " · परीक्षा में ~" + step.state.share + " प्रश्न · " + step.state.seenPercent() + "% हुआ";
+        View row = task(step.isReading() ? R.drawable.ic_book : R.drawable.ic_pen, step.isReading() ? UI.INDIGO_SOFT : UI.CORRECT_BG,
+                step.isReading() ? UI.INDIGO : UI.CORRECT, title(step), detail, null, new Runnable() {
             @Override
             public void run() {
-                go(s);
+                go(step);
             }
         });
-        UI.pad(r, 0, 10, 0, 10);
-        return r;
+        UI.pad(row, 0, 10, 0, 10);
+        return row;
     }
 
     private View task(int icon, int bg, int fg, String title, String sub, String pill, final Runnable go) {

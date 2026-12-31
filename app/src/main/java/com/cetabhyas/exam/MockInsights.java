@@ -2,6 +2,7 @@ package com.cetabhyas.exam;
 
 import com.cetabhyas.data.Format;
 import com.cetabhyas.data.Question;
+import com.cetabhyas.store.Progress;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -29,6 +30,44 @@ public final class MockInsights {
             if (a != qs.get(i).answerIndex) wrong++;
         }
         return new int[]{n, wrong};
+    }
+
+    /**
+     * Returns the questions of a submitted mock left with E or without a bubble and not practised since. Subjects come in
+     * the order of how much of them was left, least first, so that a subject skipped on purpose comes last.
+     *
+     * @param paper    Questions of the mock
+     * @param session  Submitted mock
+     * @param progress Learner's progress
+     * @return Question ids, empty when nothing is left to practise
+     */
+    public static List<String> leftToPractise(final List<Question> paper, final MockSession session, final Progress progress) {
+        final Map<String, int[]> subjects = Scoring.score(paper, session.answers).perSubject;
+        List<Question> left = new ArrayList<>();
+        for (int position = 0; position < paper.size(); position++) {
+            int answer = session.answers[position];
+            Progress.Attempt attempt = progress.attempts.get(paper.get(position).id);
+            boolean isPractised = attempt != null && attempt.at > session.submittedAt;
+            if ((answer == Scoring.LEFT_E || answer == Scoring.NONE) && !isPractised) {
+                left.add(paper.get(position));
+            }
+        }
+        Collections.sort(left, new Comparator<Question>() {
+            @Override
+            public int compare(final Question first, final Question second) {
+                return Double.compare(shareLeft(subjects.get(first.subjectCode)), shareLeft(subjects.get(second.subjectCode)));
+            }
+        });
+        List<String> ids = new ArrayList<>();
+        for (Question question : left) {
+            ids.add(question.id);
+        }
+        return ids;
+    }
+
+    private static double shareLeft(final int[] counts) {
+        int left = counts[2] + counts[3];
+        return left / (double) (counts[0] + counts[1] + left);
     }
 
     /** Whole minutes spent per subject, in paper order. */

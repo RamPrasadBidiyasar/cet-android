@@ -1,7 +1,9 @@
 package com.cetabhyas.exam;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import com.cetabhyas.data.Bank;
 import com.cetabhyas.data.Format;
@@ -81,7 +83,7 @@ public class StudyGuideTest {
         StudyGuide.Step s = StudyGuide.next(b, p, notes(), 3).get(0);
         assertEquals("raj_his", s.subject);
         assertNull(s.chapter);
-        assertEquals("दुर्ग", s.topic);
+        assertEquals(Arrays.asList("दुर्ग"), s.topics);
         assertEquals(4, s.questions);
         for (Question q : b.bySubject("raj_his")) answer(p, b, q.id, true);
         assertEquals("math", StudyGuide.next(b, p, notes(), 3).get(0).subject);
@@ -92,13 +94,14 @@ public class StudyGuideTest {
         Bank b = bank();
         Progress p = new Progress();
         p.noteRead.put("ind_pol/01", 100);
+        for (Question q : b.byTopic("ind_pol", "संसद")) answer(p, b, q.id, true);
         StudyGuide.Step s = step(StudyGuide.next(b, p, notes(), 3), "ind_pol");
         assertEquals("ind_pol/02", s.chapter.key);
         assertEquals(4, s.questions);
         p.noteRead.put("ind_pol/02", 92);
         s = step(StudyGuide.next(b, p, notes(), 3), "ind_pol");
-        assertNull(s.chapter);
-        assertEquals("संसद", s.topic);
+        assertFalse(s.isReading());
+        assertEquals(Arrays.asList("अधिकार"), s.topics);
     }
 
     @Test
@@ -106,12 +109,12 @@ public class StudyGuideTest {
         Bank b = bank();
         Progress p = new Progress();
         answer(p, b, "rh-b0", true);
-        assertEquals("मेले", StudyGuide.next(b, p, notes(), 1).get(0).topic);
+        assertEquals(Arrays.asList("मेले"), StudyGuide.next(b, p, notes(), 1).get(0).topics);
         answer(p, b, "rh-b1", false);
         answer(p, b, "rh-b2", true);
-        assertEquals("मेले", StudyGuide.next(b, p, notes(), 1).get(0).topic);
+        assertEquals(Arrays.asList("मेले"), StudyGuide.next(b, p, notes(), 1).get(0).topics);
         answer(p, b, "rh-b3", true);
-        assertEquals("दुर्ग", step(StudyGuide.next(b, p, notes(), 3), "raj_his").topic);
+        assertEquals(Arrays.asList("दुर्ग"), step(StudyGuide.next(b, p, notes(), 3), "raj_his").topics);
     }
 
     @Test
@@ -121,10 +124,10 @@ public class StudyGuideTest {
         answer(p, b, "rh-a0", true);
         answer(p, b, "rh-a1", true);
         answer(p, b, "rh-b0", true);
-        assertEquals("दुर्ग", StudyGuide.next(b, p, notes(), 1).get(0).topic);
+        assertEquals(Arrays.asList("दुर्ग"), StudyGuide.next(b, p, notes(), 1).get(0).topics);
         p.lastSubject = "raj_his";
         p.lastTopic = "मेले";
-        assertEquals("मेले", StudyGuide.next(b, p, notes(), 1).get(0).topic);
+        assertEquals(Arrays.asList("मेले"), StudyGuide.next(b, p, notes(), 1).get(0).topics);
     }
 
     @Test
@@ -155,7 +158,7 @@ public class StudyGuideTest {
         p.lastTopic = "दुर्ग";
         answer(p, b, "rh-a0", true);
         List<StudyGuide.Step> shown = StudyGuide.next(b, p, notes(), 3);
-        assertEquals("दुर्ग", shown.get(0).topic);
+        assertEquals(Arrays.asList("दुर्ग"), shown.get(0).topics);
         assertNull(StudyGuide.resume(b, p, notes(), shown));
         p.lastNote = "ind_pol/01";
         p.noteRead.put("ind_pol/01", 95);
@@ -195,6 +198,112 @@ public class StudyGuideTest {
                 "ind_pol\tind_pol/01\t1\tशुरुआत\tnotes\t\t\n"
                         + "ind_pol\tind_pol/02\t2\tअधिकार\tnotes\tअधिकार\t\n"));
         assertEquals("ind_pol/02", step(StudyGuide.next(bank(), new Progress(), n, 3), "ind_pol").chapter.key);
+    }
+
+    private static void open(Progress p, String key, int percentRead) {
+        p.noteRead.put(key, percentRead);
+        p.lastNote = key;
+        p.lastWasNote = true;
+    }
+
+    private static void practise(Progress p, String subject, String topic) {
+        p.lastSubject = subject;
+        p.lastTopic = topic;
+        p.lastWasNote = false;
+    }
+
+    @Test
+    public void goesOnWithTheUnfinishedChapterEvenAfterOtherPractice() throws Exception {
+        Bank b = bank();
+        Progress p = new Progress();
+        open(p, "ind_pol/02", 40);
+        StudyGuide.Step s = StudyGuide.next(b, p, notes(), 3).get(0);
+        assertEquals("ind_pol/02", s.chapter.key);
+        assertTrue(s.isReading());
+        assertTrue(s.isCurrent);
+        assertEquals(40, s.percentRead);
+        practise(p, "ind_pol", "संसद");
+        assertEquals("ind_pol/02", StudyGuide.next(b, p, notes(), 3).get(0).chapter.key);
+    }
+
+    @Test
+    public void aReadChapterIsPractisedThenTheNextOneFollows() throws Exception {
+        Bank b = bank();
+        Progress p = new Progress();
+        open(p, "ind_pol/01", 90);
+        answer(p, b, "ip-0", true);
+        StudyGuide.Step s = StudyGuide.next(b, p, notes(), 3).get(0);
+        assertEquals(Arrays.asList("संसद"), s.topics);
+        assertEquals(1, s.answered);
+        assertEquals(4, s.questions);
+        for (int i = 1; i < 4; i++) answer(p, b, "ip-" + i, false);
+        practise(p, "ind_pol", "संसद");
+        s = StudyGuide.next(b, p, notes(), 3).get(0);
+        assertEquals("ind_pol/02", s.chapter.key);
+        assertTrue(s.isReading());
+    }
+
+    @Test
+    public void afterTheLastChapterItGoesBackToTheOnesLeftOut() throws Exception {
+        Bank b = bank();
+        Progress p = new Progress();
+        open(p, "ind_pol/02", 100);
+        for (int i = 0; i < 4; i++) answer(p, b, "ip-f" + i, true);
+        assertEquals("ind_pol/01", StudyGuide.next(b, p, notes(), 3).get(0).chapter.key);
+        open(p, "ind_pol/quick", 20);
+        assertEquals("ind_pol/01", StudyGuide.next(b, p, notes(), 3).get(0).chapter.key);
+    }
+
+    @Test
+    public void aFinishedSubjectGivesWayToTheNextOne() throws Exception {
+        Bank b = bank();
+        Progress p = new Progress();
+        p.noteRead.put("ind_pol/01", 100);
+        open(p, "ind_pol/02", 100);
+        for (Question q : b.bySubject("ind_pol")) answer(p, b, q.id, true);
+        StudyGuide.Step s = StudyGuide.next(b, p, notes(), 3).get(0);
+        assertEquals("raj_his", s.subject);
+        assertFalse(s.isCurrent);
+    }
+
+    @Test
+    public void aTopicOfTwoChaptersIsPractisedAfterTheSecond() throws Exception {
+        NotesIndex n = NotesIndex.parse(new StringReader(
+                "ind_pol\tind_pol/01\t1\tसंसद 1\tnotes\tसंसद\t\n"
+                        + "ind_pol\tind_pol/02\t2\tसंसद 2\tnotes\tसंसद\t\n"));
+        Progress p = new Progress();
+        open(p, "ind_pol/01", 100);
+        assertEquals("ind_pol/02", StudyGuide.next(bank(), p, n, 3).get(0).chapter.key);
+        open(p, "ind_pol/02", 100);
+        assertEquals(Arrays.asList("संसद"), StudyGuide.next(bank(), p, n, 3).get(0).topics);
+    }
+
+    @Test
+    public void aSubjectWithoutChaptersGoesOnTopicByTopic() throws Exception {
+        Bank b = bank();
+        Progress p = new Progress();
+        open(p, "ind_pol/02", 40);
+        practise(p, "math", "प्रतिशत");
+        List<StudyGuide.Step> steps = StudyGuide.next(b, p, notes(), 3);
+        assertEquals(Arrays.asList("प्रतिशत"), steps.get(0).topics);
+        assertTrue(steps.get(0).isCurrent);
+        practise(p, "raj_his", "दुर्ग");
+        for (int i = 0; i < 4; i++) answer(p, b, "rh-a" + i, true);
+        assertEquals(Arrays.asList("मेले"), StudyGuide.next(b, p, notes(), 3).get(0).topics);
+        for (int i = 0; i < 4; i++) answer(p, b, "rh-b" + i, true);
+        assertEquals("ind_pol/02", StudyGuide.next(b, p, notes(), 3).get(0).chapter.key);
+    }
+
+    @Test
+    public void theUnfinishedChapterStaysOnOfferWhileAnotherSubjectIsPractised() throws Exception {
+        Bank b = bank();
+        Progress p = new Progress();
+        open(p, "ind_pol/02", 40);
+        practise(p, "raj_his", "दुर्ग");
+        List<StudyGuide.Step> first = StudyGuide.next(b, p, notes(), 1);
+        assertEquals("ind_pol/02", StudyGuide.resume(b, p, notes(), first).chapter.key);
+        practise(p, "raj_his", "");
+        assertEquals("ind_pol/02", StudyGuide.resume(b, p, notes(), first).chapter.key);
     }
 
     private static StudyGuide.Step step(List<StudyGuide.Step> steps, String code) {

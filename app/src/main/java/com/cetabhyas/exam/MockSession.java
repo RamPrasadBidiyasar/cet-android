@@ -1,6 +1,8 @@
 package com.cetabhyas.exam;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * One mock attempt in progress or finished. Time counts only while the screen is open (resume..pause), so an
@@ -62,6 +64,29 @@ public final class MockSession {
     public boolean inEPhase(long now) {
         long e = elapsed(now);
         return e >= PAPER_MS && e < PAPER_MS + E_PHASE_MS;
+    }
+
+    /**
+     * Returns the whole minutes left of the paper's 3 hours, in which any answer may still be filled or changed.
+     *
+     * @param now Wall-clock time in milliseconds
+     * @return Minutes left, 0 once only E may be filled
+     */
+    public int paperMinutesLeft(final long now) {
+        return (int) (Math.max(0, PAPER_MS - elapsed(now)) / 60_000L);
+    }
+
+    /**
+     * Returns the positions of the questions answered with E, in paper order.
+     */
+    public List<Integer> leftWithE() {
+        List<Integer> positions = new ArrayList<>();
+        for (int position = 0; position < answers.length; position++) {
+            if (answers[position] == Scoring.LEFT_E) {
+                positions.add(position);
+            }
+        }
+        return positions;
     }
 
     public int unbubbledCount() {

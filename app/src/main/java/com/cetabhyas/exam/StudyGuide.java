@@ -11,12 +11,18 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Where each subject stands and what to study next. A subject's priority is its share of the 150 exam questions times
- * what is left to do: the part of its practisable questions not yet answered, plus, once it has 10+ answers under 60%
- * right, how far it is below 60%. The step for a subject is its first notes chapter not yet read that teaches bank topics
- * (intro chapters are skipped); else a topic already started and not finished (the one being practised last, else
- * the one closest to done), so the suggestion does not jump after every answer; else its topic with the fewest questions answered (then the lowest
- * accuracy).
+ * Where each subject stands and what to study next.
+ *
+ * <p>First comes the chapter the learner is in, as "continue watching" does: read it to the end, then answer each of its
+ * questions once, then go on to the next chapter of that subject. A topic that several chapters teach is practised after
+ * the last of them. The Rajasthan subjects have no chapters: when one of them was practised last, its topic goes on
+ * instead, then its next topic. When the subject has nothing left, the subjects follow by priority.
+ *
+ * <p>A subject's priority is its share of the 150 exam questions times what is left to do: the part of its practisable
+ * questions not yet answered, plus, once it has 10+ answers under 60% right, how far it is below 60%. Its step is its first
+ * chapter not yet read or not yet practised (intro chapters are skipped); else a topic already started and not finished
+ * (the one being practised last, else the one closest to done), so the suggestion does not jump after every answer; else
+ * its topic with the fewest questions answered (then the lowest accuracy).
  */
 public final class StudyGuide {
     private StudyGuide() {}
@@ -60,23 +66,37 @@ public final class StudyGuide {
         }
     }
 
-    /** A suggested next step: read {@code chapter} (then practise it), or practise {@code topic}. */
+    /** A suggested next step: read {@link #chapter}, or practise {@link #topics}. */
     public static final class Step {
         public final String subject;
-        /** The notes chapter to read, or null to practise {@link #topic}. */
+        /** The notes chapter to read or whose questions to answer; null for a topic that belongs to no chapter step. */
         public final NotesIndex.Chapter chapter;
-        /** The topic to practise when {@link #chapter} is null. */
-        public final String topic;
-        /** Practisable questions of the chapter's topics, or of the topic. */
+        /** Topics to practise, empty for a chapter to read. */
+        public final List<String> topics;
+        /** Practisable questions of {@link #topics}; for a chapter to read, those that follow it. */
         public final int questions;
+        /** Those of {@link #questions} answered at least once. */
+        public final int answered;
+        /** Percent of the chapter read, 0 without a chapter. */
+        public final int percentRead;
+        /** Whether this goes on from what was opened last, rather than being the subject with the highest priority. */
+        public final boolean isCurrent;
         public final SubjectState state;
 
-        Step(String subject, NotesIndex.Chapter chapter, String topic, int questions, SubjectState state) {
-            this.subject = subject;
-            this.chapter = chapter;
-            this.topic = topic;
-            this.questions = questions;
+        Step(final SubjectState state, final NotesIndex.Chapter chapter, final List<String> topics, final int[] counts,
+             final int percentRead, final boolean isCurrent) {
+            this.subject = state.code;
             this.state = state;
+            this.chapter = chapter;
+            this.topics = topics;
+            this.answered = counts[0];
+            this.questions = counts[1];
+            this.percentRead = percentRead;
+            this.isCurrent = isCurrent;
+        }
+
+        public boolean isReading() {
+            return topics.isEmpty();
         }
     }
 
@@ -132,35 +152,142 @@ public final class StudyGuide {
         return out;
     }
 
-    /** Up to {@code n} steps, one per subject, highest priority first; subjects with nothing left to do are left out. */
-    public static List<Step> next(Bank bank, Progress p, NotesIndex notes, int n) {
-        List<SubjectState> all = subjects(bank, p, notes);
-        final List<SubjectState> ranked = new ArrayList<>();
-        for (SubjectState s : all) if (s.priority() > 0 || s.chaptersRead < s.chapters) ranked.add(s);
+    /**
+     * Returns what to study next, one step for each subject.
+     *
+     * @param bank     Question bank
+     * @param progress Learner's progress
+     * @param notes    Notes chapters
+     * @param count    Most steps wanted
+     * @return The step that goes on from what was opened last, if there is one, then the other subjects with the highest
+     *         priority first; subjects with nothing left to do are left out
+     */
+    public static List<Step> next(final Bank bank, final Progress progress, final NotesIndex notes, final int count) {
+        List<SubjectState> ranked = new ArrayList<>();
+        for (SubjectState state : subjects(bank, progress, notes)) {
+            if (state.priority() > 0 || state.chaptersRead < state.chapters) {
+                ranked.add(state);
+            }
+        }
         Collections.sort(ranked, new Comparator<SubjectState>() {
             @Override
-            public int compare(SubjectState a, SubjectState b) {
-                return Double.compare(b.priority(), a.priority());
+            public int compare(final SubjectState first, final SubjectState second) {
+                return Double.compare(second.priority(), first.priority());
             }
         });
-        List<Step> out = new ArrayList<>();
-        for (SubjectState s : ranked) {
-            if (out.size() == n) break;
-            Step step = stepFor(bank, p, notes, s);
-            if (step != null) out.add(step);
+        List<Step> steps = new ArrayList<>();
+        Step current = currentStep(bank, progress, notes);
+        if (current != null) {
+            steps.add(current);
         }
-        return out;
+        for (SubjectState state : ranked) {
+            if (steps.size() >= count) {
+                break;
+            }
+            if (current != null && current.subject.equals(state.code)) {
+                continue;
+            }
+            Step step = chapterStep(bank, progress, notes, state, null);
+            if (step == null) {
+                step = topicStep(bank, progress, state, false);
+            }
+            if (step != null) {
+                steps.add(step);
+            }
+        }
+        return steps;
     }
 
-    private static Step stepFor(Bank bank, Progress p, NotesIndex notes, SubjectState s) {
-        for (NotesIndex.Chapter c : readingChapters(notes, s.code)) {
-            if (c.topics.isEmpty() || NotesIndex.state(p.noteRead.get(c.key)) == NotesIndex.DONE) continue;
-            int qs = PracticeSet.available(bank.byTopics(s.code, c.topics), p).size();
-            return new Step(s.code, c, null, qs, s);
+    /**
+     * Returns the step that goes on from what was opened last: the practice of a subject without chapters while it has
+     * questions never answered, else the chapter opened last.
+     *
+     * @return The step, or null when nothing was opened yet or that subject has nothing left
+     */
+    private static Step currentStep(final Bank bank, final Progress progress, final NotesIndex notes) {
+        if (!progress.lastWasNote && !progress.lastSubject.isEmpty() && readingChapters(notes, progress.lastSubject).isEmpty()) {
+            SubjectState practised = state(bank, progress, notes, progress.lastSubject);
+            if (practised.seen < practised.mcqs) {
+                return topicStep(bank, progress, practised, true);
+            }
         }
+        NotesIndex.Chapter last = notes.byKey(progress.lastNote);
+        if (last == null) {
+            return null;
+        }
+        SubjectState state = state(bank, progress, notes, last.subject);
+        if (!last.isQuick() && NotesIndex.state(progress.noteRead.get(last.key)) != NotesIndex.DONE) {
+            return readingStep(bank, progress, notes, state, last, true);
+        }
+        return chapterStep(bank, progress, notes, state, last);
+    }
+
+    /**
+     * Returns the first chapter of a subject that is not yet read, or read but with questions never answered. Chapters
+     * without a bank topic (introductions) are skipped.
+     *
+     * @param last Chapter opened last, where the search begins before it goes round to chapter 1; null to begin at chapter 1
+     * @return The step, or null when all chapters are read and practised
+     */
+    private static Step chapterStep(final Bank bank, final Progress progress, final NotesIndex notes, final SubjectState state,
+                                    final NotesIndex.Chapter last) {
+        List<NotesIndex.Chapter> chapters = readingChapters(notes, state.code);
+        int start = Math.max(0, chapters.indexOf(last));
+        for (int offset = 0; offset < chapters.size(); offset++) {
+            NotesIndex.Chapter chapter = chapters.get((start + offset) % chapters.size());
+            if (chapter.topics.isEmpty()) {
+                continue;
+            }
+            if (NotesIndex.state(progress.noteRead.get(chapter.key)) != NotesIndex.DONE) {
+                return readingStep(bank, progress, notes, state, chapter, last != null);
+            }
+            List<String> topics = topicsToPractise(chapters, chapter);
+            int[] counts = counts(bank, progress, state.code, topics);
+            if (counts[0] < counts[1]) {
+                return new Step(state, chapter, topics, counts, 100, last != null);
+            }
+        }
+        return null;
+    }
+
+    private static Step readingStep(final Bank bank, final Progress progress, final NotesIndex notes, final SubjectState state,
+                                    final NotesIndex.Chapter chapter, final boolean isCurrent) {
+        int[] counts = counts(bank, progress, state.code, topicsToPractise(readingChapters(notes, state.code), chapter));
+        Integer read = progress.noteRead.get(chapter.key);
+        return new Step(state, chapter, Collections.<String>emptyList(), counts, read == null ? 0 : read, isCurrent);
+    }
+
+    /**
+     * Returns the topics of a chapter that no later chapter teaches too, so that a topic is practised once all of it is
+     * read.
+     */
+    private static List<String> topicsToPractise(final List<NotesIndex.Chapter> chapters, final NotesIndex.Chapter chapter) {
+        List<String> topics = new ArrayList<>(chapter.topics);
+        for (NotesIndex.Chapter other : chapters) {
+            if (other.no > chapter.no) {
+                topics.removeAll(other.topics);
+            }
+        }
+        return topics;
+    }
+
+    /**
+     * Counts the practisable questions of some topics: {answered at least once, all}.
+     */
+    private static int[] counts(final Bank bank, final Progress progress, final String subject, final List<String> topics) {
+        List<Question> questions = PracticeSet.available(bank.byTopics(subject, topics), progress);
+        int answered = 0;
+        for (Question question : questions) {
+            if (progress.attempts.containsKey(question.id)) {
+                answered++;
+            }
+        }
+        return new int[] {answered, questions.size()};
+    }
+
+    private static Step topicStep(final Bank bank, final Progress p, final SubjectState s, final boolean isCurrent) {
         String best = null, started = null;
         double bestSeen = 2, bestAcc = 2, startedSeen = 0;
-        int bestCount = 0, startedCount = 0;
         for (String topic : bank.topics(s.code)) {
             List<Question> qs = PracticeSet.available(bank.byTopic(s.code, topic), p);
             if (qs.isEmpty()) continue;
@@ -173,17 +300,17 @@ public final class StudyGuide {
             if (seen > 0 && seen < qs.size() && (current ? 2 : f) > startedSeen) {
                 started = topic;
                 startedSeen = current ? 2 : f;
-                startedCount = qs.size();
             }
             if (f < bestSeen || (f == bestSeen && acc < bestAcc)) {
                 best = topic;
                 bestSeen = f;
                 bestAcc = acc;
-                bestCount = qs.size();
             }
         }
-        if (started != null) return new Step(s.code, null, started, startedCount, s);
-        return best == null ? null : new Step(s.code, null, best, bestCount, s);
+        String chosen = started != null ? started : best;
+        if (chosen == null) return null;
+        List<String> topics = Collections.singletonList(chosen);
+        return new Step(s, null, topics, counts(bank, p, s.code, topics), 0, isCurrent);
     }
 
     /**
@@ -211,8 +338,8 @@ public final class StudyGuide {
 
     private static boolean shows(List<Step> shown, String chapter, String subject, String topic) {
         for (Step s : shown) {
-            if (chapter != null && s.chapter != null && s.chapter.key.equals(chapter)) return true;
-            if (subject != null && s.chapter == null && s.subject.equals(subject) && s.topic.equals(topic)) return true;
+            if (chapter != null && s.isReading() && s.chapter.key.equals(chapter)) return true;
+            if (subject != null && !s.isReading() && s.subject.equals(subject) && (topic.isEmpty() || s.topics.contains(topic))) return true;
         }
         return false;
     }

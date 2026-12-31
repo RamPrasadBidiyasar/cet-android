@@ -35,10 +35,14 @@ import java.util.Map;
 /** A submitted mock's result (board 8): score, trend, three lessons, subject table, format accuracy, next steps. */
 public class MockAnalysisActivity extends BaseActivity {
     private static final int ROW_WEAK_BG = 0xFFFDF1EC, SLOW = 0xFF9A4A06;
+    /** Most questions left in the mock that one practice set takes. */
+    private static final int LEFT_SET_SIZE = 20;
     private LinearLayout body;
     private List<Question> qs;
     private MockSession s;
     private LinearLayout solutions;
+    /** Opens practice of the questions left in this mock. */
+    private TextView leftButton;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -102,6 +106,17 @@ public class MockAnalysisActivity extends BaseActivity {
             });
             UI.add(body, redo, 14);
         }
+        leftButton = UI.button(this, "", UI.INDIGO_SOFT, UI.INDIGO);
+        leftButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(final View view) {
+                List<String> ids = MockInsights.leftToPractise(qs, s, progress());
+                List<String> next = ids.subList(0, Math.min(LEFT_SET_SIZE, ids.size()));
+                Nav.practice(MockAnalysisActivity.this, null, null, null, next.toArray(new String[0]), "मॉक में छोड़े प्रश्न");
+            }
+        });
+        UI.add(body, leftButton, 10);
+        showLeft();
         final TextView all = UI.outlineButton(this, "सभी " + qs.size() + " के हल देखें", UI.INK);
         all.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -124,6 +139,24 @@ public class MockAnalysisActivity extends BaseActivity {
             }
         });
         UI.add(body, all, 10);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (leftButton != null) {
+            showLeft();
+        }
+    }
+
+    /**
+     * Updates the button for the questions left in this mock, whose number falls as they are practised, and hides it when
+     * none is left.
+     */
+    private void showLeft() {
+        int left = MockInsights.leftToPractise(qs, s, progress()).size();
+        leftButton.setText(left > LEFT_SET_SIZE ? "छोड़े हुए " + left + " में से " + LEFT_SET_SIZE + " हल करें" : "छोड़े हुए " + left + " प्रश्न हल करें");
+        leftButton.setVisibility(left == 0 ? View.GONE : View.VISIBLE);
     }
 
     static String duration(long ms) {
@@ -246,9 +279,10 @@ public class MockAnalysisActivity extends BaseActivity {
         double neg = MockInsights.negative(r);
         int[] quick = MockInsights.quickGuesses(qs, s, 30);
         String l1b = "नेगेटिव से " + Stats.marks(neg) + " अंक कटे।";
-        String l1 = quick[0] > 0 && quick[1] > 0
-                ? " 30 सेकंड से कम में दिए " + quick[0] + " उत्तरों में से " + quick[1] + " ग़लत थे — अंदाज़े की जगह E बेहतर था।"
-                : " ग़लत उत्तर " + r.wrong + ", बिना गोला " + r.unbubbled + "। जिस प्रश्न पर भरोसा न हो, वहाँ E भरें।";
+        String l1 = (quick[0] > 0
+                ? " 30 सेकंड से कम में दिए " + quick[0] + " उत्तरों में से " + (quick[0] - quick[1]) + " सही थे।"
+                : " ग़लत उत्तर " + r.wrong + ", बिना गोला " + r.unbubbled + "।")
+                + " एक भी विकल्प हटा सकें तो उत्तर दें; E तभी भरें जब कुछ भी पता न हो।";
         UI.add(c, lesson(1, UI.WRONG_BG, UI.dk(0xFFB83A1E), l1b, l1), 10);
         // 2. Time
         String slow = MockInsights.slowestSubject(qs, s);

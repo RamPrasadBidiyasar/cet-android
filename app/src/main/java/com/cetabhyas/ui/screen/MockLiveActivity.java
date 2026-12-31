@@ -37,7 +37,12 @@ public class MockLiveActivity extends BaseActivity {
     private static final String LETTERS = "ABCDE";
     private static final int E_INK = 0xFF4A4640, MARK = 0xFFD97706, MARK_BG = 0xFFFFF4E5, BUBBLE_LINE = 0xFFB9B1A3;
 
+    /** Paper time worth a second look at the questions left with E, in minutes. */
+    private static final int SECOND_LOOK_MINUTES = 5;
+
     private int paper, cur;
+    /** Positions of the E questions being looked at again, or null outside the second look. */
+    private List<Integer> secondLook;
     private List<Question> qs;
     private MockSession s;
     private boolean omr;
@@ -207,7 +212,7 @@ public class MockLiveActivity extends BaseActivity {
         prev.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                go(cur - 1);
+                step(-1);
             }
         });
         prev.setSingleLine(true);
@@ -218,7 +223,7 @@ public class MockLiveActivity extends BaseActivity {
         next.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                go(cur + 1);
+                step(1);
             }
         });
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, UI.dp(this, 48), 1);
@@ -259,6 +264,26 @@ public class MockLiveActivity extends BaseActivity {
 
     // ---- Question -----------------------------------------------------------------------------------------------
 
+    /**
+     * Goes to the next or previous question, or during the second look to the next or previous of its questions; after the
+     * last of them the submit sheet opens again.
+     *
+     * @param direction 1 for next, -1 for previous
+     */
+    private void step(final int direction) {
+        if (secondLook == null) {
+            go(cur + direction);
+            return;
+        }
+        int at = secondLook.indexOf(cur) + direction;
+        if (at >= secondLook.size()) {
+            secondLook = null;
+            openConfirm();
+        } else if (at >= 0) {
+            go(secondLook.get(at));
+        }
+    }
+
     private void go(int to) {
         if (to < 0 || to >= qs.size()) {
             if (to >= qs.size()) openConfirm();
@@ -277,7 +302,9 @@ public class MockLiveActivity extends BaseActivity {
         tags.addView(UI.tag(this, Subjects.label(q.subjectCode), UI.INDIGO_SOFT, UI.INDIGO));
         View gap = new View(this);
         tags.addView(gap, new LinearLayout.LayoutParams(0, 1, 1));
-        tags.addView(UI.text(this, "प्रश्न " + (cur + 1) + " / " + qs.size(), 13, UI.MUTED, UI.SEMI));
+        String place = secondLook == null ? "प्रश्न " + (cur + 1) + " / " + qs.size()
+                : "प्रश्न " + (cur + 1) + " · E वाले " + (secondLook.indexOf(cur) + 1) + " / " + secondLook.size();
+        tags.addView(UI.text(this, place, 13, UI.MUTED, UI.SEMI));
         UI.add(content, tags, 0);
         QuestionView.bind(this, content, q, 18);
         options = UI.col(this);
@@ -365,6 +392,7 @@ public class MockLiveActivity extends BaseActivity {
         timer.getCompoundDrawables()[0].setTint(color);
         if (e && ePhaseBanner.getVisibility() != View.VISIBLE) {
             ePhaseBanner.setVisibility(View.VISIBLE);
+            secondLook = null;
             if (!omr) renderOptions();
         }
     }
@@ -477,6 +505,7 @@ public class MockLiveActivity extends BaseActivity {
                     @Override
                     public void onClick(View v) {
                         cur = i;
+                        secondLook = null;
                         shownAt = SystemClock.elapsedRealtime();
                         closeSheet();
                     }
@@ -600,7 +629,11 @@ public class MockLiveActivity extends BaseActivity {
                 }
             });
             UI.add(sh, fill, 14);
-        } else {
+        }
+        int minutesLeft = s.paperMinutesLeft(System.currentTimeMillis());
+        if (c[1] > 0 && minutesLeft >= SECOND_LOOK_MINUTES) {
+            addSecondLook(sh, c[1], minutesLeft);
+        } else if (c[3] == 0) {
             TextView ok = UI.lines(UI.text(this, "हर प्रश्न में कोई न कोई गोला भरा है। जमा करने के लिए तैयार।", 14, UI.CORRECT_INK, UI.REG), 1.3f);
             ok.setBackground(UI.rr(this, UI.CORRECT_BG, 12));
             UI.pad(ok, 12, 10, 12, 10);
@@ -629,6 +662,31 @@ public class MockLiveActivity extends BaseActivity {
         r.addView(go, gl);
         UI.add(sh, r, 14);
         Anim.sheetIn(sh);
+    }
+
+    /**
+     * Adds the reminder to use the time left on the questions marked E, with a button that goes through them.
+     */
+    private void addSecondLook(final LinearLayout parent, final int count, final int minutesLeft) {
+        TextView reminder = UI.lines(UI.text(this, "अभी " + minutesLeft + " मिनट बाकी हैं और " + count
+                + " प्रश्नों में E है। एक बार फिर देख लें? एक भी विकल्प हटा सकें तो उत्तर दें।", 14, UI.SAFFRON_INK, UI.REG), 1.3f);
+        reminder.setBackground(UI.rr(this, UI.SAFFRON_BG, 12));
+        UI.pad(reminder, 12, 10, 12, 10);
+        UI.add(parent, reminder, 14);
+        TextView look = btn("E वाले प्रश्न फिर देखें", 0);
+        look.setTextColor(UI.CARD);
+        look.setBackground(UI.press(this, UI.rr(this, UI.INDIGO, 12), 12));
+        look.setLayoutParams(new LinearLayout.LayoutParams(-1, UI.dp(this, 48)));
+        look.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(final View view) {
+                countTime();
+                secondLook = s.leftWithE();
+                cur = secondLook.get(0);
+                closeSheet();
+            }
+        });
+        UI.add(parent, look, 10);
     }
 
     private LinearLayout.LayoutParams gapW() {

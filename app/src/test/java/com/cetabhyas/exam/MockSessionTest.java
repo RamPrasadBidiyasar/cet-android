@@ -74,6 +74,24 @@ public class MockSessionTest {
     }
 
     @Test
+    public void paperMinutesLeftLeaveOutTheTenMinutesForE() {
+        MockSession s = new MockSession(1, 150, MockSession.MODE_APP);
+        s.resume(0);
+        assertEquals(96, s.paperMinutesLeft(84 * MIN));
+        assertEquals(95, s.paperMinutesLeft(84 * MIN + 1));
+        assertEquals(0, s.paperMinutesLeft(185 * MIN));
+    }
+
+    @Test
+    public void leftWithEListsOnlyEInPaperOrder() {
+        MockSession s = new MockSession(1, 5, MockSession.MODE_APP);
+        s.answers[4] = Scoring.LEFT_E;
+        s.answers[1] = Scoring.LEFT_E;
+        s.answers[2] = 0;
+        assertEquals(java.util.Arrays.asList(1, 4), s.leftWithE());
+    }
+
+    @Test
     public void untouchedUntilABubbleOrAMark() {
         MockSession s = new MockSession(1, 5, MockSession.MODE_OMR);
         assertTrue(s.untouched());

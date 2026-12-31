@@ -67,14 +67,14 @@ The project goes in `/Users/B0296099/Documents/BE_REPOS/expirements/cet-android/
 
 | Board | Activity | Key behaviour |
 |---|---|---|
-| 1 · आज (Home) | `HomeActivity` | Countdown to 16 Jan, today's goal ring (x/60), streak, the 3-phase plan, "जारी रखें", and today's plan: due revisions, weakest topic, next dated mock. |
+| 1 · आज (Home) | `HomeActivity` | Countdown to 16 Jan, today's goal ring (x/60), streak, the 3-phase plan, "अब क्या पढ़ें" (goes on like "continue watching": the chapter opened last, then its questions, then the next chapter; for a Rajasthan subject its topics one by one), and today's plan: due revisions, weakest topic, next dated mock. |
 | 2 · विषय | `SubjectsActivity` | 17 subjects with progress bars (accuracy and coverage), grouped the way the canvas groups them. |
 | 3 · टॉपिक | `TopicActivity` | Topics of one subject from v2 `topic`, each with its count and accuracy, plus a "only PYQ" filter and a link to the matching notes chapter. |
 | 4 · अभ्यास | `PracticeActivity` | One question at a time, covering all formats (single, statements, A-R, match table, which-is-NOT). Tap shows: correct option pops and the tick draws in, a wrong option shakes, the correct one is revealed, and the explanation slides up. XP rises. Sets of 15. |
 | 5 · नोट्स | `NotesActivity` | Subject chips, then a chapter list with "continue reading". It opens the bundled PDF at the chapter page with the platform `PdfRenderer` (no library). |
 | 6 · मॉक प्लान | `MocksActivity` | The 10 mocks with their dated schedule from the canvas, plus status and score. |
-| 7 · मॉक टेस्ट | `MockLiveActivity` | Timer, question palette sheet (slides up), A–E bubbles, mark-for-review, submit confirmation. Rules as in Goals. |
-| 8 · मॉक विश्लेषण | `MockAnalysisActivity` | Score out of 300, right/wrong/left/unbubbled counts, subject bars (grow in), time per section, a trend line over mocks (draws in), and "practise these mistakes". |
+| 7 · मॉक टेस्ट | `MockLiveActivity` | Timer, question palette sheet (slides up), A–E bubbles, mark-for-review, submit confirmation with the paper time left and a second look at the questions marked E. Rules as in Goals. |
+| 8 · मॉक विश्लेषण | `MockAnalysisActivity` | Score out of 300, right/wrong/left/unbubbled counts, subject bars (grow in), time per section, a trend line over mocks (draws in), "practise these mistakes", and practice of the questions left, 20 at a time. |
 | 9 · रिवीजन | `RevisionActivity` | Due wrong-answer cards in SM-2 order. Cards slide in, and the "याद था / भूल गया" ratings feed SM-2. |
 | 10 · प्रगति | `ProgressActivity` | Weekly bars (grow up), accuracy ring, subject heat list, streak calendar. |
 | Tab bar | `TabBar` view | Bottom bar on Home, Subjects, Mocks and Progress, as in the component board. |
