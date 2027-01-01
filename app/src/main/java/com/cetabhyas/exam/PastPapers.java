@@ -10,9 +10,9 @@ import java.util.Locale;
 public final class PastPapers {
     /** When each paper was held, for papers 201, 202 and so on. */
     private static final String[] SITTINGS = {
-            "27 सित 2024 · पाली 1", "27 सित 2024 · पाली 2", "28 सित 2024 · पाली 1", "28 सित 2024 · पाली 2",
-            "7 जन 2023 · पाली 1", "7 जन 2023 · पाली 2", "8 जन 2023 · पाली 1", "8 जन 2023 · पाली 2",
-            "2 दिस 2026 · पाली 2"};
+            "27 सित 2024 · पारी 1", "27 सित 2024 · पारी 2", "28 सित 2024 · पारी 1", "28 सित 2024 · पारी 2",
+            "7 जन 2023 · पारी 1", "7 जन 2023 · पारी 2", "8 जन 2023 · पारी 1", "8 जन 2023 · पारी 2",
+            "2 दिस 2026 · पारी 2", "3 दिस 2026 · पारी 1", "3 दिस 2026 · पारी 2"};
     private static final int PAPERS_PER_YEAR = 4;
     /** The last Graduation level paper; the ones after it are 12th (Senior Secondary) level papers of December 2026. */
     private static final int LAST_GRADUATION = Question.PAST_PAPER_OFFSET + 2 * PAPERS_PER_YEAR;

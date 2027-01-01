@@ -91,7 +91,7 @@ public class MocksActivity extends BaseActivity {
             Plan.MockDay day = dayFor(selected, schedule);
             card.addView(UI.text(this, selected == (next == null ? -1 : next.paper) ? "अगला मॉक" : "चुना गया मॉक", 12, UI.MUTED, UI.BOLD));
             card.addView(UI.text(this, String.format(Locale.US, "मॉक %02d · ", selected) + UI.hindiDate(day.date), 19, UI.INK, UI.BOLD));
-            card.addView(UI.text(this, "150 प्रश्न · 300 अंक · अपनी परीक्षा-पाली के समय पर दें", 13, UI.INK2, UI.REG));
+            card.addView(UI.text(this, "150 प्रश्न · 300 अंक · अपनी परीक्षा-पारी के समय पर दें", 13, UI.INK2, UI.REG));
             addStart(card, String.format(Locale.US, "मॉक %02d", selected), "मॉक");
         }
         UI.add(body, card, 14);
@@ -124,7 +124,7 @@ public class MocksActivity extends BaseActivity {
      */
     private void showGuide(final View card, final View sections) {
         Guide.Step pastPapers = Guide.step(sections, "पुराने पेपर",
-                "असली परीक्षा के पेपर यहाँ हैं: CET स्नातक 2024 और 2022 के 8, और 12वीं स्तर 2026 का 1। जब चाहें दें, इनकी कोई तारीख़ नहीं है।");
+                "असली परीक्षा के पेपर यहाँ हैं: CET स्नातक 2024 और 2022 के 8, और 12वीं स्तर 2026 के 3। जब चाहें दें, इनकी कोई तारीख़ नहीं है।");
         if (progress().guidesSeen.contains("mocks")) {
             Guide.show(this, "mocks-past", pastPapers);
             return;

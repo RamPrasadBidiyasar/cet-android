@@ -127,12 +127,15 @@ public class PastPapersTest {
     @Test
     public void titlesNameTheSittingInsteadOfAMockNumber() {
         assertEquals("मॉक टेस्ट 07", PastPapers.title(7));
-        assertEquals("27 सित 2024 · पाली 1", PastPapers.title(201));
-        assertEquals("8 जन 2023 · पाली 2", PastPapers.title(208));
+        assertEquals("27 सित 2024 · पारी 1", PastPapers.title(201));
+        assertEquals("8 जन 2023 · पारी 2", PastPapers.title(208));
         assertEquals("CET 2024-1", Plan.mockShort(201));
         assertEquals("CET 2022-4", Plan.mockShort(208));
-        assertEquals("2 दिस 2026 · पाली 2", PastPapers.title(209));
+        assertEquals("2 दिस 2026 · पारी 2", PastPapers.title(209));
         assertEquals("12वीं 2026-1", Plan.mockShort(209));
+        assertEquals("3 दिस 2026 · पारी 1", PastPapers.title(210));
+        assertEquals("3 दिस 2026 · पारी 2", PastPapers.title(211));
+        assertEquals("12वीं 2026-3", Plan.mockShort(211));
     }
 
     @Test
@@ -143,9 +146,10 @@ public class PastPapersTest {
     }
 
     @Test
-    public void onlyTheTwelfthLevelPaperRunsForTwoAndAHalfHours() {
+    public void onlyTwelfthLevelPapersRunForTwoAndAHalfHours() {
         assertEquals(180, PastPapers.minutes(7));
         assertEquals(180, PastPapers.minutes(208));
         assertEquals(150, PastPapers.minutes(209));
+        assertEquals(150, PastPapers.minutes(211));
     }
 }

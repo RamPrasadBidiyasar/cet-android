@@ -60,7 +60,7 @@ every chapter, diagram and font file is shipped.
 ## Screens
 
 Home (आज) · Subjects (विषय) → Topic → Practice · Notes → chapter reader · Mocks (मॉक: 20 mocks | पुराने पेपर: 8 Graduation papers
-held in 2024 and January 2023, and one 12th level paper of December 2026) → live paper → analysis ·
+held in 2024 and January 2023, and three 12th level papers of December 2026) → live paper → analysis ·
 Revision (रिवीजन) · Progress (प्रगति) → Settings. Progress is stored in the app's private files only; nothing leaves the phone.
 
 Font: Mukta (SIL Open Font License, `app/licenses/Mukta-OFL.txt`).

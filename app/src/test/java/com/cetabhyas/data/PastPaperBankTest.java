@@ -18,12 +18,12 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Checks the nine past papers in the packed question file: they are complete, and the answers are the board's.
+ * Checks the eleven past papers in the packed question file: they are complete, and the answers are the board's.
  */
 public class PastPaperBankTest {
     /**
      * The board's answers from question 1 on; X is a cancelled question. Copied from the official answer keys, not from
-     * the question file. The first eight are final keys, the ninth (12th level, 120 questions) is the primary key.
+     * the question file. The first eight are final keys, the last three (12th level, 120 questions) are primary keys.
      */
     private static final String[] KEYS = {
             "BADCAAACBBCDBBABDBCBBBABCABCACBBCBACAABADCBCDCACACABDAAABBBCBACCCBBACBCADCD"
@@ -43,7 +43,11 @@ public class PastPaperBankTest {
             "DBBCDABCDDBDCCBAADABCCCDBBCBABCDDDABACCBBBDAACACADCDCDCDDDDCDBCBCCDADBBCCBA"
                     + "DDAABDCADCDABDBBCACCDBBCADCCADCDDCAABCCACACDDDBBDACBDCCABCDAACBAACBCDBBDAAC",
             "ACDBCBAACDCACBCBBBAAADBDCACDBBCBCBABABBBBBDCCAABCCBBDDCBDCAC"
-                    + "BDBBCCCDBADCAAAABADCDBDBCAADAACBBCCCABBABCCAABDAACBCBABCAADD"};
+                    + "BDBBCCCDBADCAAAABADCDBDBCAADAACBBCCCABBABCCAABDAACBCBABCAADD",
+            "CDAACBDBDCCDDAADCBABDCAABDCAADCDBABACBDADCBACCDBBAACCABCCBBC"
+                    + "DBABBCBBDDBBDCBCABCBABBCCBDCABDBBDBDBADCCACBABADADCBBBCBCABB",
+            "CCBBADBBBACDDBCCABDBADDACCCBADABCABABADBBCDBAACDACDBACCACBCA"
+                    + "ACBBABCBACBBABABBCCABDDCCBCBBBBABABAABAADBBDCDBBDCBCDABCBAAC"};
     private static final File FIGURES = new File("src/main/assets/figures");
     private static Bank bank;
 
@@ -84,7 +88,7 @@ public class PastPaperBankTest {
     @Test
     public void everyFigureBelongsToAQuestion() {
         Set<String> figures = new HashSet<>(Arrays.asList(FIGURES.list()));
-        assertEquals(14, figures.size());
+        assertEquals(16, figures.size());
         List<String> withoutQuestion = new ArrayList<>();
         for (String figure : figures) {
             if (bank.byId(figure.replace(".png", "")) == null) {

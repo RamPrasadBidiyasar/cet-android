@@ -1,6 +1,6 @@
 """Packs App-Data/question_bank_v2.json and App-Data/past_papers.json into app/src/main/assets/bank.tsv.
 
-The past papers (set "past_paper", papers 201-209) come after the bank. A question the board cancelled has answer index
+The past papers (set "past_paper", papers 201-211) come after the bank. A question the board cancelled has answer index
 -1; a question marked "figure" needs the picture app/src/main/assets/figures/<id>.png.
 
 One line per question, 16 tab-separated fields in this order:
