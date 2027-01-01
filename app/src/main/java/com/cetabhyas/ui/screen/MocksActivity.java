@@ -10,6 +10,7 @@ import android.widget.TextView;
 import com.cetabhyas.data.Bank;
 import com.cetabhyas.data.BankStore;
 import com.cetabhyas.exam.MockSession;
+import com.cetabhyas.exam.PastPapers;
 import com.cetabhyas.exam.Plan;
 import com.cetabhyas.exam.Scoring;
 import com.cetabhyas.exam.Stats;
@@ -32,7 +33,10 @@ public class MocksActivity extends BaseActivity {
     static final String NOTE_APP = "टैप करके उत्तर, सभी प्रश्नों का पैलेट और टाइमर। रोज़ के अभ्यास के लिए आसान, पर परीक्षा से पहले कम-से-कम 3 मॉक OMR पर दें।";
 
     private LinearLayout body;
+    private static final String PAST_NOTE = "सभी पेपर 2027 के नियमों से जाँचे जाते हैं: विकल्प E और ग़लत उत्तर पर 1/3 कटौती। 2022 की असली परीक्षा में दोनों नहीं थे। इनके अंक मॉक के औसत और तैयारी में नहीं जुड़ते।";
     private int selected;
+    /** Whether the past papers are shown instead of the mocks; kept when she comes back from a paper. */
+    private boolean isPastShown;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -59,6 +63,10 @@ public class MocksActivity extends BaseActivity {
         body.removeAllViews();
         final Progress p = progress();
         Bank bank = BankStore.get(this);
+        if (isPastShown) {
+            renderPast(bank.pastPapers());
+            return;
+        }
         Set<Integer> done = submitted(p);
         LocalDate today = LocalDate.ofEpochDay(p.epochDay(System.currentTimeMillis()));
         List<Integer> papers = bank.mockPapers();
@@ -66,7 +74,10 @@ public class MocksActivity extends BaseActivity {
         Plan.MockDay next = Plan.nextMock(papers, done, today);
         if (selected == 0 && next != null) selected = next.paper;
 
-        UI.add(body, UI.titleRow(this, "मॉक टेस्ट", done.size() + " / " + papers.size() + " पूरे · 16 जन से पहले सभी"), 0);
+        UI.add(body, UI.titleRow(this, "मॉक टेस्ट", p.mocksDone() + " / " + papers.size() + " पूरे · 16 जन से पहले सभी"), 0);
+
+        View sections = sections();
+        UI.add(body, sections, 12);
 
         // Next mock card
         LinearLayout card = UI.card(this, 18);
@@ -79,42 +90,7 @@ public class MocksActivity extends BaseActivity {
             card.addView(UI.text(this, selected == (next == null ? -1 : next.paper) ? "अगला मॉक" : "चुना गया मॉक", 12, UI.MUTED, UI.BOLD));
             card.addView(UI.text(this, String.format(Locale.US, "मॉक %02d · ", selected) + UI.hindiDate(day.date), 19, UI.INK, UI.BOLD));
             card.addView(UI.text(this, "150 प्रश्न · 300 अंक · अपनी परीक्षा-पाली के समय पर दें", 13, UI.INK2, UI.REG));
-            final MockSession running = p.mocks.get(selected);
-            // A paper that was only opened (nothing bubbled or marked) can still change mode and starts afresh.
-            boolean inProgress = running != null && !running.submitted && !running.untouched();
-            if (!inProgress) {
-                LinearLayout seg = UI.row(this);
-                seg.setBackground(UI.rr(this, UI.CHIP_BG, 12));
-                UI.pad(seg, 3, 3, 3, 3);
-                seg.addView(segment("ऐप में टैप करें", "app"), UI.lpW(1));
-                seg.addView(segment("OMR शीट पर", "omr"), UI.lpW(1));
-                UI.add(card, seg, 12);
-                TextView note = UI.lines(UI.text(this, "omr".equals(p.mockMode) ? NOTE_OMR : NOTE_APP, 13, UI.nt(0xFF3E3A34), UI.REG), 1.3f);
-                note.setBackground(UI.rr(this, UI.PAPER, 10));
-                UI.pad(note, 10, 8, 10, 8);
-                UI.add(card, note, 12);
-            } else {
-                long left = running.remainingMs(System.currentTimeMillis()) / 60000;
-                TextView note = UI.lines(UI.text(this, "यह मॉक अधूरा है (" + ("omr".equals(running.mode) ? "OMR" : "ऐप") + " मोड) · लगभग " + left
-                        + " मिनट बचे · " + running.answeredCount() + " उत्तर भरे", 13, UI.nt(0xFF3E3A34), UI.REG), 1.3f);
-                note.setBackground(UI.rr(this, UI.PAPER, 10));
-                UI.pad(note, 10, 8, 10, 8);
-                UI.add(card, note, 12);
-            }
-            TextView go = UI.button(this, String.format(Locale.US, "मॉक %02d ", selected) + (inProgress ? "जारी रखें" : "शुरू करें"), UI.INDIGO, UI.CARD);
-            go.getLayoutParams().height = UI.dp(this, 50);
-            UI.withArrow(go);
-            go.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    MockSession open = progress().mocks.get(selected);
-                    if (open != null && !open.submitted && open.untouched()) progress().mocks.remove(selected);
-                    Intent i = Nav.intent(MocksActivity.this, "MockLiveActivity");
-                    i.putExtra("paper", selected);
-                    Nav.open(MocksActivity.this, i);
-                }
-            });
-            UI.add(card, go, 12);
+            addStart(card, String.format(Locale.US, "मॉक %02d", selected), "मॉक");
         }
         UI.add(body, card, 14);
 
@@ -134,9 +110,205 @@ public class MocksActivity extends BaseActivity {
         UI.add(body, plan, 14);
 
         UI.add(body, rules(), 14);
-        Guide.show(this, "mocks",
+        showGuide(card, sections);
+    }
+
+    /**
+     * Shows the guide of this screen once. It has its own name since the past papers came, so that someone who saw the
+     * older "mocks" guide still gets the new step, and only that one.
+     *
+     * @param card     Card of the next mock
+     * @param sections Switch between the mocks and the past papers
+     */
+    private void showGuide(final View card, final View sections) {
+        Guide.Step pastPapers = Guide.step(sections, "पुराने पेपर",
+                "2024 और 2022 की असली परीक्षा के 8 पेपर यहाँ हैं। जब चाहें दें, इनकी कोई तारीख़ नहीं है।");
+        if (progress().guidesSeen.contains("mocks")) {
+            Guide.show(this, "mocks-past", pastPapers);
+            return;
+        }
+        Guide.show(this, "mocks-past",
                 Guide.step(card, "अगला मॉक",
-                        "हर मॉक असली परीक्षा जैसा है: 150 प्रश्न, 3 घंटे, ग़लत उत्तर पर उस प्रश्न के अंकों का 1/3 कटता है। यहीं से शुरू करें।"));
+                        "हर मॉक असली परीक्षा जैसा है: 150 प्रश्न, 3 घंटे, ग़लत उत्तर पर उस प्रश्न के अंकों का 1/3 कटता है। यहीं से शुरू करें।"),
+                pastPapers);
+    }
+
+    /**
+     * Adds what starts the selected paper: the app / OMR choice, or how far an unfinished attempt has come, and the button.
+     *
+     * @param card Card of the selected paper
+     * @param name Paper as named on the button
+     * @param kind What the paper is called in a sentence: "मॉक" or "पेपर"
+     */
+    private void addStart(final LinearLayout card, final String name, final String kind) {
+        Progress p = progress();
+        MockSession running = p.mocks.get(selected);
+        // A paper that was only opened (nothing bubbled or marked) can still change mode and starts afresh.
+        boolean inProgress = running != null && !running.submitted && !running.untouched();
+        if (!inProgress) {
+            LinearLayout seg = UI.row(this);
+            seg.setBackground(UI.rr(this, UI.CHIP_BG, 12));
+            UI.pad(seg, 3, 3, 3, 3);
+            seg.addView(modeSegment("ऐप में टैप करें", "app"), UI.lpW(1));
+            seg.addView(modeSegment("OMR शीट पर", "omr"), UI.lpW(1));
+            UI.add(card, seg, 12);
+            TextView note = UI.lines(UI.text(this, "omr".equals(p.mockMode) ? NOTE_OMR : NOTE_APP, 13, UI.nt(0xFF3E3A34), UI.REG), 1.3f);
+            note.setBackground(UI.rr(this, UI.PAPER, 10));
+            UI.pad(note, 10, 8, 10, 8);
+            UI.add(card, note, 12);
+        } else {
+            long left = running.remainingMs(System.currentTimeMillis()) / 60000;
+            TextView note = UI.lines(UI.text(this, "यह " + kind + " अधूरा है (" + ("omr".equals(running.mode) ? "OMR" : "ऐप") + " मोड) · लगभग " + left
+                    + " मिनट बचे · " + running.answeredCount() + " उत्तर भरे", 13, UI.nt(0xFF3E3A34), UI.REG), 1.3f);
+            note.setBackground(UI.rr(this, UI.PAPER, 10));
+            UI.pad(note, 10, 8, 10, 8);
+            UI.add(card, note, 12);
+        }
+        TextView go = UI.button(this, name + " " + (inProgress ? "जारी रखें" : "शुरू करें"), UI.INDIGO, UI.CARD);
+        go.getLayoutParams().height = UI.dp(this, 50);
+        UI.withArrow(go);
+        go.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                MockSession open = progress().mocks.get(selected);
+                if (open != null && !open.submitted && open.untouched()) progress().mocks.remove(selected);
+                Intent i = Nav.intent(MocksActivity.this, "MockLiveActivity");
+                i.putExtra("paper", selected);
+                Nav.open(MocksActivity.this, i);
+            }
+        });
+        UI.add(card, go, 12);
+    }
+
+    /**
+     * Returns the switch between the 20 mocks and the papers of earlier years.
+     */
+    private View sections() {
+        LinearLayout sections = UI.row(this);
+        sections.setBackground(UI.rr(this, UI.CHIP_BG, 12));
+        UI.pad(sections, 3, 3, 3, 3);
+        sections.addView(section("मॉक", false), UI.lpW(1));
+        sections.addView(section("पुराने पेपर", true), UI.lpW(1));
+        return sections;
+    }
+
+    private View section(final String label, final boolean isPast) {
+        return segment(label, isPast == isPastShown, new View.OnClickListener() {
+            @Override
+            public void onClick(final View view) {
+                isPastShown = isPast;
+                selected = 0;
+                render();
+            }
+        });
+    }
+
+    /**
+     * Shows the papers of earlier years. They have no date: any of them can be chosen and taken at any time.
+     */
+    private void renderPast(final List<Integer> papers) {
+        Progress p = progress();
+        int done = p.submitted(true).size();
+        if (selected == 0) {
+            selected = nextPast(papers, p);
+        }
+        UI.add(body, UI.titleRow(this, "पुराने पेपर", done + " / " + papers.size() + " पूरे"), 0);
+        UI.add(body, sections(), 12);
+        LinearLayout card = UI.card(this, 18);
+        UI.pad(card, 16, 14, 16, 14);
+        if (selected == 0) {
+            card.addView(UI.text(this, "सभी " + papers.size() + " पुराने पेपर पूरे", 19, UI.INK, UI.BOLD));
+            card.addView(UI.lines(UI.text(this, "किसी पेपर पर टैप करके उसका विश्लेषण देखें।", 13, UI.INK2, UI.REG), 1.2f));
+        } else {
+            card.addView(UI.text(this, "चुना गया पेपर · CET स्नातक " + PastPapers.examYear(selected), 12, UI.MUTED, UI.BOLD));
+            card.addView(UI.text(this, PastPapers.title(selected), 19, UI.INK, UI.BOLD));
+            card.addView(UI.lines(UI.text(this, "असली परीक्षा में पूछे गए 150 प्रश्न। जब चाहें दें, इनकी कोई तारीख़ नहीं है।", 13, UI.INK2, UI.REG), 1.2f));
+            addStart(card, "पेपर", "पेपर");
+        }
+        UI.add(body, card, 14);
+        int year = 0;
+        LinearLayout list = null;
+        for (int paper : papers) {
+            if (PastPapers.examYear(paper) != year) {
+                year = PastPapers.examYear(paper);
+                list = UI.card(this, 18);
+                UI.pad(list, 0, 6, 0, 6);
+                TextView heading = UI.text(this, "CET स्नातक " + year + (year == 2022 ? " (जन 2023 में हुई)" : ""), 12, UI.MUTED, UI.BOLD);
+                UI.pad(heading, 14, 6, 14, 6);
+                list.addView(heading);
+                UI.add(body, list, 14);
+            }
+            list.addView(pastRow(paper, p));
+        }
+        UI.add(body, UI.lines(UI.text(this, PAST_NOTE, 13, UI.INK2, UI.REG), 1.3f), 14);
+        UI.add(body, rules(), 14);
+    }
+
+    /**
+     * Returns the paper to offer first: one already begun, else the first one not taken, or 0 when all are done.
+     */
+    private static int nextPast(final List<Integer> papers, final Progress p) {
+        int next = 0;
+        for (int paper : papers) {
+            MockSession session = p.mocks.get(paper);
+            if (session != null && !session.submitted && !session.untouched()) {
+                return paper;
+            }
+            if (next == 0 && (session == null || !session.submitted)) {
+                next = paper;
+            }
+        }
+        return next;
+    }
+
+    private View pastRow(final int paper, final Progress p) {
+        final MockSession session = p.mocks.get(paper);
+        final boolean isDone = session != null && session.submitted;
+        boolean isBegun = session != null && !session.untouched();
+        LinearLayout row = UI.row(this);
+        UI.pad(row, 14, 7, 14, 7);
+        row.setMinimumHeight(UI.dp(this, 46));
+        row.setBackgroundColor(paper == selected ? UI.INDIGO_BG : UI.CARD);
+        View dot = new View(this);
+        dot.setBackground(isDone ? UI.rr(this, UI.CORRECT, 5) : paper == selected ? UI.rr(this, UI.INDIGO, 5)
+                : UI.outline(this, UI.CARD, 5, UI.nt(0xFFB9B1A3), 1.5f));
+        row.addView(dot, new LinearLayout.LayoutParams(UI.dp(this, 10), UI.dp(this, 10)));
+        LinearLayout.LayoutParams nameLayout = UI.lpW(1);
+        nameLayout.leftMargin = UI.dp(this, 10);
+        row.addView(UI.text(this, PastPapers.title(paper), 15, UI.INK, paper == selected ? UI.BOLD : UI.SEMI), nameLayout);
+        if (isDone) {
+            Scoring.Result result = Scoring.score(BankStore.get(this).mock(paper), session.answers);
+            row.addView(UI.text(this, Stats.marks(result.marks), 14, marksColor(result.marks), UI.BOLD));
+            row.addView(UI.text(this, " /" + Math.round(result.maxMarks), 12, UI.MUTED, UI.REG));
+        } else {
+            row.addView(UI.text(this, isBegun ? "अधूरा" : "—", 14, UI.MUTED, UI.BOLD));
+        }
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(final View view) {
+                if (isDone) {
+                    Intent intent = Nav.intent(MocksActivity.this, "MockAnalysisActivity");
+                    intent.putExtra("paper", paper);
+                    Nav.open(MocksActivity.this, intent);
+                } else {
+                    selected = paper;
+                    render();
+                    scroll.smoothScrollTo(0, 0);
+                }
+            }
+        });
+        row.setForeground(UI.press(this, UI.rr(this, 0, 0), 0));
+        LinearLayout column = UI.col(this);
+        column.addView(UI.divider(this, UI.nt(0xFFF1ECE3)));
+        column.addView(row);
+        return column;
+    }
+
+    /**
+     * Returns red below zero, saffron under the 40% (120) qualifying line and green above it.
+     */
+    private static int marksColor(final double marks) {
+        return marks < 0 ? UI.WRONG : marks < PASS_MARKS ? UI.SAFFRON_INK : UI.CORRECT;
     }
 
     private Plan.MockDay dayFor(int paper, List<Plan.MockDay> schedule) {
@@ -144,20 +316,25 @@ public class MocksActivity extends BaseActivity {
         return schedule.get(0);
     }
 
-    private View segment(String label, final String mode) {
-        boolean on = mode.equals(progress().mockMode);
-        TextView t = UI.text(this, label, 14, on ? UI.INK : UI.INK2, UI.BOLD);
-        t.setGravity(Gravity.CENTER);
-        t.setMinHeight(UI.dp(this, 40));
-        t.setBackground(on ? UI.rr(this, UI.CARD, 9) : null);
-        if (on) t.setElevation(UI.dp(this, 1));
-        t.setOnClickListener(new View.OnClickListener() {
+    private View modeSegment(final String label, final String mode) {
+        return segment(label, mode.equals(progress().mockMode), new View.OnClickListener() {
             @Override
-            public void onClick(View v) {
+            public void onClick(final View view) {
                 progress().mockMode = mode;
                 render();
             }
         });
+    }
+
+    private TextView segment(final String label, final boolean isOn, final View.OnClickListener onClick) {
+        TextView t = UI.text(this, label, 14, isOn ? UI.INK : UI.INK2, UI.BOLD);
+        t.setGravity(Gravity.CENTER);
+        t.setMinHeight(UI.dp(this, 40));
+        t.setBackground(isOn ? UI.rr(this, UI.CARD, 9) : null);
+        if (isOn) {
+            t.setElevation(UI.dp(this, 1));
+        }
+        t.setOnClickListener(onClick);
         return t;
     }
 
@@ -177,8 +354,7 @@ public class MocksActivity extends BaseActivity {
         } else if (done.contains(d.paper)) {
             double marks = Scoring.score(bank.mock(d.paper), s.answers).marks;
             dot = UI.CORRECT; bg = UI.CARD;
-            // Red below zero, saffron under the 40% (120) qualifying line, green above it.
-            ink = marks < 0 ? UI.WRONG : marks < PASS_MARKS ? UI.SAFFRON_INK : UI.CORRECT;
+            ink = marksColor(marks);
             right = Stats.marks(marks);
             scored = true;
         } else if (d.paper == selected) {

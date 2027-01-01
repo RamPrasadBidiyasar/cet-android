@@ -64,7 +64,7 @@ public class ReportTest {
             assertTrue(section, r.contains(section));
         }
         assertTrue(r.contains("Mock 3 — submitted"));
-        assertTrue(r.contains("marks 2.00 / 300 · right 1 · wrong 0 · E 1 · no bubble 0"));
+        assertTrue(r.contains("marks 2.00 / 4 · right 1 · wrong 0 · E 1 · no bubble 0"));
         assertTrue(r.contains("s1 | raj_his | दुर्ग | 1/0 | B → A"));
         assertTrue(r.contains("statements | 1 | 1 | 1 | 0%"));
         String raw = r.substring(r.indexOf(Report.RAW_MARK) + Report.RAW_MARK.length() + 1);

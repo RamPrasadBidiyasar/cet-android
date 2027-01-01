@@ -18,6 +18,7 @@ import com.cetabhyas.data.BankStore;
 import com.cetabhyas.data.Question;
 import com.cetabhyas.data.Subjects;
 import com.cetabhyas.exam.MockSession;
+import com.cetabhyas.exam.PastPapers;
 import com.cetabhyas.exam.Scoring;
 import com.cetabhyas.store.Progress;
 import com.cetabhyas.store.Store;
@@ -107,7 +108,7 @@ public class MockLiveActivity extends BaseActivity {
             closeSheet();
             return;
         }
-        Toast.makeText(this, "मॉक सेव है — बाद में जारी रखें", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, PastPapers.isPast(paper) ? "पेपर सेव है — बाद में जारी रखें" : "मॉक सेव है — बाद में जारी रखें", Toast.LENGTH_SHORT).show();
         super.onBackPressed();
     }
 
@@ -138,7 +139,7 @@ public class MockLiveActivity extends BaseActivity {
         head.setBackgroundColor(UI.CARD);
         UI.pad(head, 18, 14, 18, 10);
         LinearLayout ht = UI.col(this);
-        ht.addView(UI.text(this, String.format(Locale.US, "मॉक टेस्ट %02d", paper), 16, UI.INK, UI.BOLD));
+        ht.addView(UI.text(this, PastPapers.title(paper), 16, UI.INK, UI.BOLD));
         ht.addView(UI.text(this, qs.size() + " प्रश्न · " + qs.size() * 2 + " अंक · −" + Scoring.PENALTY + " नेगेटिव" + (omr ? " · OMR" : ""), 12, UI.MUTED, UI.REG));
         head.addView(ht, UI.lpW(1));
         timer = UI.text(this, "", 17, UI.INK, UI.BOLD);

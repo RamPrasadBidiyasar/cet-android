@@ -126,7 +126,8 @@ public final class Report {
                 .append(" · by rung (1d/3d/7d/21d/mastered): ");
         for (int i = 0; i < rungs.length; i++) b.append(i == 0 ? "" : "/").append(rungs[i]);
         b.append('\n');
-        b.append("Mocks submitted: ").append(p.mocksDone()).append(" of ").append(bank.mockPapers().size()).append('\n');
+        b.append("Mocks submitted: ").append(p.mocksDone()).append(" of ").append(bank.mockPapers().size())
+                .append(" · past papers: ").append(p.submitted(true).size()).append(" of ").append(bank.pastPapers().size()).append('\n');
         int done = 0, started = 0, total = 0;
         if (notes != null) {
             for (String code : notes.subjects()) {
@@ -217,9 +218,9 @@ public final class Report {
             any = true;
             Scoring.Result r = Scoring.score(qs, s.answers);
             long mins = s.elapsed(now) / 60_000L;
-            b.append("Mock ").append(e.getKey() > com.cetabhyas.data.Question.OLD_MOCK_OFFSET ? (e.getKey() - com.cetabhyas.data.Question.OLD_MOCK_OFFSET) + " (old paper, before the rewrite)" : String.valueOf(e.getKey())).append(s.submitted ? " — submitted " + STAMP.format(Instant.ofEpochMilli(s.submittedAt).atZone(p.zone)) : " — not submitted")
+            b.append(PastPapers.isPast(e.getKey()) ? "Past paper " : "Mock ").append(PastPapers.isPast(e.getKey()) ? PastPapers.title(e.getKey()) : e.getKey() > com.cetabhyas.data.Question.OLD_MOCK_OFFSET ? (e.getKey() - com.cetabhyas.data.Question.OLD_MOCK_OFFSET) + " (old paper, before the rewrite)" : String.valueOf(e.getKey())).append(s.submitted ? " — submitted " + STAMP.format(Instant.ofEpochMilli(s.submittedAt).atZone(p.zone)) : " — not submitted")
                     .append(" · mode ").append(s.mode).append(" · time ").append(mins).append(" min\n");
-            b.append("  marks ").append(Stats.marks(r.marks)).append(" / 300 · right ").append(r.right).append(" · wrong ").append(r.wrong)
+            b.append("  marks ").append(Stats.marks(r.marks)).append(" / ").append(Math.round(r.maxMarks)).append(" · right ").append(r.right).append(" · wrong ").append(r.wrong)
                     .append(" · E ").append(r.leftE).append(" · no bubble ").append(r.unbubbled)
                     .append(r.disqualified ? " · OVER 10% NO BUBBLE" : "").append('\n');
             b.append("  by subject (right/wrong/E/none = marks):");
@@ -270,7 +271,7 @@ public final class Report {
 
     private static void missed(StringBuilder b, Bank bank, Progress p) {
         List<Question> wrong = new ArrayList<>();
-        for (Question q : bank.all()) {
+        for (Question q : bank.withPast()) {
             Progress.Attempt a = p.attempts.get(q.id);
             if (a != null && !a.lastRight && q.answerIndex >= 0) wrong.add(q);
         }

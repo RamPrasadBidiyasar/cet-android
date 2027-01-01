@@ -53,7 +53,7 @@ public final class PracticeSet {
     public static List<Question> available(List<Question> pool, Progress p) {
         List<Question> out = new ArrayList<>(pool.size());
         for (Question q : pool) {
-            if (q.format == Format.SHORT_ANSWER || !q.hasOptions()) continue;
+            if (q.format == Format.SHORT_ANSWER || !q.hasOptions() || q.isCancelled()) continue;
             if (q.isMock()) {
                 MockSession m = p.mocks.get(q.paper);
                 if (m == null || !m.submitted) continue;

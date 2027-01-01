@@ -39,7 +39,7 @@ The APK is about 2 MB.
 ## Refreshing the content
 
 ```
-python3 tools/pack_bank.py   # question_bank_v2.json → app/src/main/assets/bank.tsv
+python3 tools/pack_bank.py   # question_bank_v2.json + past_papers.json → app/src/main/assets/bank.tsv
 python3 tools/pack_notes.py  # Notes-Source.zip → app/src/main/assets/notes/ (chapter HTML, stylesheet, fonts, SVG diagrams, index.tsv)
 ```
 
@@ -59,7 +59,8 @@ every chapter, diagram and font file is shipped.
 
 ## Screens
 
-Home (आज) · Subjects (विषय) → Topic → Practice · Notes → chapter reader · Mocks (मॉक) → live mock → analysis ·
+Home (आज) · Subjects (विषय) → Topic → Practice · Notes → chapter reader · Mocks (मॉक: 20 mocks | पुराने पेपर: the 8 papers
+held in 2024 and January 2023) → live paper → analysis ·
 Revision (रिवीजन) · Progress (प्रगति) → Settings. Progress is stored in the app's private files only; nothing leaves the phone.
 
 Font: Mukta (SIL Open Font License, `app/licenses/Mukta-OFL.txt`).

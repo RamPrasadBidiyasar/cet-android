@@ -100,7 +100,7 @@ public class PracticeActivity extends BaseActivity {
         } else if (subject != null) {
             pool = bank.bySubject(subject);
         } else {
-            pool = bank.all();
+            pool = mode == PracticeSet.Mode.WRONG_ONLY ? bank.withPast() : bank.all();
         }
         if (title == null) title = topic != null ? topic : subject != null ? Subjects.label(subject) : "मिला-जुला अभ्यास";
         Progress p = progress();

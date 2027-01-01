@@ -48,6 +48,23 @@ public final class Question {
     }
 
     /**
+     * Set of the questions of the papers the board held in earlier years, as paper {@link #PAST_PAPER_OFFSET} + n.
+     */
+    public static final String PAST_PAPER = "past_paper";
+    public static final int PAST_PAPER_OFFSET = 200;
+
+    public boolean isPastPaper() {
+        return PAST_PAPER.equals(set);
+    }
+
+    /**
+     * Returns whether the board cancelled this question of a past paper, so that it has no correct answer and no marks.
+     */
+    public boolean isCancelled() {
+        return isPastPaper() && answerIndex < 0;
+    }
+
+    /**
      * Sets of the questions that were mock papers 11-15 before those papers were rewritten (Dec 2026). They keep
      * paper 100 + n and their question numbers, so an attempt made at the old paper can still be scored.
      * OLD_MOCK questions are ordinary practice questions; OLD_MOCK_HIDDEN ones repeat a question elsewhere in the

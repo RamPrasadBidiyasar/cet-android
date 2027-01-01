@@ -108,7 +108,7 @@ public class ProgressActivity extends BaseActivity {
         List<Question> mcqs = mcqs(bank);
         int[] at = Stats.attempts(mcqs, p);
         double acc = at[1] == 0 ? Double.NaN : at[0] / (double) at[1];
-        List<MockSession> done = submittedByTime(p);
+        List<MockSession> done = p.submitted(false);
         double avg = Double.NaN;
         int k = Math.min(3, done.size());
         if (k > 0) {
@@ -162,18 +162,6 @@ public class ProgressActivity extends BaseActivity {
         List<Question> out = new ArrayList<>();
         for (Question q : bank.all()) if (q.hasOptions() && q.format != Format.SHORT_ANSWER) out.add(q);
         return out;
-    }
-
-    private static List<MockSession> submittedByTime(Progress p) {
-        List<MockSession> done = new ArrayList<>();
-        for (MockSession m : p.mocks.values()) if (m.submitted) done.add(m);
-        Collections.sort(done, new Comparator<MockSession>() {
-            @Override
-            public int compare(MockSession a, MockSession b) {
-                return Long.compare(a.submittedAt, b.submittedAt);
-            }
-        });
-        return done;
     }
 
     private static double marks(Bank bank, MockSession m) {

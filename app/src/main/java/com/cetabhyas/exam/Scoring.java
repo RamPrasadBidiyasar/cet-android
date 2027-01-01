@@ -22,7 +22,9 @@ public final class Scoring {
     public static final String PENALTY = "⅔";
 
     public static final class Result {
-        public int right, wrong, leftE, unbubbled;
+        public int right, wrong, leftE, unbubbled, cancelled;
+        /** Marks of a paper answered fully right; questions cancelled by the board carry none. */
+        public double maxMarks;
         public double marks;
         public boolean disqualified;
         /** subject code -> {right, wrong, E, no bubble}, in paper order. */
@@ -38,6 +40,10 @@ public final class Scoring {
         Result r = new Result();
         for (int i = 0; i < qs.size(); i++) {
             Question q = qs.get(i);
+            if (q.isCancelled()) {
+                r.cancelled++;
+                continue;
+            }
             int a = i < answers.length ? answers[i] : NONE;
             int[] s = r.perSubject.get(q.subjectCode);
             if (s == null) r.perSubject.put(q.subjectCode, s = new int[4]);
@@ -56,6 +62,7 @@ public final class Scoring {
             }
         }
         r.marks = r.right * RIGHT_MARKS + (r.wrong + r.unbubbled) * WRONG_MARKS;
+        r.maxMarks = (qs.size() - r.cancelled) * RIGHT_MARKS;
         r.disqualified = r.unbubbled * 10 > qs.size();
         return r;
     }

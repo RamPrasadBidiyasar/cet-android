@@ -1,14 +1,20 @@
 package com.cetabhyas.ui;
 
 import android.content.Context;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.UnderlineSpan;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.cetabhyas.data.Format;
 import com.cetabhyas.data.Question;
+import com.cetabhyas.exam.PastPapers;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Locale;
 
@@ -33,6 +39,7 @@ public final class QuestionView {
     public static String sourceLabel(Question q) {
         if (q.isMock()) return String.format(Locale.US, "मॉक %02d · Q%d", q.paper, q.qNo);
         if (q.isOldMock()) return String.format(Locale.US, "पुराना मॉक %02d · Q%d", q.paper - Question.OLD_MOCK_OFFSET, q.qNo);
+        if (q.isPastPaper()) return "CET " + PastPapers.examYear(q.paper) + " · " + PastPapers.title(q.paper) + " · Q" + q.qNo;
         String s = q.source.replace("अभ्यास प्रश्न (v2)", "अभ्यास प्रश्न").replace("अभ्यास प्रश्न (नया प्रारूप)", "अभ्यास प्रश्न")
                 .replace("hisnotes", "इतिहास नोट्स")
                 .replace("hinotes", "हिंदी नोट्स")
@@ -65,6 +72,8 @@ public final class QuestionView {
     public static void bind(Context c, LinearLayout into, Question q, float textSp) {
         TextView t = UI.lines(UI.text(c, questionText(q), textSp, UI.INK, UI.BOLD), 1.3f);
         UI.add(into, t, 12);
+        View figure = figure(c, q);
+        if (figure != null) UI.add(into, figure, 12);
         if (!q.statements.isEmpty()) {
             LinearLayout box = UI.col(c);
             box.setBackground(UI.outline(c, UI.CARD, 12, UI.LINE, 1));
@@ -73,6 +82,28 @@ public final class QuestionView {
             UI.add(into, box, 12);
         }
         if (!q.table.isEmpty()) UI.add(into, table(c, q.table), 12);
+    }
+
+    /**
+     * Returns the printed figure of a past-paper question, or null when it has none. Figures are the files
+     * "figures/&lt;question id&gt;.png" of the app; they are drawn on white in both themes.
+     */
+    private static View figure(final Context c, final Question q) {
+        if (!q.isPastPaper()) {
+            return null;
+        }
+        try (InputStream in = c.getAssets().open("figures/" + q.id + ".png")) {
+            ImageView image = new ImageView(c);
+            image.setImageBitmap(BitmapFactory.decodeStream(in));
+            image.setAdjustViewBounds(true);
+            image.setContentDescription("प्रश्न की आकृति");
+            image.setBackground(UI.rr(c, Color.WHITE, 12));
+            UI.pad(image, 8, 8, 8, 8);
+            return image;
+        } catch (IOException ex) {
+            // Most questions have no figure.
+            return null;
+        }
     }
 
     private static View table(Context c, List<List<String>> rows) {

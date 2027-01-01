@@ -1,4 +1,7 @@
-"""Packs App-Data/question_bank_v2.json into app/src/main/assets/bank.tsv.
+"""Packs App-Data/question_bank_v2.json and App-Data/past_papers.json into app/src/main/assets/bank.tsv.
+
+The past papers (set "past_paper", papers 201-208) come after the bank. A question the board cancelled has answer index
+-1; a question marked "figure" needs the picture app/src/main/assets/figures/<id>.png.
 
 One line per question, 16 tab-separated fields in this order:
 id, set, paper, q_no, subject_code, subject, topic, format, question, statements, table, options,
@@ -14,7 +17,9 @@ import unicodedata
 
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = pathlib.Path('/Users/B0296099/Documents/Learning/CET-college/App-Data/question_bank_v2.json')
+PAST = SRC.with_name('past_papers.json')
 OUT = HERE.parent / 'app/src/main/assets/bank.tsv'
+FIGURES = OUT.parent / 'figures'
 US, RS = '\u001f', '\u001e'
 
 CIVIC_TOPICS = {
@@ -50,6 +55,8 @@ def display_problems(q):
         out.append('markdown table inside the question text')
     if '\n' in (q.get('question') or ''):
         out.append('line breaks inside the question text (put lines in statements)')
+    if q.get('figure') and not (FIGURES / f"{q['id']}.png").exists():
+        out.append('figure picture is missing')
     if '`' in text:
         out.append('backticks')
     return out
@@ -57,6 +64,9 @@ def display_problems(q):
 
 def main():
     qs = json.loads((pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else SRC).read_text(encoding='utf-8'))
+    qs += json.loads(PAST.read_text(encoding='utf-8'))
+    if len({q['id'] for q in qs}) != len(qs):
+        sys.exit('two questions have the same id')
     bad = [(q['id'], r) for q in qs for r in display_problems(q)]
     if bad:
         for i, r in bad[:20]:

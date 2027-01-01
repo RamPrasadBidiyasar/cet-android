@@ -2,6 +2,7 @@ package com.cetabhyas.store;
 
 import com.cetabhyas.data.Question;
 import com.cetabhyas.exam.MockSession;
+import com.cetabhyas.exam.PastPapers;
 import com.cetabhyas.exam.Plan;
 import com.cetabhyas.sched.Rating;
 import com.cetabhyas.sched.Ladder;
@@ -151,7 +152,7 @@ public final class Progress {
     public void recordMock(List<Question> qs, MockSession s, long now) {
         for (int k = 0; k < qs.size() && k < s.answers.length; k++) {
             int a = s.answers[k];
-            if (a < 0 || a > 3) continue;
+            if (a < 0 || a > 3 || qs.get(k).isCancelled()) continue;
             record(qs.get(k), a, now, s.secs[k] * 1000L);
         }
     }
@@ -223,6 +224,27 @@ public final class Progress {
         int n = 0;
         for (Day d : days.values()) n += d.xp;
         return n;
+    }
+
+    /**
+     * Returns the submitted papers in the order they were submitted.
+     *
+     * @param isPast {@code true} for the past papers, {@code false} for the mocks (also those from before the rewrite)
+     */
+    public List<MockSession> submitted(final boolean isPast) {
+        List<MockSession> done = new ArrayList<>();
+        for (MockSession session : mocks.values()) {
+            if (session.submitted && PastPapers.isPast(session.paper) == isPast) {
+                done.add(session);
+            }
+        }
+        Collections.sort(done, new Comparator<MockSession>() {
+            @Override
+            public int compare(final MockSession first, final MockSession second) {
+                return Long.compare(first.submittedAt, second.submittedAt);
+            }
+        });
+        return done;
     }
 
     /** Mocks submitted so far (current papers only; an attempt at a paper before its rewrite is history). */

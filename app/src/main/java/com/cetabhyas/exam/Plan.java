@@ -131,6 +131,7 @@ public final class Plan {
 
     /** Chart label: "M07", or "पु.11" for paper 11 as it was before the rewrite (kept as 111). */
     public static String mockShort(int paper) {
+        if (PastPapers.isPast(paper)) return PastPapers.shortTitle(paper);
         return paper > com.cetabhyas.data.Question.OLD_MOCK_OFFSET
                 ? String.format(java.util.Locale.US, "पु.%02d", paper - com.cetabhyas.data.Question.OLD_MOCK_OFFSET)
                 : String.format(java.util.Locale.US, "M%02d", paper);

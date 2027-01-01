@@ -25,7 +25,7 @@ public final class MockInsights {
         int n = 0, wrong = 0;
         for (int i = 0; i < qs.size(); i++) {
             int a = s.answers[i];
-            if (a < 0 || a > 3 || s.secs[i] >= underSecs) continue;
+            if (a < 0 || a > 3 || s.secs[i] >= underSecs || qs.get(i).isCancelled()) continue;
             n++;
             if (a != qs.get(i).answerIndex) wrong++;
         }
@@ -45,6 +45,9 @@ public final class MockInsights {
         final Map<String, int[]> subjects = Scoring.score(paper, session.answers).perSubject;
         List<Question> left = new ArrayList<>();
         for (int position = 0; position < paper.size(); position++) {
+            if (paper.get(position).isCancelled()) {
+                continue;
+            }
             int answer = session.answers[position];
             Progress.Attempt attempt = progress.attempts.get(paper.get(position).id);
             boolean isPractised = attempt != null && attempt.at > session.submittedAt;
@@ -126,8 +129,8 @@ public final class MockInsights {
         LinkedHashMap<Format, int[]> out = new LinkedHashMap<>();
         for (int i = 0; i < qs.size(); i++) {
             int a = answers[i];
-            if (a < 0 || a > 3) continue;
             Question q = qs.get(i);
+            if (a < 0 || a > 3 || q.isCancelled()) continue;
             int[] v = out.get(q.format);
             if (v == null) out.put(q.format, v = new int[2]);
             if (a == q.answerIndex) v[0]++;
