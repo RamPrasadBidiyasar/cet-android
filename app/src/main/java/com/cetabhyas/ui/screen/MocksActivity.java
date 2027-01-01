@@ -34,6 +34,8 @@ public class MocksActivity extends BaseActivity {
 
     private LinearLayout body;
     private static final String PAST_NOTE = "सभी पेपर 2027 के नियमों से जाँचे जाते हैं: विकल्प E और ग़लत उत्तर पर 1/3 कटौती। 2022 की असली परीक्षा में दोनों नहीं थे। इनके अंक मॉक के औसत और तैयारी में नहीं जुड़ते।";
+    private static final String GRADUATION_ABOUT = "असली परीक्षा में पूछे गए 150 प्रश्न। जब चाहें दें, इनकी कोई तारीख़ नहीं है।";
+    private static final String TWELFTH_ABOUT = "12वीं स्तर की असली परीक्षा के 120 प्रश्न · 240 अंक · 2 घंटे 30 मिनट। कई विषय स्नातक CET वाले ही हैं। उत्तर बोर्ड की प्राथमिक कुंजी से हैं, अंतिम कुंजी में कुछ बदल सकते हैं।";
     private int selected;
     /** Whether the past papers are shown instead of the mocks; kept when she comes back from a paper. */
     private boolean isPastShown;
@@ -122,7 +124,7 @@ public class MocksActivity extends BaseActivity {
      */
     private void showGuide(final View card, final View sections) {
         Guide.Step pastPapers = Guide.step(sections, "पुराने पेपर",
-                "2024 और 2022 की असली परीक्षा के 8 पेपर यहाँ हैं। जब चाहें दें, इनकी कोई तारीख़ नहीं है।");
+                "असली परीक्षा के पेपर यहाँ हैं: CET स्नातक 2024 और 2022 के 8, और 12वीं स्तर 2026 का 1। जब चाहें दें, इनकी कोई तारीख़ नहीं है।");
         if (progress().guidesSeen.contains("mocks")) {
             Guide.show(this, "mocks-past", pastPapers);
             return;
@@ -152,7 +154,7 @@ public class MocksActivity extends BaseActivity {
             seg.addView(modeSegment("ऐप में टैप करें", "app"), UI.lpW(1));
             seg.addView(modeSegment("OMR शीट पर", "omr"), UI.lpW(1));
             UI.add(card, seg, 12);
-            TextView note = UI.lines(UI.text(this, "omr".equals(p.mockMode) ? NOTE_OMR : NOTE_APP, 13, UI.nt(0xFF3E3A34), UI.REG), 1.3f);
+            TextView note = UI.lines(UI.text(this, "omr".equals(p.mockMode) ? omrNote() : NOTE_APP, 13, UI.nt(0xFF3E3A34), UI.REG), 1.3f);
             note.setBackground(UI.rr(this, UI.PAPER, 10));
             UI.pad(note, 10, 8, 10, 8);
             UI.add(card, note, 12);
@@ -220,20 +222,20 @@ public class MocksActivity extends BaseActivity {
             card.addView(UI.text(this, "सभी " + papers.size() + " पुराने पेपर पूरे", 19, UI.INK, UI.BOLD));
             card.addView(UI.lines(UI.text(this, "किसी पेपर पर टैप करके उसका विश्लेषण देखें।", 13, UI.INK2, UI.REG), 1.2f));
         } else {
-            card.addView(UI.text(this, "चुना गया पेपर · CET स्नातक " + PastPapers.examYear(selected), 12, UI.MUTED, UI.BOLD));
+            card.addView(UI.text(this, "चुना गया पेपर · " + PastPapers.examName(selected), 12, UI.MUTED, UI.BOLD));
             card.addView(UI.text(this, PastPapers.title(selected), 19, UI.INK, UI.BOLD));
-            card.addView(UI.lines(UI.text(this, "असली परीक्षा में पूछे गए 150 प्रश्न। जब चाहें दें, इनकी कोई तारीख़ नहीं है।", 13, UI.INK2, UI.REG), 1.2f));
+            card.addView(UI.lines(UI.text(this, PastPapers.isTwelfth(selected) ? TWELFTH_ABOUT : GRADUATION_ABOUT, 13, UI.INK2, UI.REG), 1.2f));
             addStart(card, "पेपर", "पेपर");
         }
         UI.add(body, card, 14);
-        int year = 0;
+        String exam = "";
         LinearLayout list = null;
         for (int paper : papers) {
-            if (PastPapers.examYear(paper) != year) {
-                year = PastPapers.examYear(paper);
+            if (!PastPapers.examName(paper).equals(exam)) {
+                exam = PastPapers.examName(paper);
                 list = UI.card(this, 18);
                 UI.pad(list, 0, 6, 0, 6);
-                TextView heading = UI.text(this, "CET स्नातक " + year + (year == 2022 ? " (जन 2023 में हुई)" : ""), 12, UI.MUTED, UI.BOLD);
+                TextView heading = UI.text(this, exam + (PastPapers.examYear(paper) == 2022 ? " (जन 2023 में हुई)" : ""), 12, UI.MUTED, UI.BOLD);
                 UI.pad(heading, 14, 6, 14, 6);
                 list.addView(heading);
                 UI.add(body, list, 14);
@@ -278,7 +280,7 @@ public class MocksActivity extends BaseActivity {
         row.addView(UI.text(this, PastPapers.title(paper), 15, UI.INK, paper == selected ? UI.BOLD : UI.SEMI), nameLayout);
         if (isDone) {
             Scoring.Result result = Scoring.score(BankStore.get(this).mock(paper), session.answers);
-            row.addView(UI.text(this, Stats.marks(result.marks), 14, marksColor(result.marks), UI.BOLD));
+            row.addView(UI.text(this, Stats.marks(result.marks), 14, marksColor(result.marks, result.maxMarks), UI.BOLD));
             row.addView(UI.text(this, " /" + Math.round(result.maxMarks), 12, UI.MUTED, UI.REG));
         } else {
             row.addView(UI.text(this, isBegun ? "अधूरा" : "—", 14, UI.MUTED, UI.BOLD));
@@ -305,15 +307,22 @@ public class MocksActivity extends BaseActivity {
     }
 
     /**
-     * Returns red below zero, saffron under the 40% (120) qualifying line and green above it.
+     * Returns red below zero, saffron under the 40% qualifying line (120 of 300) and green above it.
      */
-    private static int marksColor(final double marks) {
-        return marks < 0 ? UI.WRONG : marks < PASS_MARKS ? UI.SAFFRON_INK : UI.CORRECT;
+    private static int marksColor(final double marks, final double maxMarks) {
+        return marks < 0 ? UI.WRONG : marks < PASS_SHARE * maxMarks ? UI.SAFFRON_INK : UI.CORRECT;
     }
 
     private Plan.MockDay dayFor(int paper, List<Plan.MockDay> schedule) {
         for (Plan.MockDay d : schedule) if (d.paper == paper) return d;
         return schedule.get(0);
+    }
+
+    /**
+     * Returns the note on the OMR mode with the time of the selected paper.
+     */
+    private String omrNote() {
+        return PastPapers.isTwelfth(selected) ? NOTE_OMR.replace("3 घंटे", "2 घंटे 30 मिनट") : NOTE_OMR;
     }
 
     private View modeSegment(final String label, final String mode) {
@@ -338,8 +347,8 @@ public class MocksActivity extends BaseActivity {
         return t;
     }
 
-    /** 40% of 300: the general qualifying mark. */
-    private static final double PASS_MARKS = 120;
+    /** Share of the full marks that is the general qualifying mark. */
+    private static final double PASS_SHARE = 0.4;
 
     private View planRow(final Plan.MockDay d, boolean isExam, Progress p, Bank bank, Set<Integer> done, LocalDate today) {
         int dot, bg, ink, ring = 0;
@@ -352,9 +361,10 @@ public class MocksActivity extends BaseActivity {
         } else if (d.paper == 0) {
             dot = UI.SAFFRON; bg = UI.dk(0xFFFFF8EE); ink = UI.dk(0xFF8A4A06); right = "";
         } else if (done.contains(d.paper)) {
-            double marks = Scoring.score(bank.mock(d.paper), s.answers).marks;
+            Scoring.Result result = Scoring.score(bank.mock(d.paper), s.answers);
+            double marks = result.marks;
             dot = UI.CORRECT; bg = UI.CARD;
-            ink = marksColor(marks);
+            ink = marksColor(marks, result.maxMarks);
             right = Stats.marks(marks);
             scored = true;
         } else if (d.paper == selected) {
@@ -421,7 +431,7 @@ public class MocksActivity extends BaseActivity {
             }
             UI.add(box, r, 8);
         }
-        TextView warn = UI.lines(UI.text(this, "15 (10%) से ज़्यादा प्रश्नों में कोई गोला नहीं = अयोग्य", 13, UI.dk(0xFF7E2612), UI.REG), 1.2f);
+        TextView warn = UI.lines(UI.text(this, (isPastShown ? "10% (150 में 15, 120 में 12)" : "15 (10%)") + " से ज़्यादा प्रश्नों में कोई गोला नहीं = अयोग्य", 13, UI.dk(0xFF7E2612), UI.REG), 1.2f);
         warn.setBackground(UI.rr(this, UI.WRONG_BG, 8));
         UI.pad(warn, 8, 6, 8, 6);
         UI.add(box, warn, 8);

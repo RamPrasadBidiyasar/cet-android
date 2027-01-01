@@ -236,10 +236,24 @@ public class MockAnalysisActivity extends BaseActivity {
         return t;
     }
 
+    /**
+     * Returns the finished papers whose marks can be compared with this one: mocks with mocks, and past papers of the
+     * same level, because a 12th level paper has 240 marks instead of 300.
+     */
+    private List<MockSession> comparable(final Progress p) {
+        List<MockSession> sameLevel = new ArrayList<>();
+        for (MockSession session : p.submitted(PastPapers.isPast(s.paper))) {
+            if (PastPapers.isTwelfth(session.paper) == PastPapers.isTwelfth(s.paper)) {
+                sameLevel.add(session);
+            }
+        }
+        return sameLevel;
+    }
+
     /** Marks of the latest mock submitted before this one, or NaN. */
     private double previousMarks(Progress p, int paper) {
         MockSession best = null;
-        for (MockSession m : p.submitted(PastPapers.isPast(paper))) {
+        for (MockSession m : comparable(p)) {
             if (m.paper == paper || m.submittedAt > s.submittedAt) continue;
             if (best == null || m.submittedAt > best.submittedAt) best = m;
         }
@@ -249,7 +263,7 @@ public class MockAnalysisActivity extends BaseActivity {
 
     private View trendCard(Progress p, Bank bank) {
         LinearLayout c = card();
-        List<MockSession> done = p.submitted(PastPapers.isPast(s.paper));
+        List<MockSession> done = comparable(p);
         LinearLayout h = UI.row(this);
         h.addView(UI.text(this, kind() + "-दर-" + kind() + " प्रगति", 15, UI.INK, UI.BOLD), UI.lpW(1));
         h.addView(UI.text(this, done.size() + " " + kind(), 13, UI.MUTED, UI.SEMI));

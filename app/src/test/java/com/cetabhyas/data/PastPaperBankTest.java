@@ -18,12 +18,12 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * Checks the eight past papers in the packed question file: they are complete, and the answers are the board's.
+ * Checks the nine past papers in the packed question file: they are complete, and the answers are the board's.
  */
 public class PastPaperBankTest {
     /**
-     * The board's final answers, question 1 to 150; X is a cancelled question. Copied from the official answer keys,
-     * not from the question file.
+     * The board's answers from question 1 on; X is a cancelled question. Copied from the official answer keys, not from
+     * the question file. The first eight are final keys, the ninth (12th level, 120 questions) is the primary key.
      */
     private static final String[] KEYS = {
             "BADCAAACBBCDBBABDBCBBBABCABCACBBCBACAABADCBCDCACACABDAAABBBCBACCCBBACBCADCD"
@@ -41,7 +41,9 @@ public class PastPaperBankTest {
             "BDACBCDXACCCDACCBCBBBBCAXBACBCCDABBBBCBCCBCAAABDACADACDCDBADCACBCBDADDCACBA"
                     + "BADADBDDBBBBCDABCDCDDBXBCCABBBABADAAACCDCAAACCBBDACCBBBCDCBACCBCDABDBCCABCD",
             "DBBCDABCDDBDCCBAADABCCCDBBCBABCDDDABACCBBBDAACACADCDCDCDDDDCDBCBCCDADBBCCBA"
-                    + "DDAABDCADCDABDBBCACCDBBCADCCADCDDCAABCCACACDDDBBDACBDCCABCDAACBAACBCDBBDAAC"};
+                    + "DDAABDCADCDABDBBCACCDBBCADCCADCDDCAABCCACACDDDBBDACBDCCABCDAACBAACBCDBBDAAC",
+            "ACDBCBAACDCACBCBBBAAADBDCACDBBCBCBABABBBBBDCCAABCCBBDDCBDCAC"
+                    + "BDBBCCCDBADCAAAABADCDBDBCAADAACBBCCCABBABCCAABDAACBCBABCAADD"};
     private static final File FIGURES = new File("src/main/assets/figures");
     private static Bank bank;
 
@@ -57,7 +59,7 @@ public class PastPaperBankTest {
         assertEquals(KEYS.length, bank.pastPapers().size());
         for (int paper = 1; paper <= KEYS.length; paper++) {
             List<Question> questions = bank.mock(Question.PAST_PAPER_OFFSET + paper);
-            assertEquals(150, questions.size());
+            assertEquals(KEYS[paper - 1].length(), questions.size());
             StringBuilder answers = new StringBuilder();
             for (Question question : questions) {
                 answers.append(question.isCancelled() ? 'X' : "ABCD".charAt(question.answerIndex));
@@ -82,7 +84,7 @@ public class PastPaperBankTest {
     @Test
     public void everyFigureBelongsToAQuestion() {
         Set<String> figures = new HashSet<>(Arrays.asList(FIGURES.list()));
-        assertEquals(13, figures.size());
+        assertEquals(14, figures.size());
         List<String> withoutQuestion = new ArrayList<>();
         for (String figure : figures) {
             if (bank.byId(figure.replace(".png", "")) == null) {

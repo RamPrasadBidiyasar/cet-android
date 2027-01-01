@@ -39,7 +39,7 @@ public final class QuestionView {
     public static String sourceLabel(Question q) {
         if (q.isMock()) return String.format(Locale.US, "मॉक %02d · Q%d", q.paper, q.qNo);
         if (q.isOldMock()) return String.format(Locale.US, "पुराना मॉक %02d · Q%d", q.paper - Question.OLD_MOCK_OFFSET, q.qNo);
-        if (q.isPastPaper()) return "CET " + PastPapers.examYear(q.paper) + " · " + PastPapers.title(q.paper) + " · Q" + q.qNo;
+        if (q.isPastPaper()) return PastPapers.examName(q.paper) + " · " + PastPapers.title(q.paper) + " · Q" + q.qNo;
         String s = q.source.replace("अभ्यास प्रश्न (v2)", "अभ्यास प्रश्न").replace("अभ्यास प्रश्न (नया प्रारूप)", "अभ्यास प्रश्न")
                 .replace("hisnotes", "इतिहास नोट्स")
                 .replace("hinotes", "हिंदी नोट्स")

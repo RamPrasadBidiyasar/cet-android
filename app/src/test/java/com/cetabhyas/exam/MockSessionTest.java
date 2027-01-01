@@ -38,6 +38,17 @@ public class MockSessionTest {
     }
 
     @Test
+    public void twelfthLevelPaperEndsAfterTwoAndAHalfHours() {
+        MockSession s = new MockSession(209, 120, MockSession.MODE_APP);
+        s.resume(0);
+        assertEquals(160 * MIN, s.remainingMs(0));
+        assertEquals(150, s.paperMinutesLeft(0));
+        assertFalse(s.inEPhase(149 * MIN));
+        assertTrue(s.inEPhase(150 * MIN));
+        assertEquals(0, s.remainingMs(160 * MIN));
+    }
+
+    @Test
     public void pausedTimeDoesNotCount() {
         MockSession s = new MockSession(1, 150, MockSession.MODE_APP);
         s.resume(0);

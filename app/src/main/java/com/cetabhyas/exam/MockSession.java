@@ -6,12 +6,11 @@ import java.util.List;
 
 /**
  * One mock attempt in progress or finished. Time counts only while the screen is open (resume..pause), so an
- * interruption does not eat the paper's time. 180 minutes for the paper, then 10 minutes in which only option E
- * may be filled.
+ * interruption does not eat the paper's time. 180 minutes for the paper (150 for a 12th level one), then 10 minutes in
+ * which only option E may be filled.
  */
 public final class MockSession {
     public static final String MODE_APP = "app", MODE_OMR = "omr";
-    public static final long PAPER_MS = 180 * 60_000L;
     public static final long E_PHASE_MS = 10 * 60_000L;
 
     public final int paper;
@@ -21,6 +20,8 @@ public final class MockSession {
     /** Seconds the learner spent with each question on screen. */
     public final int[] secs;
     public boolean submitted;
+    /** Time for the paper itself, without the extra minutes for option E. */
+    private final long paperMs;
     /** Time already spent in closed stretches. */
     private long elapsedMs;
     /** When the current open stretch began; meaningful only while running. */
@@ -32,6 +33,7 @@ public final class MockSession {
     public MockSession(int paper, int count, String mode) {
         this.paper = paper;
         this.mode = mode;
+        paperMs = PastPapers.minutes(paper) * 60_000L;
         answers = new int[count];
         Arrays.fill(answers, Scoring.NONE);
         marked = new boolean[count];
@@ -57,23 +59,23 @@ public final class MockSession {
     }
 
     public long remainingMs(long now) {
-        return Math.max(0, PAPER_MS + E_PHASE_MS - elapsed(now));
+        return Math.max(0, paperMs + E_PHASE_MS - elapsed(now));
     }
 
-    /** The extra 10 minutes after the paper's 3 hours, when only E may be filled. */
+    /** The extra 10 minutes after the paper's own time, when only E may be filled. */
     public boolean inEPhase(long now) {
         long e = elapsed(now);
-        return e >= PAPER_MS && e < PAPER_MS + E_PHASE_MS;
+        return e >= paperMs && e < paperMs + E_PHASE_MS;
     }
 
     /**
-     * Returns the whole minutes left of the paper's 3 hours, in which any answer may still be filled or changed.
+     * Returns the whole minutes left of the paper's own time, in which any answer may still be filled or changed.
      *
      * @param now Wall-clock time in milliseconds
      * @return Minutes left, 0 once only E may be filled
      */
     public int paperMinutesLeft(final long now) {
-        return (int) (Math.max(0, PAPER_MS - elapsed(now)) / 60_000L);
+        return (int) (Math.max(0, paperMs - elapsed(now)) / 60_000L);
     }
 
     /**

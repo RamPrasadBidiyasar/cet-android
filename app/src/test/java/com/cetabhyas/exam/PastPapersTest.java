@@ -131,5 +131,21 @@ public class PastPapersTest {
         assertEquals("8 जन 2023 · पाली 2", PastPapers.title(208));
         assertEquals("CET 2024-1", Plan.mockShort(201));
         assertEquals("CET 2022-4", Plan.mockShort(208));
+        assertEquals("2 दिस 2026 · पाली 2", PastPapers.title(209));
+        assertEquals("12वीं 2026-1", Plan.mockShort(209));
+    }
+
+    @Test
+    public void examNameTellsTheLevelAndTheYear() {
+        assertEquals("CET स्नातक 2024", PastPapers.examName(204));
+        assertEquals("CET स्नातक 2022", PastPapers.examName(205));
+        assertEquals("CET 12वीं स्तर 2026", PastPapers.examName(209));
+    }
+
+    @Test
+    public void onlyTheTwelfthLevelPaperRunsForTwoAndAHalfHours() {
+        assertEquals(180, PastPapers.minutes(7));
+        assertEquals(180, PastPapers.minutes(208));
+        assertEquals(150, PastPapers.minutes(209));
     }
 }
